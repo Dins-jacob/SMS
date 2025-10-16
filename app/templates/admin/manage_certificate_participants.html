@@ -1,0 +1,1815 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <link rel="icon" type="image/png" href="{{ url_for('static', filename='images/icon.png') }}">
+    <!-- theme meta -->
+    <meta name="theme-name" content="quixlab" />
+  
+    <title>Scholarch - Manage Certificate Participants</title>
+    <!-- Favicon icon -->
+    <link rel="icon" type="image/png" sizes="16x16" href="{{ url_for('static', filename='static/admin/images/favicon.png') }}">
+    <!-- Pignose Calendar -->
+    <link href="{{ url_for('static', filename='static/admin/plugins/pg-calendar/css/pignose.calendar.min.css') }}" rel="stylesheet">
+    <!-- Chartist -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='admin/plugins/chartist/css/chartist.min.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='admin/plugins/chartist-plugin-tooltips/css/chartist-plugin-tooltip.css') }}">
+    <!-- Custom Stylesheet -->
+    <link href="{{ url_for('static', filename='admin/css/style.css') }}" rel="stylesheet">
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css">
+
+    <style>
+        .badge {
+            padding: 8px 12px;
+            border-radius: 4px;
+            font-weight: 500;
+        }
+        .badge-primary {
+            background-color: #7571f9;
+            color: white;
+        }
+        .badge-success {
+            background-color: #6fd96f;
+            color: white;
+        }
+        .badge-info {
+            background-color: #5bc0de;
+            color: white;
+        }
+        .badge-warning {
+            background-color: #f0ad4e;
+            color: white;
+        }
+        .table td.description-cell {
+            max-width: 300px;
+            white-space: normal;
+            word-wrap: break-word;
+        }
+        .action-buttons .btn {
+            margin-bottom: 5px;
+        }
+        .category-item {
+            display: flex;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        .category-item input {
+            flex: 1;
+            margin-right: 10px;
+        }
+        .btn-remove-category {
+            color: #dc3545;
+            cursor: pointer;
+        }
+        .add-category-btn {
+            display: flex;
+            align-items: center;
+            color: #7571f9;
+            cursor: pointer;
+            font-weight: 500;
+        }
+        .add-category-btn i {
+            margin-right: 5px;
+        }
+        .end-date-display {
+            padding: 10px;
+            background-color: #f8f9fa;
+            border-radius: 4px;
+            margin-top: 10px;
+            font-weight: 500;
+        }
+    </style>
+
+</head>
+
+<body>
+
+    <!--*******************
+        Preloader start
+    ********************-->
+    <div id="preloader">
+        <div class="loader">
+            <svg class="circular" viewBox="25 25 50 50">
+                <circle class="path" cx="50" cy="50" r="20" fill="none" stroke-width="3" stroke-miterlimit="10" />
+            </svg>
+        </div>
+    </div>
+    <!--*******************
+        Preloader end
+    ********************-->
+
+    
+    <!--**********************************
+        Main wrapper start
+    ***********************************-->
+    <div id="main-wrapper">
+
+        
+       {% include 'admin/admin_header.html' %}
+
+       <!--**********************************
+            Content body start
+        ***********************************-->
+        <div class="content-body">
+            <div class="container-fluid">
+                <div class="row page-titles mx-0">
+                    <div class="col-sm-6 p-md-0">
+                        <div class="welcome-text">
+                            <h4>Manage Certificate Participants</h4>
+                            <span id="eventName"></span>
+                        </div>
+                    </div>
+                    <div class="col-sm-6 p-md-0 d-flex justify-content-end">
+                        <a href="/manage_certificates" class="btn btn-secondary">
+                            <i class="fa fa-arrow-left"></i> Back to Certificates
+                        </a>
+                    </div>
+                </div>
+        
+                <div class="row">
+                    <div class="col-12">
+                        <div class="card">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between mb-3">
+                                    <div>
+                                        <button class="btn btn-primary mr-2" data-toggle="modal" data-target="#registerParticipantModal">
+                                            <i class="fa fa-user-plus"></i> Register
+                                        </button>
+                                        <button class="btn btn-success mr-2" data-toggle="modal" data-target="#bulkUploadModal">
+                                            <i class="fa fa-upload"></i> Bulk Upload
+                                        </button>
+                                        <button class="btn btn-info" data-toggle="modal" data-target="#bulkIssueCertificateModal">
+                                            <i class="fa fa-certificate"></i> Issue Certificates
+                                        </button>
+                                    </div>
+                                    <div>
+                                        <input type="text" id="searchInput" class="form-control" placeholder="Search participants...">
+                                    </div>
+                                </div>
+                                <!-- Add filter controls -->
+                                <div class="row mb-3">
+                                    <div class="col-md-3">
+                                        <select class="form-control" id="categoryFilter">
+                                            <option value="">All Categories</option>
+                                        </select>
+                                    </div>
+                                    <!-- <div class="col-md-3">
+                                        <select class="form-control" id="statusFilter">
+                                            <option value="">All Status</option>
+                                            <option value="Active">Active</option>
+                                            <option value="Inactive">Inactive</option>
+                                        </select>
+                                    </div> -->
+                                </div>
+                                <div class="table-responsive">
+                                    <table class="table table-striped">
+                                        <thead>
+                                            <tr>
+                                                <th>Name</th>
+                                                <th>Email</th>
+                                                <th>Phone</th>
+                                                <th>Category</th>
+                                                <th>Organization</th>
+                                                <th>Status</th>
+                                                <th>Actions</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="participantsTableBody">
+                                            <!-- Participants will be loaded here -->
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Bulk Upload Modal -->
+        <div class="modal fade" id="bulkUploadModal" tabindex="-1" role="dialog" aria-hidden="true">
+            <div class="modal-dialog" role="document">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title">Bulk Upload Participants</h5>
+                        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                            <span aria-hidden="true">&times;</span>
+                        </button>
+                    </div>
+                    <div class="modal-body">
+                        <form id="bulkUploadForm">
+                            <div class="form-group">
+                                <label for="category">Select Category</label>
+                                <select class="form-control" id="category" name="category" required>
+                                    <!-- Categories will be loaded here -->
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Download Format</label>
+                                <button type="button" class="btn btn-info btn-block" id="downloadFormat">
+                                    <i class="fa fa-download"></i> Download CSV Format
+                                </button>
+                            </div>
+                            <div class="form-group">
+                                <label for="csvFile">Upload CSV File</label>
+                                <input type="file" class="form-control-file" id="csvFile" name="csvFile" accept=".csv" required>
+                            </div>
+                        </form>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+                        <button type="button" class="btn btn-primary" id="uploadBtn">Upload</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Register Participant Modal -->
+        <div class="modal fade" id="registerParticipantModal" tabindex="-1" role="dialog" aria-hidden="true">
+            <div class="modal-dialog" role="document">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title">Register New Participant</h5>
+                        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                            <span aria-hidden="true">&times;</span>
+                        </button>
+                    </div>
+                    <div class="modal-body">
+                        <form id="registerParticipantForm">
+                            <div class="form-group">
+                                <label for="registerCategory">Select Category</label>
+                                <select class="form-control" id="registerCategory" name="category" required>
+                                    <option value="">Select Category</option>
+                                </select>
+                            </div>
+
+                            <!-- Email field first -->
+                            <div class="form-group">
+                                <label for="register_Email">Email *</label>
+                                <input type="email" class="form-control" id="register_Email" name="Email" required>
+                                <div id="studentStatusIndicator" class="mt-2" style="display: none;">
+                                    <!-- Scholar/Non-Scholar status will be shown here -->
+                                </div>
+                            </div>
+
+                            <!-- Name field second -->
+                            <div class="form-group">
+                                <label for="register_Name">Name *</label>
+                                <input type="text" class="form-control" id="register_Name" name="Name" required>
+                            </div>
+
+                            <!-- Phone field third -->
+                            <div class="form-group">
+                                <label for="register_Phone">Phone</label>
+                                <input type="tel" class="form-control" id="register_Phone" name="Phone">
+                            </div>
+
+                            <!-- Other dynamic fields will be added here -->
+                            <div id="otherDynamicFields">
+                            </div>
+                        </form>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+                        <button type="button" class="btn btn-primary" id="registerParticipantBtn">Register</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- View Certificate Modal -->
+        <div class="modal fade" id="viewCertificateModal" tabindex="-1" role="dialog" aria-hidden="true">
+            <div class="modal-dialog modal-lg" role="document">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title">View Certificate</h5>
+                        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                            <span aria-hidden="true">&times;</span>
+                        </button>
+                    </div>
+                    <div class="modal-body">
+                        <div id="certificatePreview" class="text-center mb-3">
+                            <div class="loading-spinner" style="display: none;">
+                                <i class="fa fa-spinner fa-spin fa-2x"></i>
+                                <p>Loading certificate...</p>
+                            </div>
+                            <iframe class="certificate-frame" style="display: none; width: 100%; height: 600px; border: none;"></iframe>
+                            <div class="preview-placeholder" style="display: none;"></div>
+                        </div>
+                        
+                        <!-- Certificate List Section -->
+                        <div id="certificateList" class="mt-4">
+                            <h6 class="mb-3">Generated Certificates</h6>
+                            <div class="table-responsive">
+                                <table class="table table-bordered">
+                                    <thead>
+                                        <tr>
+                                            <th>Category</th>
+                                            <th>Generated Date</th>
+                                            <th>Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="certificateListBody">
+                                        <!-- Certificates will be listed here -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Edit Certificate Event Modal -->
+        <div class="modal fade" id="editCertificateModal" tabindex="-1" role="dialog" aria-hidden="true">
+            <div class="modal-dialog modal-lg" role="document">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title">Edit Certificate Event</h5>
+                        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                            <span aria-hidden="true">&times;</span>
+                        </button>
+                    </div>
+                    <div class="modal-body">
+                        <form id="editCertificateForm">
+                            <input type="hidden" id="editEventId">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label for="editEventName">Event Name</label>
+                                        <input type="text" class="form-control" id="editEventName" required minlength="3" maxlength="100">
+                                        <span class="text-danger validation-message" id="editEventNameError"></span>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label for="editStartDate">Start Date</label>
+                                        <input type="date" class="form-control" id="editStartDate" required>
+                                        <span class="text-danger validation-message" id="editStartDateError"></span>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label for="editNumberOfDays">Number of Days</label>
+                                        <input type="number" class="form-control" id="editNumberOfDays" min="1" required>
+                                        <span class="text-danger validation-message" id="editNumberOfDaysError"></span>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label>End Date</label>
+                                        <div class="end-date-display" id="editEndDateDisplay">
+                                            Select start date and number of days
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="editParticipants">Number of Participants</label>
+                                <input type="number" class="form-control" id="editParticipants" min="1" required>
+                                <span class="text-danger validation-message" id="editParticipantsError"></span>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label>Categories</label>
+                                <div id="editCategoriesContainer">
+                                    <!-- Categories will be added dynamically -->
+                                </div>
+                                <div class="add-category-btn mt-2" id="editAddCategoryBtn">
+                                    <i class="fa fa-plus-circle"></i> Add Category
+                                </div>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="editStatus">Status</label>
+                                <select class="form-control" id="editStatus">
+                                    <option value="Active">Active</option>
+                                    <option value="Completed">Completed</option>
+                                    <option value="Cancelled">Cancelled</option>
+                                </select>
+                            </div>
+                        </form>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+                        <button type="button" class="btn btn-primary" id="updateCertificateBtn">Update Certificate Event</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Edit Participant Modal -->
+        <div class="modal fade" id="editParticipantModal" tabindex="-1" role="dialog" aria-hidden="true">
+            <div class="modal-dialog" role="document">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title">Edit Participant</h5>
+                        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                            <span aria-hidden="true">&times;</span>
+                        </button>
+                    </div>
+                    <div class="modal-body">
+                        <form id="editParticipantForm">
+                            <input type="hidden" id="editParticipantId">
+                            <div class="form-group">
+                                <label for="editCategory">Category</label>
+                                <select class="form-control" id="editCategory" name="category" required>
+                                    <option value="">Select Category</option>
+                                </select>
+                            </div>
+                            <div id="editDynamicFields">
+                                <!-- Dynamic fields will be added here -->
+                            </div>
+                        </form>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+                        <button type="button" class="btn btn-primary" id="updateParticipantBtn">Update</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Issue Certificate Modal -->
+        <div class="modal fade" id="issueCertificateModal" tabindex="-1" role="dialog" aria-hidden="true">
+            <div class="modal-dialog" role="document">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title">Issue Certificate</h5>
+                        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                            <span aria-hidden="true">&times;</span>
+                        </button>
+                    </div>
+                    <div class="modal-body">
+                        <form id="issueCertificateForm">
+                            <input type="hidden" id="participantId">
+                            <div class="form-group">
+                                <label for="certificateCategory">Select Category</label>
+                                <select class="form-control" id="certificateCategory" name="category" required>
+                                    <option value="">Select Category</option>
+                                </select>
+                            </div>
+                        </form>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+                        <button type="button" class="btn btn-primary" id="generateCertificateBtn">Issue Certificate</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Bulk Issue Certificate Modal -->
+        <div class="modal fade" id="bulkIssueCertificateModal" tabindex="-1" role="dialog" aria-hidden="true">
+            <div class="modal-dialog" role="document">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title">Bulk Issue Certificates</h5>
+                        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                            <span aria-hidden="true">&times;</span>
+                        </button>
+                    </div>
+                    <div class="modal-body">
+                        <form id="bulkIssueCertificateForm">
+                            <div class="form-group">
+                                <label for="bulkIssueCategory">Select Category</label>
+                                <select class="form-control" id="bulkIssueCategory" name="category" required>
+                                    <!-- Categories will be loaded here -->
+                                </select>
+                            </div>
+                            <div id="issuanceProgress" style="display: none;">
+                                <div class="progress mb-3">
+                                    <div class="progress-bar progress-bar-striped progress-bar-animated" role="progressbar" style="width: 0%"></div>
+                                </div>
+                                <div class="text-center" id="progressStatus"></div>
+                            </div>
+                        </form>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+                        <button type="button" class="btn btn-primary" id="bulkIssueCertificatesBtn">Issue Certificates</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+      
+      
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.29.1/moment.min.js"></script>
+        <script src="https://cdn.jsdelivr.net/npm/sweetalert2@10"></script>
+       
+        <script>
+            $(document).ready(function() {
+                const eventId = window.location.pathname.split('/').pop();
+                let eventData = null;
+
+                // Fetch event details and categories
+                function fetchEventDetails() {
+                    $.get(`/get_certificate_event/${eventId}`, function(response) {
+                        if (response.success) {
+                            eventData = response.event;
+                            $('#eventName').text(` - ${eventData.name}`);
+                            
+                            // Populate categories dropdowns
+                            const categorySelects = $('#category, #registerCategory, #editCategory');
+                            categorySelects.empty();
+                            categorySelects.append('<option value="">Select Category</option>');
+                            eventData.categories.forEach(category => {
+                                categorySelects.append(`<option value="${category}">${category}</option>`);
+                            });
+
+                            // Initialize category filter
+                            initializeCategoryFilter();
+
+                            // Fetch certificate fields
+                            fetchCertificateFields();
+                        }
+                    });
+                }
+
+                // Fetch certificate fields
+                function fetchCertificateFields() {
+                    $.get(`/get_certificate_fields/${eventId}`, function(response) {
+                        if (response && Array.isArray(response)) {
+                            const otherFields = response.filter(field => 
+                                !['Email', 'Name', 'Phone'].includes(field.name)
+                            );
+
+                            const fieldsContainer = $('#otherDynamicFields');
+                            fieldsContainer.empty();
+
+                            otherFields.forEach(field => {
+                                let inputType = 'text';
+                                let isRequired = false;
+
+                                const fieldHtml = `
+                                    <div class="form-group">
+                                        <label for="register_${field.name}">${field.name}${isRequired ? ' *' : ''}</label>
+                                        <input type="${inputType}" class="form-control" 
+                                               id="register_${field.name}" name="${field.name}" 
+                                               ${isRequired ? 'required' : ''}>
+                                    </div>
+                                `;
+                                fieldsContainer.append(fieldHtml);
+                            });
+                        }
+                    });
+                }
+
+                // Add this to your existing JavaScript code
+                function handleRegistrationError(response) {
+                    if (response.message && response.message.includes('already registered')) {
+                        Swal.fire({
+                            title: 'Duplicate Entry',
+                            text: response.message,
+                            icon: 'warning',
+                            confirmButtonText: 'OK'
+                        });
+                        return true;
+                    }
+                    return false;
+                }
+
+                // Modify your existing registration form submit handler
+                $('#registerParticipantBtn').click(function() {
+                    const formData = new FormData($('#registerParticipantForm')[0]);
+                    
+                    // Validate form
+                    if (!formData.get('category')) {
+                        Swal.fire('Error', 'Please select a category', 'error');
+                        return;
+                    }
+
+                    // Check only required fields (Name and Email)
+                    let missingFields = [];
+                    if (!formData.get('Name')) {
+                        missingFields.push('Name');
+                    }
+                    if (!formData.get('Email')) {
+                        missingFields.push('Email');
+                    }
+
+                    if (missingFields.length > 0) {
+                        Swal.fire('Error', `Please fill in the following required fields: ${missingFields.join(', ')}`, 'error');
+                        return;
+                    }
+
+                    // Submit registration
+                    $.ajax({
+                        url: `/register_certificate_participant/${eventId}`,
+                        type: 'POST',
+                        data: formData,
+                        processData: false,
+                        contentType: false,
+                        success: function(response) {
+                            if (response.success) {
+                                Swal.fire({
+                                    title: 'Success',
+                                    text: 'Participant registered successfully',
+                                    icon: 'success'
+                                }).then(() => {
+                                    $('#registerParticipantModal').modal('hide');
+                                    $('#registerParticipantForm')[0].reset();
+                                    loadParticipants();
+                                });
+                            } else {
+                                if (response.message && response.message.includes('already registered')) {
+                                    // If participant exists, ask to add category
+                                    Swal.fire({
+                                        title: 'Participant Exists',
+                                        text: 'Would you like to add this category to the existing participant?',
+                                        icon: 'question',
+                                        showCancelButton: true,
+                                        confirmButtonText: 'Yes, add category',
+                                        cancelButtonText: 'No, cancel'
+                                    }).then((result) => {
+                                        if (result.isConfirmed) {
+                                            // Add category to existing participant
+                                            $.ajax({
+                                                url: `/add_participant_category/${eventId}`,
+                                                type: 'POST',
+                                                data: formData,
+                                                processData: false,
+                                                contentType: false,
+                                                success: function(addResponse) {
+                                                    if (addResponse.success) {
+                                                        Swal.fire('Success', 'Category added successfully', 'success')
+                                                        .then(() => {
+                                                            $('#registerParticipantModal').modal('hide');
+                                                            $('#registerParticipantForm')[0].reset();
+                                                            loadParticipants();
+                                                        });
+                                                    } else {
+                                                        Swal.fire('Error', addResponse.message || 'Failed to add category', 'error');
+                                                    }
+                                                },
+                                                error: function() {
+                                                    Swal.fire('Error', 'Failed to add category', 'error');
+                                                }
+                                            });
+                                        }
+                                    });
+                                } else {
+                                    Swal.fire('Error', response.message || 'Registration failed', 'error');
+                                }
+                            }
+                        },
+                        error: function(xhr) {
+                            let errorMessage = 'Registration failed';
+                            if (xhr.responseJSON && xhr.responseJSON.message) {
+                                errorMessage = xhr.responseJSON.message;
+                            }
+                            Swal.fire('Error', errorMessage, 'error');
+                        }
+                    });
+                });
+
+                // Load participants
+                function loadParticipants() {
+                    $.get(`/get_certificate_participants/${eventId}`, function(response) {
+                        if (response.success) {
+                            const tbody = $('#participantsTableBody');
+                            tbody.empty();
+                            
+                            if (response.participants && response.participants.length > 0) {
+                                // Group participants by email
+                                const groupedParticipants = {};
+                                response.participants.forEach(participant => {
+                                    if (!groupedParticipants[participant.Email]) {
+                                        groupedParticipants[participant.Email] = {
+                                            id: participant.id,
+                                            Name: participant.Name,
+                                            Email: participant.Email,
+                                            Phone: participant.Phone,
+                                            categories: [participant.category],
+                                            status: participant.status,
+                                            all_ids: [participant.id]
+                                        };
+                                    } else {
+                                        groupedParticipants[participant.Email].categories.push(participant.category);
+                                        groupedParticipants[participant.Email].all_ids.push(participant.id);
+                                    }
+                                });
+
+                                Object.values(groupedParticipants).forEach(participant => {
+                                    const categoriesBadges = participant.categories.map(category => 
+                                        `<span class="badge badge-primary mr-1 mb-1">${category}</span>`
+                                    ).join('');
+
+                                    const row = $(`
+                                        <tr data-participant-id="${participant.id}" 
+                                            data-all-ids='${JSON.stringify(participant.all_ids)}'
+                                            data-categories='${JSON.stringify(participant.categories)}'
+                                            data-email="${participant.Email}">
+                                            <td>${participant.Name || 'N/A'}</td>
+                                            <td>${participant.Email || 'N/A'}</td>
+                                            <td>${participant.Phone || 'N/A'}</td>
+                                            <td class="categories-cell">${categoriesBadges}</td>
+                                            <td class="organization-status">
+                                                <div class="spinner-border spinner-border-sm text-primary" role="status">
+                                                    <span class="sr-only">Loading...</span>
+                                                </div>
+                                            </td>
+                                            <td><span class="badge badge-${participant.status === 'Active' ? 'success' : 'warning'}">${participant.status || 'N/A'}</span></td>
+                                            <td>
+                                                <div class="btn-group">
+                                                    <button class="btn btn-sm btn-info view-certificate" data-id="${participant.id}">
+                                                        <i class="fa fa-certificate"></i>
+                                                    </button>
+                                                    <button class="btn btn-sm btn-primary issue-certificate" data-id="${participant.id}">
+                                                        <i class="fa fa-paper-plane"></i>
+                                                    </button>
+                                                    <button class="btn btn-sm btn-warning edit-participant" data-id="${participant.id}">
+                                                        <i class="fa fa-edit"></i>
+                                                    </button>
+                                                    <button class="btn btn-sm btn-danger delete-participant" data-id="${participant.id}">
+                                                        <i class="fa fa-trash"></i>
+                                                    </button>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    `);
+                                    tbody.append(row);
+                                    
+                                    if (participant.Email) {
+                                        checkStudentStatus(participant.Email, row);
+                                    }
+                                });
+                            } else {
+                                tbody.append(`
+                                    <tr>
+                                        <td colspan="7" class="text-center">No participants found</td>
+                                    </tr>
+                                `);
+                            }
+                        } else {
+                            Swal.fire('Error', 'Failed to load participants', 'error');
+                        }
+                    }).fail(function() {
+                        Swal.fire('Error', 'Failed to load participants', 'error');
+                    });
+                }
+
+                // Download CSV format
+                $('#downloadFormat').click(function() {
+                    const category = $('#category').val();
+                    if (category) {
+                        window.location.href = `/download_participant_format/${eventId}/${category}`;
+                    } else {
+                        Swal.fire('Error', 'Please select a category first', 'error');
+                    }
+                });
+
+                // Modify your existing bulk upload handler
+                $('#uploadBtn').click(function() {
+                    const formData = new FormData();
+                    const fileInput = $('#csvFile')[0];
+                    const category = $('#category').val();
+
+                    if (!category) {
+                        Swal.fire('Error', 'Please select a category', 'error');
+                        return;
+                    }
+
+                    if (!fileInput.files[0]) {
+                        Swal.fire('Error', 'Please select a file to upload', 'error');
+                        return;
+                    }
+
+                    formData.append('file', fileInput.files[0]);
+                    formData.append('category', category);
+
+                    // Show loading state
+                    Swal.fire({
+                        title: 'Uploading...',
+                        html: `
+                            <div class="text-center">
+                                <i class="fas fa-upload fa-2x mb-3"></i>
+                                <div class="spinner-border text-primary" role="status">
+                                    <span class="sr-only">Loading...</span>
+                                </div>
+                                <p class="mt-2">Processing your file...</p>
+                            </div>
+                        `,
+                        allowOutsideClick: false,
+                        showConfirmButton: false
+                    });
+
+                    $.ajax({
+                        url: `/upload_certificate_participants/${eventId}`,
+                        type: 'POST',
+                        data: formData,
+                        processData: false,
+                        contentType: false,
+                        success: function(response) {
+                            if (response.success) {
+                                const details = response.details;
+                                let resultHtml = `
+                                    <div class="text-left">
+                                        <p class="mb-2"><i class="fas fa-check-circle text-success"></i> Successfully added: ${details.success_count}</p>
+                                `;
+
+                                if (details.duplicate_count > 0) {
+                                    resultHtml += `
+                                        <p class="mb-2"><i class="fas fa-exclamation-circle text-warning"></i> Duplicates skipped: ${details.duplicate_count}</p>
+                                        <div class="small text-muted mb-2">
+                                            <strong>Duplicates:</strong><br>
+                                            ${details.duplicates.join('<br>')}
+                                        </div>
+                                    `;
+                                }
+
+                                if (details.error_count > 0) {
+                                    resultHtml += `
+                                        <p class="mb-2"><i class="fas fa-times-circle text-danger"></i> Errors encountered: ${details.error_count}</p>
+                                        <div class="small text-muted">
+                                            <strong>Errors:</strong><br>
+                                            ${details.errors.join('<br>')}
+                                        </div>
+                                    `;
+                                }
+
+                                resultHtml += '</div>';
+
+                                let icon = 'success';
+                                if (details.error_count > 0 && details.success_count === 0) {
+                                    icon = 'error';
+                                } else if (details.error_count > 0 || details.duplicate_count > 0) {
+                                    icon = 'warning';
+                                }
+
+                                Swal.fire({
+                                    title: 'Upload Results',
+                                    html: resultHtml,
+                                    icon: icon,
+                                    confirmButtonText: 'OK'
+                                }).then(() => {
+                                    $('#bulkUploadModal').modal('hide');
+                                    $('#csvFile').val('');
+                                    loadParticipants();
+                                });
+                            } else {
+                                Swal.fire('Error', response.message || 'Upload failed', 'error');
+                            }
+                        },
+                        error: function(xhr) {
+                            let errorMessage = 'Upload failed';
+                            if (xhr.responseJSON && xhr.responseJSON.message) {
+                                errorMessage = xhr.responseJSON.message;
+                            }
+                            Swal.fire('Error', errorMessage, 'error');
+                        }
+                    });
+                });
+
+                // Add filter functionality
+                function applyFilters() {
+                    const searchTerm = $('#searchInput').val().toLowerCase();
+                    const categoryFilter = $('#categoryFilter').val();
+                    const statusFilter = $('#statusFilter').val();
+
+                    $('#participantsTableBody tr').each(function() {
+                        const $row = $(this);
+                        const text = $row.text().toLowerCase();
+                        const category = $row.data('category');
+                        const status = $row.data('status');
+
+                        const matchesSearch = text.includes(searchTerm);
+                        const matchesCategory = !categoryFilter || category === categoryFilter;
+                        const matchesStatus = !statusFilter || status === statusFilter;
+
+                        $row.toggle(matchesSearch && matchesCategory && matchesStatus);
+                    });
+                }
+
+                // Initialize category filter options
+                function initializeCategoryFilter() {
+                    const categoryFilter = $('#categoryFilter');
+                    categoryFilter.empty();
+                    categoryFilter.append('<option value="">All Categories</option>');
+                    
+                    if (eventData && eventData.categories) {
+                        eventData.categories.forEach(category => {
+                            categoryFilter.append(`<option value="${category}">${category}</option>`);
+                        });
+                    }
+                }
+
+                // Event listeners for filters
+                $('#searchInput, #categoryFilter, #statusFilter').on('input change', applyFilters);
+
+                // Edit participant
+                $(document).on('click', '.edit-participant', function() {
+                    const participantId = $(this).data('id');
+                    const row = $(`tr[data-participant-id="${participantId}"]`);
+                    const categories = JSON.parse(row.attr('data-categories'));
+                    
+                    // Fetch participant details
+                    $.get(`/get_participant/${eventId}/${participantId}`, function(response) {
+                        if (response.success) {
+                            const participant = response.participant;
+                            $('#editParticipantId').val(participantId);
+                            
+                            // Populate category dropdown with participant's categories
+                            const categorySelect = $('#editCategory');
+                            categorySelect.empty();
+                            categorySelect.append('<option value="">Select Category</option>');
+                            categories.forEach(category => {
+                                categorySelect.append(`<option value="${category}">${category}</option>`);
+                            });
+
+                            // Fetch and populate fields
+                            $.get(`/get_certificate_fields/${eventId}`, function(fields) {
+                                if (fields && Array.isArray(fields)) {
+                                    const fieldsContainer = $('#editDynamicFields');
+                                    fieldsContainer.empty();
+
+                                    fields.forEach(field => {
+                                        let inputType = 'text';
+                                        let isRequired = false;
+
+                                        if (field.name.toLowerCase().includes('email')) {
+                                            inputType = 'email';
+                                            isRequired = true;
+                                        } else if (field.name.toLowerCase().includes('phone')) {
+                                            inputType = 'tel';
+                                        } else if (field.name.toLowerCase() === 'name') {
+                                            isRequired = true;
+                                        }
+
+                                        const fieldHtml = `
+                                            <div class="form-group">
+                                                <label for="edit_${field.name}">${field.name}${isRequired ? ' *' : ''}</label>
+                                                <input type="${inputType}" class="form-control" 
+                                                       id="edit_${field.name}" name="${field.name}" 
+                                                       value="${participant[field.name] || ''}"
+                                                       ${isRequired ? 'required' : ''}>
+                                            </div>
+                                        `;
+                                        fieldsContainer.append(fieldHtml);
+                                    });
+                                }
+                            });
+
+                            $('#editParticipantModal').modal('show');
+                        } else {
+                            Swal.fire('Error', 'Failed to fetch participant details', 'error');
+                        }
+                    });
+                });
+
+                // Update participant
+                $('#updateParticipantBtn').click(function() {
+                    const formData = new FormData($('#editParticipantForm')[0]);
+                    const participantId = $('#editParticipantId').val();
+                    
+                    // Validate form
+                    if (!formData.get('category')) {
+                        Swal.fire('Error', 'Please select a category', 'error');
+                        return;
+                    }
+
+                    // Check only required fields (Name and Email)
+                    let missingFields = [];
+                    if (!formData.get('Name')) {
+                        missingFields.push('Name');
+                    }
+                    if (!formData.get('Email')) {
+                        missingFields.push('Email');
+                    }
+
+                    if (missingFields.length > 0) {
+                        Swal.fire('Error', `Please fill in the following required fields: ${missingFields.join(', ')}`, 'error');
+                        return;
+                    }
+
+                    // Submit update
+                    $.ajax({
+                        url: `/update_participant/${eventId}/${participantId}`,
+                        type: 'POST',
+                        data: formData,
+                        processData: false,
+                        contentType: false,
+                        success: function(response) {
+                            if (response.success) {
+                                Swal.fire({
+                                    title: 'Success',
+                                    text: 'Participant updated successfully',
+                                    icon: 'success'
+                                }).then(() => {
+                                    $('#editParticipantModal').modal('hide');
+                                    loadParticipants();
+                                });
+                            } else {
+                                Swal.fire('Error', response.message || 'Update failed', 'error');
+                            }
+                        },
+                        error: function(xhr) {
+                            let errorMessage = 'Update failed';
+                            if (xhr.responseJSON && xhr.responseJSON.message) {
+                                errorMessage = xhr.responseJSON.message;
+                            }
+                            Swal.fire('Error', errorMessage, 'error');
+                        }
+                    });
+                });
+
+                // Delete participant
+                $(document).on('click', '.delete-participant', function() {
+                    const participantId = $(this).data('id');
+                    const row = $(`tr[data-participant-id="${participantId}"]`);
+                    const allIds = JSON.parse(row.attr('data-all-ids'));
+                    const categories = JSON.parse(row.attr('data-categories'));
+                    
+                    if (categories.length > 1) {
+                        // If multiple categories, show category selection for deletion
+                        Swal.fire({
+                            title: 'Delete Category',
+                            html: `
+                                <div class="form-group">
+                                    <label>Select category to delete:</label>
+                                    <select class="form-control" id="deleteCategorySelect">
+                                        <option value="all">All Categories</option>
+                                        ${categories.map(cat => `<option value="${cat}">${cat}</option>`).join('')}
+                                    </select>
+                                </div>
+                            `,
+                            showCancelButton: true,
+                            confirmButtonText: 'Delete',
+                            confirmButtonColor: '#d33'
+                        }).then((result) => {
+                            if (result.isConfirmed) {
+                                const selectedCategory = $('#deleteCategorySelect').val();
+                                deleteParticipantOrCategory(participantId, selectedCategory);
+                            }
+                        });
+                    } else {
+                        // If single category, confirm deletion
+                        Swal.fire({
+                            title: 'Are you sure?',
+                            text: "This action cannot be undone!",
+                            icon: 'warning',
+                            showCancelButton: true,
+                            confirmButtonColor: '#d33',
+                            cancelButtonColor: '#3085d6',
+                            confirmButtonText: 'Yes, delete it!'
+                        }).then((result) => {
+                            if (result.isConfirmed) {
+                                deleteParticipantOrCategory(participantId, 'all');
+                            }
+                        });
+                    }
+                });
+
+                function deleteParticipantOrCategory(participantId, category) {
+                    $.ajax({
+                        url: `/delete_participant/${eventId}/${participantId}`,
+                        type: 'DELETE',
+                        contentType: 'application/json',
+                        data: JSON.stringify({ category: category }),
+                        success: function(response) {
+                            if (response.success) {
+                                Swal.fire(
+                                    'Deleted!',
+                                    response.message || (category === 'all' ? 'Participant has been deleted.' : `Category ${category} has been deleted.`),
+                                    'success'
+                                );
+                                loadParticipants();
+                            } else {
+                                Swal.fire('Error', response.message || 'Delete failed', 'error');
+                            }
+                        },
+                        error: function(xhr) {
+                            let errorMessage = 'Failed to delete';
+                            if (xhr.responseJSON && xhr.responseJSON.message) {
+                                errorMessage = xhr.responseJSON.message;
+                            }
+                            Swal.fire('Error', errorMessage, 'error');
+                        }
+                    });
+                }
+
+                // Handle issue certificate button click
+                $(document).on('click', '.issue-certificate', function() {
+                    const participantId = $(this).data('id');
+                    const row = $(`tr[data-participant-id="${participantId}"]`);
+                    const categories = JSON.parse(row.attr('data-categories'));
+                    $('#participantId').val(participantId);
+                    
+                    // Populate category select with participant's categories
+                    const categorySelect = $('#certificateCategory');
+                    categorySelect.empty();
+                    categorySelect.append('<option value="">Select Category</option>');
+                    
+                    // Get existing certificates for this participant
+                    $.get(`/get_participant_certificates/${eventId}/${participantId}`, function(certResponse) {
+                        const issuedCategories = new Set(certResponse.certificates.map(cert => cert.category));
+                        
+                        categories.forEach(category => {
+                            const isIssued = issuedCategories.has(category);
+                            categorySelect.append(`
+                                <option value="${category}" data-issued="${isIssued}">
+                                    ${category} ${isIssued ? '(Already Issued)' : ''}
+                                </option>
+                            `);
+                        });
+                        
+                        $('#issueCertificateModal').modal('show');
+                    });
+                });
+
+                // Handle generate certificate button click
+                $('#generateCertificateBtn').click(function() {
+                    const participantId = $('#participantId').val();
+                    const category = $('#certificateCategory').val();
+                    const isIssued = $('#certificateCategory option:selected').data('issued');
+                    
+                    if (!category) {
+                        Swal.fire('Error', 'Please select a category', 'error');
+                        return;
+                    }
+
+                    if (isIssued) {
+                        // Show the resend modal directly
+                        Swal.fire({
+                            title: 'Certificate Already Exists',
+                            html: `
+                                <div class="text-center">
+                                    <i class="fas fa-exclamation-triangle fa-3x text-warning mb-3"></i>
+                                    <p class="mt-3">Would you like to resend the email with the existing certificate?</p>
+                                </div>
+                            `,
+                            icon: 'question',
+                            showCancelButton: true,
+                            confirmButtonText: '<i class="fas fa-paper-plane"></i> Yes, resend email',
+                            cancelButtonText: '<i class="fas fa-times"></i> No, cancel'
+                        }).then((result) => {
+                            if (result.isConfirmed) {
+                                // Fetch the certificate and resend email
+                                $.get(`/get_participant_certificates/${eventId}/${participantId}`, function(certResponse) {
+                                    if (certResponse.success && certResponse.certificates.length > 0) {
+                                        const existingCert = certResponse.certificates.find(c => c.category === category);
+                                        if (existingCert) {
+                                            // Call your resend function
+                                            sendCertificateEmailWithStatus(participantId, existingCert._id, /* statusCell if needed */);
+                                        }
+                                    }
+                                });
+                            }
+                        });
+                        $('#issueCertificateModal').modal('hide');
+                        return;
+                    }
+
+                    // Close the modal
+                    $('#issueCertificateModal').modal('hide');
+
+                    // Find the status cell for this participant
+                    const statusCell = $(`tr[data-participant-id="${participantId}"] td:nth-child(6)`);
+                    const originalStatus = statusCell.html();
+
+                    // Update status to show generating
+                    statusCell.html(`
+                        <span class="badge badge-warning">
+                            <i class="fas fa-cog fa-spin"></i> Generating
+                        </span>
+                    `);
+
+                    $.ajax({
+                        url: `/generate_certificate/${eventId}/${participantId}`,
+                        type: 'POST',
+                        data: { category: category },
+                        success: function(response) {
+                            if (response.success) {
+                                // Update status to show sending email
+                                statusCell.html(`
+                                    <span class="badge badge-info">
+                                        <i class="fas fa-paper-plane fa-spin"></i> Sending Email
+                                    </span>
+                                `);
+
+                                // Send email with certificate
+                                $.ajax({
+                                    url: '/send_certificate_email',
+                                    type: 'POST',
+                                    data: {
+                                        participant_id: participantId,
+                                        certificate_id: response.certificate_id,
+                                        event_id: eventId
+                                    },
+                                    success: function(emailResponse) {
+                                        if (emailResponse.success) {
+                                            statusCell.html(`
+                                                <span class="badge badge-success">
+                                                    <i class="fas fa-check-circle"></i> Active
+                                                </span>
+                                            `);
+                                            Swal.fire('Success', 'Certificate email resent successfully!', 'success');
+                                        } else {
+                                            statusCell.html(`
+                                                <span class="badge badge-warning">
+                                                    <i class="fas fa-exclamation-circle"></i> Email Failed
+                                                </span>
+                                            `);
+                                        }
+                                    },
+                                    error: function() {
+                                        statusCell.html(`
+                                            <span class="badge badge-warning">
+                                                <i class="fas fa-exclamation-circle"></i> Email Failed
+                                            </span>
+                                        `);
+                                    }
+                                });
+                            } else {
+                                if (response.message && response.message.includes('already issued')) {
+                                    statusCell.html(originalStatus);
+                                    Swal.fire({
+                                        title: 'Certificate Already Exists',
+                                        html: `
+                                            <div class="text-center">
+                                                <i class="fas fa-exclamation-triangle fa-3x text-warning mb-3"></i>
+                                                <p class="mt-3">Would you like to resend the email with the existing certificate?</p>
+                                            </div>
+                                        `,
+                                        icon: 'question',
+                                        showCancelButton: true,
+                                        confirmButtonText: '<i class="fas fa-paper-plane"></i> Yes, resend email',
+                                        cancelButtonText: '<i class="fas fa-times"></i> No, cancel'
+                                    }).then((result) => {
+                                        if (result.isConfirmed) {
+                                            $.get(`/get_participant_certificates/${eventId}/${participantId}`, function(certResponse) {
+                                                if (certResponse.success && certResponse.certificates.length > 0) {
+                                                    const existingCert = certResponse.certificates.find(c => c.category === category);
+                                                    if (existingCert) {
+                                                        statusCell.html(`
+                                                            <span class="badge badge-info">
+                                                                <i class="fas fa-paper-plane fa-spin"></i> Resending Email
+                                                            </span>
+                                                        `);
+                                                        sendCertificateEmailWithStatus(participantId, existingCert._id, statusCell);
+                                                    }
+                                                }
+                                            });
+                                        }
+                                    });
+                                } else {
+                                    statusCell.html(`
+                                        <span class="badge badge-danger">
+                                            <i class="fas fa-times-circle"></i> Generation Failed
+                                        </span>
+                                    `);
+                                }
+                            }
+                        },
+                        error: function() {
+                            statusCell.html(`
+                                <span class="badge badge-danger">
+                                    <i class="fas fa-times-circle"></i> Generation Failed
+                                </span>
+                            `);
+                        }
+                    });
+                });
+
+                // Add this new function for handling email sending with status updates
+                function sendCertificateEmailWithStatus(participantId, certificateId, statusCell) {
+                    $.ajax({
+                        url: '/send_certificate_email',
+                        type: 'POST',
+                        data: {
+                            participant_id: participantId,
+                            certificate_id: certificateId,
+                            event_id: eventId
+                        },
+                        success: function(response) {
+                            if (response.success) {
+                                statusCell.html(`
+                                    <span class="badge badge-success">
+                                        <i class="fas fa-check-circle"></i> Active
+                                    </span>
+                                `);
+                                Swal.fire('Success', 'Certificate email resent successfully!', 'success');
+                            } else {
+                                statusCell.html(`
+                                    <span class="badge badge-warning">
+                                        <i class="fas fa-exclamation-circle"></i> Email Failed
+                                    </span>
+                                `);
+                            }
+                        },
+                        error: function() {
+                            statusCell.html(`
+                                <span class="badge badge-warning">
+                                    <i class="fas fa-exclamation-circle"></i> Email Failed
+                                </span>
+                            `);
+                        }
+                    });
+                }
+
+                // Update the view certificate handler
+                $(document).on('click', '.view-certificate', function() {
+                    const participantId = $(this).data('id');
+                    currentParticipantId = participantId;
+                    currentEventId = eventId;
+                    
+                    // Load certificates for this participant
+                    loadParticipantCertificates(eventId, participantId);
+                });
+
+                function loadParticipantCertificates(eventId, participantId) {
+                    $.get(`/get_participant_certificates/${eventId}/${participantId}`, function(response) {
+                        if (response.success && response.certificates.length > 0) {
+                            // Clear existing list
+                            $('#certificateListBody').empty();
+                            
+                            // Add each certificate to the list
+                            response.certificates.forEach(cert => {
+                                const row = `
+                                    <tr>
+                                        <td>${cert.category}</td>
+                                        <td>${cert.generated_at}</td>
+                                        <td>
+                                            <div class="btn-group">
+                                                <button class="btn btn-sm btn-primary view-cert-file" 
+                                                        data-cert-id="${cert._id}" 
+                                                        data-category="${cert.category}">
+                                                    <i class="fa fa-eye"></i>
+                                                </button>
+                                                <a href="/download_certificate_file/${cert._id}" 
+                                                   class="btn btn-sm btn-info" 
+                                                   download>
+                                                    <i class="fa fa-download"></i>
+                                                </a>
+                                                <button class="btn btn-sm btn-danger delete-cert-file" 
+                                                        data-cert-id="${cert._id}" 
+                                                        data-category="${cert.category}">
+                                                    <i class="fa fa-trash"></i>
+                                                </button>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                `;
+                                $('#certificateListBody').append(row);
+                            });
+                            
+                            // Show the first certificate by default
+                            viewCertificateFile(response.certificates[0]._id);
+                            
+                            $('#viewCertificateModal').modal('show');
+                        } else {
+                            Swal.fire('Info', 'No certificates found for this participant', 'info');
+                        }
+                    });
+                }
+
+                function viewCertificateFile(certId) {
+                    // Show loading state
+                    $('.certificate-frame').hide();
+                    $('.preview-placeholder').hide();
+                    $('.loading-spinner').show();
+                    
+                    $.get(`/view_certificate_by_id/${certId}`, function(response) {
+                        $('.loading-spinner').hide();
+                        if (response.success) {
+                            // Use iframe to display PDF
+                            $('.certificate-frame')
+                                .attr('src', response.certificate_url)
+                                .on('load', function() {
+                                    $(this).show();
+                                })
+                                .on('error', function() {
+                                    $('.preview-placeholder')
+                                        .show()
+                                        .html('<p class="text-danger">Failed to load certificate. Please try downloading instead.</p>');
+                                });
+                        } else {
+                            $('.preview-placeholder')
+                                .show()
+                                .html(`<p class="text-danger">${response.message || 'Failed to load certificate'}</p>`);
+                        }
+                    }).fail(function(jqXHR) {
+                        $('.loading-spinner').hide();
+                        $('.preview-placeholder')
+                            .show()
+                            .html(`<p class="text-danger">${jqXHR.responseJSON?.message || 'Error loading certificate'}</p>`);
+                    });
+                }
+
+                // Handle certificate file actions
+                $(document).on('click', '.view-cert-file', function() {
+                    const certId = $(this).data('cert-id');
+                    viewCertificateFile(certId);
+                });
+
+                $(document).on('click', '.download-cert-file', function() {
+                    const certId = $(this).data('cert-id');
+                    window.location.href = `/download_certificate_file/${certId}`;
+                });
+
+                $(document).on('click', '.delete-cert-file', function() {
+                    const certId = $(this).data('cert-id');
+                    const category = $(this).data('category');
+                    
+                    Swal.fire({
+                        title: 'Delete Certificate?',
+                        text: `Are you sure you want to delete the ${category} certificate?`,
+                        icon: 'warning',
+                        showCancelButton: true,
+                        confirmButtonColor: '#d33',
+                        cancelButtonColor: '#3085d6',
+                        confirmButtonText: 'Yes, delete it!',
+                        showLoaderOnConfirm: true,
+                        preConfirm: () => {
+                            return $.ajax({
+                                url: `/delete_certificate_file/${certId}`,
+                                type: 'DELETE'
+                            }).then(response => {
+                                if (!response.success) {
+                                    throw new Error(response.message || 'Failed to delete certificate');
+                                }
+                                return response;
+                            }).catch(error => {
+                                Swal.showValidationMessage(
+                                    `Delete failed: ${error.responseJSON?.message || error.message || 'Unknown error'}`
+                                );
+                            });
+                        },
+                        allowOutsideClick: () => !Swal.isLoading()
+                    }).then((result) => {
+                        if (result.isConfirmed) {
+                            Swal.fire({
+                                title: 'Deleted!',
+                                text: result.value.message || 'Certificate has been deleted.',
+                                icon: 'success'
+                            }).then(() => {
+                                // Reload certificates list
+                                loadParticipantCertificates(currentEventId, currentParticipantId);
+                            });
+                        }
+                    });
+                });
+
+                // Add this function to check student status
+                function checkStudentStatus(email, rowElement) {
+                    $.ajax({
+                        url: '/check_student_status',
+                        type: 'POST',
+                        data: { email: email },
+                        success: function(response) {
+                            if (response.success) {
+                                const organizationCell = $(rowElement).find('.organization-status');
+                                if (response.is_student) {
+                                    organizationCell.html(`
+                                        <div>
+                                            <span class="badge badge-success">
+                                                <i class="fa fa-graduation-cap"></i> Internal
+                                            </span>
+                                            ${response.class_info ? `
+                                                <div class="mt-1">
+                                                    <small class="text-success">
+                                                        <i class="fa fa-graduation-cap"></i> Class: ${response.class_info}
+                                                    </small>
+                                                </div>
+                                            ` : ''}
+                                        </div>
+                                    `);
+                                } else {
+                                    organizationCell.html(`
+                                        <span class="badge badge-info">
+                                            <i class="fa fa-user"></i> External
+                                        </span>
+                                    `);
+                                }
+                            }
+                        },
+                        error: function() {
+                            const organizationCell = $(rowElement).find('.organization-status');
+                            organizationCell.html(`
+                                <span class="badge badge-warning">
+                                    <i class="fa fa-question-circle"></i> Unknown
+                                </span>
+                            `);
+                        }
+                    });
+                }
+
+                // Add this function to handle email input
+                function handleEmailInput() {
+                    $('#register_Email').on('blur', function() {
+                        const email = $(this).val();
+                        if (email) {
+                            // Show loading state
+                            $('#studentStatusIndicator').html(`
+                                <div class="text-center">
+                                    <div class="spinner-border spinner-border-sm text-primary" role="status">
+                                        <span class="sr-only">Checking...</span>
+                                    </div>
+                                    <span class="ml-2">Checking participant status...</span>
+                                </div>
+                            `).show();
+
+                            // Check student status and auto-fill if exists
+                            $.ajax({
+                                url: '/check_student_details',
+                                type: 'POST',
+                                data: { email: email },
+                                success: function(response) {
+                                    if (response.success) {
+                                        if (response.is_student) {
+                                            // Auto-fill the form with student details
+                                            $('#register_Name').val(response.student_details.name);
+                                            $('#register_Phone').val(response.student_details.phone || '');
+                                            
+                                            // Show internal badge with class info
+                                            $('#studentStatusIndicator').html(`
+                                                <span class="badge badge-success">
+                                                    <i class="fa fa-graduation-cap"></i> Internal
+                                                    ${response.class_info ? `<br><small>Class: ${response.class_info}</small>` : ''}
+                                                </span>
+                                                <small class="text-success ml-2">Details auto-filled</small>
+                                            `);
+                                        } else {
+                                            // Show external badge
+                                            $('#studentStatusIndicator').html(`
+                                                <span class="badge badge-info">
+                                                    <i class="fa fa-user"></i> External
+                                                </span>
+                                            `);
+                                            
+                                            // Clear the form fields if they were previously auto-filled
+                                            if (!$('#register_Name').val()) {
+                                                $('#register_Name').val('');
+                                            }
+                                            if (!$('#register_Phone').val()) {
+                                                $('#register_Phone').val('');
+                                            }
+                                        }
+                                    } else {
+                                        $('#studentStatusIndicator').html(`
+                                            <span class="badge badge-warning">
+                                                <i class="fa fa-exclamation-circle"></i> ${response.message}
+                                            </span>
+                                        `);
+                                    }
+                                },
+                                error: function() {
+                                    $('#studentStatusIndicator').html(`
+                                        <span class="badge badge-danger">
+                                            <i class="fa fa-exclamation-triangle"></i> Error checking status
+                                        </span>
+                                    `);
+                                }
+                            });
+                        } else {
+                            $('#studentStatusIndicator').hide();
+                        }
+                    });
+                }
+
+                // Load categories into bulk issue modal when opened
+                $('#bulkIssueCertificateModal').on('show.bs.modal', function() {
+                    const categorySelect = $('#bulkIssueCategory');
+                    categorySelect.empty();
+                    categorySelect.append('<option value="">Select Category</option>');
+                    
+                    if (eventData && eventData.categories) {
+                        eventData.categories.forEach(category => {
+                            categorySelect.append(`<option value="${category}">${category}</option>`);
+                        });
+                    }
+                });
+
+                // Handle bulk certificate issuance
+                $('#bulkIssueCertificatesBtn').click(function() {
+                    const category = $('#bulkIssueCategory').val();
+                    if (!category) {
+                        Swal.fire('Error', 'Please select a category', 'error');
+                        return;
+                    }
+
+                    Swal.fire({
+                        title: 'Confirm Certificate Issuance',
+                        text: 'Are you sure you want to issue certificates for all participants in this category?',
+                        icon: 'question',
+                        showCancelButton: true,
+                        confirmButtonText: 'Yes, issue certificates',
+                        cancelButtonText: 'No, cancel'
+                    }).then((result) => {
+                        if (result.isConfirmed) {
+                            issueBulkCertificates(category);
+                        }
+                    });
+                });
+
+                function issueBulkCertificates(category) {
+                    // Get all participants for the selected category
+                    $.get(`/get_certificate_participants/${eventId}`, function(response) {
+                        if (response.success) {
+                            const participants = response.participants.filter(p => p.category === category);
+                            const totalParticipants = participants.length;
+                            let processed = 0;
+                            let successful = 0;
+                            let failed = 0;
+                            let skipped = 0;
+
+                            if (totalParticipants === 0) {
+                                Swal.fire('Info', 'No participants found in this category', 'info');
+                                return;
+                            }
+
+                            // Show initial progress
+                            Swal.fire({
+                                title: 'Issuing Certificates',
+                                html: `
+                                    <div class="text-center mb-3">
+                                        Processing: <b>0</b> of ${totalParticipants}<br>
+                                        <span class="text-success">Success: <b>0</b></span> | 
+                                        <span class="text-warning">Skipped: <b>0</b></span> | 
+                                        <span class="text-danger">Failed: <b>0</b></span>
+                                    </div>
+                                    <div class="progress" style="height: 20px;">
+                                        <div class="progress-bar progress-bar-striped progress-bar-animated bg-success" style="width: 0%"></div>
+                                    </div>
+                                `,
+                                allowOutsideClick: false,
+                                allowEscapeKey: false,
+                                showConfirmButton: false,
+                                didOpen: () => {
+                                    processNextParticipant(0);
+                                }
+                            });
+
+                            function updateProgress() {
+                                const progress = (processed / totalParticipants) * 100;
+                                const progressBar = Swal.getHtmlContainer().querySelector('.progress-bar');
+                                const statsHtml = `
+                                    <div class="text-center mb-3">
+                                        Processing: <b>${processed}</b> of ${totalParticipants}<br>
+                                        <span class="text-success">Success: <b>${successful}</b></span> | 
+                                        <span class="text-warning">Skipped: <b>${skipped}</b></span> | 
+                                        <span class="text-danger">Failed: <b>${failed}</b></span>
+                                    </div>
+                                    <div class="progress" style="height: 20px;">
+                                        <div class="progress-bar progress-bar-striped progress-bar-animated bg-success" style="width: ${progress}%"></div>
+                                    </div>
+                                `;
+                                Swal.update({
+                                    html: statsHtml
+                                });
+                            }
+
+                            function processNextParticipant(index) {
+                                if (index >= participants.length) {
+                                    // All participants processed
+                                    const finalMessage = `
+                                        <div class="text-center">
+                                            <h4 class="mb-4">Certificate Issuance Complete</h4>
+                                            <div class="mt-3">
+                                                <p class="text-success mb-3">
+                                                    <i class="fas fa-check-circle"></i> 
+                                                    Successfully issued: ${successful}
+                                                </p>
+                                                <p class="text-warning mb-3">
+                                                    <i class="fas fa-exclamation-circle"></i> 
+                                                    Already issued: ${skipped}
+                                                </p>
+                                                <p class="text-danger mb-3">
+                                                    <i class="fas fa-times-circle"></i> 
+                                                    Failed: ${failed}
+                                                </p>
+                                            </div>
+                                        </div>
+                                    `;
+
+                                    let icon = 'success';
+                                    if (failed > 0 && successful === 0) {
+                                        icon = 'error';
+                                    } else if (failed > 0 || skipped === totalParticipants) {
+                                        icon = 'warning';
+                                    }
+
+                                    Swal.fire({
+                                        title: 'Process Complete',
+                                        html: finalMessage,
+                                        icon: icon,
+                                        confirmButtonText: 'Close'
+                                    });
+                                    return;
+                                }
+
+                                const participant = participants[index];
+
+                                // Generate certificate for the participant
+                                $.ajax({
+                                    url: `/generate_certificate/${eventId}/${participant.id}`,
+                                    type: 'POST',
+                                    data: { category: category },
+                                    success: function(response) {
+                                        if (response.success) {
+                                            successful++;
+                                            // Send email with certificate
+                                            sendCertificateEmail(participant, response.certificate_id);
+                                        } else if (response.message && response.message.includes('already issued')) {
+                                            skipped++;
+                                        } else {
+                                            failed++;
+                                        }
+                                    },
+                                    error: function() {
+                                        failed++;
+                                    },
+                                    complete: function() {
+                                        processed++;
+                                        updateProgress();
+                                        // Process next participant with a small delay
+                                        setTimeout(() => {
+                                            processNextParticipant(index + 1);
+                                        }, 100);
+                                    }
+                                });
+                            }
+                        }
+                    });
+                }
+
+                function sendCertificateEmail(participant, certificateId) {
+                    $.ajax({
+                        url: '/send_certificate_email',
+                        type: 'POST',
+                        data: {
+                            participant_id: participant.id,
+                            certificate_id: certificateId,
+                            event_id: eventId
+                        }
+                    });
+                }
+
+                // Initial load
+                fetchEventDetails();
+                loadParticipants();
+                handleEmailInput();
+            });
+        </script>    
+        <!--**********************************
+            Content body end
+        ***********************************-->
+        
+        <!--**********************************
+            Footer start
+        ***********************************-->
+        <div class="footer">
+            <div class="copyright">
+                <p></p>
+            </div>
+        </div>
+        <!--**********************************
+            Footer end
+        ***********************************-->
+        </div>
+        <!--**********************************
+            Main wrapper end
+        ***********************************-->
+        
+        <!--**********************************
+            Scripts
+        ***********************************-->
+        <script src="{{ url_for('static', filename='admin/plugins/common/common.min.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/js/custom.min.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/js/settings.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/js/gleek.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/js/styleSwitcher.js') }}"></script>
+        
+        <script src="{{ url_for('static', filename='admin/plugins/jqueryui/js/jquery-ui.min.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/plugins/moment/moment.min.js') }}"></script>
+
+        
+        <!-- Chartjs -->
+        <script src="{{ url_for('static', filename='admin/plugins/chart.js/Chart.bundle.min.js') }}"></script>
+        <!-- Circle progress -->
+        <script src="{{ url_for('static', filename='admin/plugins/circle-progress/circle-progress.min.js') }}"></script>
+        <!-- Datamap -->
+        <script src="{{ url_for('static', filename='admin/plugins/d3v3/index.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/plugins/topojson/topojson.min.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/plugins/datamaps/datamaps.world.min.js') }}"></script>
+        <!-- Morrisjs -->
+        <script src="{{ url_for('static', filename='admin/plugins/raphael/raphael.min.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/plugins/morris/morris.min.js') }}"></script>
+        <!-- ChartistJS -->
+        <script src="{{ url_for('static', filename='admin/plugins/chartist/js/chartist.min.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/plugins/chartist-plugin-tooltips/js/chartist-plugin-tooltip.min.js') }}"></script>
+        
+        <script src="{{ url_for('static', filename='admin/js/dashboard/dashboard-1.js') }}"></script>
+</body>
+</html>

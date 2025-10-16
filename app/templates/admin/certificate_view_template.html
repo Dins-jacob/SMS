@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <link rel="icon" type="image/png" href="{{ url_for('static', filename='images/icon.png') }}">
+    <!-- theme meta -->
+    <meta name="theme-name" content="quixlab" />
+  
+    <title>Scholarch - View Certificate Template</title>
+    <!-- Favicon icon -->
+    <link rel="icon" type="image/png" sizes="16x16" href="{{ url_for('static', filename='static/admin/images/favicon.png') }}">
+    <!-- Custom Stylesheet -->
+    <link href="{{ url_for('static', filename='admin/css/style.css') }}" rel="stylesheet">
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css">
+
+    <style>
+        .certificate-preview-area {
+            background-color: #f5f5f5;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            padding: 15px;
+            height: 70vh !important;
+            min-height: 400px !important;
+            max-height: 70vh !important;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .certificate-container {
+            position: relative !important;
+            margin: 0 auto !important;
+            border: 1px solid #ddd !important;
+            background-color: white !important;
+            max-width: 100% !important;
+            max-height: 100% !important;
+            overflow: auto !important;
+            display: inline-block !important;
+            width: auto !important;
+        }
+        .certificate-preview {
+            max-width: 100%;
+            max-height: 100%;
+            display: block;
+            object-fit: contain;
+        }
+        .certificate-field {
+            position: absolute !important;
+            padding: 4px 8px !important;
+            border: 1px solid transparent !important;
+            background-color: transparent !important;
+            min-width: 60px !important;
+            text-align: center !important;
+            z-index: 100 !important;
+            font-weight: normal !important;
+            user-select: none !important;
+            border-radius: 0 !important;
+            pointer-events: none !important;
+        }
+    </style>
+
+</head>
+
+<body>
+
+    <!--*******************
+        Preloader start
+    ********************-->
+    <div id="preloader">
+        <div class="loader">
+            <svg class="circular" viewBox="25 25 50 50">
+                <circle class="path" cx="50" cy="50" r="20" fill="none" stroke-width="3" stroke-miterlimit="10" />
+            </svg>
+        </div>
+    </div>
+    <!--*******************
+        Preloader end
+    ********************-->
+
+    
+    <!--**********************************
+        Main wrapper start
+    ***********************************-->
+    <div id="main-wrapper">
+
+        
+       {% include 'admin/admin_header.html' %}
+
+       <!--**********************************
+            Content body start
+        ***********************************-->
+        <div class="content-body">
+            <div class="container-fluid">
+                <div class="row page-titles mx-0">
+                    <div class="col-sm-6 p-md-0">
+                        <div class="welcome-text">
+                            <h4>View Certificate Template</h4>
+                            <p class="mb-0">{{ event.name }} - {{ category }}</p>
+                        </div>
+                    </div>
+                    <div class="col-sm-6 p-md-0 justify-content-sm-end mt-2 mt-sm-0 d-flex">
+                        <a href="{{ url_for('admin.manage_certificate_template', event_id=event.id) }}" class="btn btn-secondary">
+                            <i class="fa fa-arrow-left mr-2"></i> Back to Templates
+                        </a>
+                    </div>
+                </div>
+                
+                <!-- Certificate Details -->
+                <div class="row">
+                    <div class="col-lg-12">
+                        <div class="card certificate-details">
+                            <div class="card-header">
+                                <h4 class="card-title">Template Details</h4>
+                            </div>
+                            <div class="card-body">
+                                <div class="row">
+                                    <div class="col-md-4">
+                                        <p><strong>Event:</strong> {{ event.name }}</p>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <p><strong>Category:</strong> {{ category }}</p>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <p>
+                                            <strong>Status:</strong>
+                                            <span class="badge badge-{% if event.status == 'Active' %}primary{% elif event.status == 'Completed' %}success{% else %}info{% endif %}">
+                                                {{ event.status }}
+                                            </span>
+                                        </p>
+                                    </div>
+                                </div>
+                                <div class="row mt-3">
+                                    <div class="col-md-6">
+                                        <p><strong>Created On:</strong> {{ template.created_at if template and template.created_at else 'N/A' }}</p>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <p><strong>Last Updated:</strong> {{ template.updated_at if template and template.updated_at else 'N/A' }}</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Main Content Row -->
+                <div class="row">
+                    <!-- Left Column: Template Preview -->
+                    <div class="col-12">
+                        <div class="card">
+                            <div class="card-header d-flex justify-content-between align-items-center">
+                                <h5 class="card-title">Certificate Preview</h5>
+                                <div>
+                                    <a href="{{ url_for('admin.generate_test_certificate', event_id=event.id, category=category) }}" class="btn btn-success">
+                                        <i class="fas fa-eye me-1"></i> Preview with Sample Data
+                                    </a>
+                                </div>
+                            </div>
+                            <div class="card-body">
+                                <div class="certificate-preview-area" id="previewArea">
+                                    <div class="certificate-container" id="certificateContainer">
+                                        {% if template and template.template_path %}
+                                        <img src="{{ url_for('static', filename=template.template_path) }}?t={{ timestamp|default('0') }}" class="certificate-preview" id="certificatePreview">
+                                        {% else %}
+                                        <div class="text-center py-5">
+                                            <i class="fas fa-image fa-5x mb-3 text-muted"></i>
+                                            <h4>No template available</h4>
+                                        </div>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!--**********************************
+            Content body end
+        ***********************************-->
+        
+        <!--**********************************
+            Footer start
+        ***********************************-->
+        <div class="footer">
+            <div class="copyright">
+                <p></p>
+            </div>
+        </div>
+        <!--**********************************
+            Footer end
+        ***********************************-->
+    </div>
+    <!--**********************************
+        Main wrapper end
+    ***********************************-->
+    
+    <!--**********************************
+        Scripts
+    ***********************************-->
+    <script src="{{ url_for('static', filename='admin/plugins/common/common.min.js') }}"></script>
+    <script src="{{ url_for('static', filename='admin/js/custom.min.js') }}"></script>
+    <script src="{{ url_for('static', filename='admin/js/settings.js') }}"></script>
+    <script src="{{ url_for('static', filename='admin/js/gleek.js') }}"></script>
+    <script src="{{ url_for('static', filename='admin/js/styleSwitcher.js') }}"></script>
+    
+    <script>
+        $(document).ready(function() {
+            // Load and display fields if template exists
+            if ('{{ template.field_settings|tojson }}' !== 'None') {
+                const fields = JSON.parse('{{ template.field_settings|safe }}');
+                for (const fieldId in fields) {
+                    const field = fields[fieldId];
+                    const $field = $('<div>', {
+                        'class': 'certificate-field',
+                        'data-field-id': fieldId,
+                        text: field.name
+                    }).css({
+                        left: field.x + 'px',
+                        top: field.y + 'px',
+                        fontSize: field.fontSize + 'px',
+                        fontFamily: field.fontFamily,
+                        color: field.color,
+                        display: field.visible ? 'block' : 'none',
+                        fontWeight: field.bold ? 'bold' : 'normal',
+                        fontStyle: field.italic ? 'italic' : 'normal',
+                        textDecoration: field.underline ? 'underline' : 'none'
+                    });
+                    $('#certificateContainer').append($field);
+                }
+            }
+
+            // Adjust container size when image loads
+            $('#certificatePreview').on('load', function() {
+                const img = this;
+                const previewArea = $('#previewArea');
+                const container = $('#certificateContainer');
+                
+                const previewAreaWidth = previewArea.width();
+                const previewAreaHeight = previewArea.height();
+                
+                const scaleX = previewAreaWidth / img.naturalWidth;
+                const scaleY = previewAreaHeight / img.naturalHeight;
+                const scale = Math.min(scaleX, scaleY);
+                
+                const scaledWidth = img.naturalWidth * scale;
+                const scaledHeight = img.naturalHeight * scale;
+                
+                container.css({
+                    width: scaledWidth + 'px',
+                    height: scaledHeight + 'px'
+                });
+            });
+        });
+    </script>
+</body>
+</html> 

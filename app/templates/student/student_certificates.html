@@ -1,0 +1,1173 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    
+    <!-- theme meta -->
+    <meta name="theme-name" content="quixlab" />
+  
+    <title>Scholarch</title>
+ <!-- Favicon icon -->
+<link rel="icon" type="image/png" sizes="16x16" href="{{ url_for('static', filename='static/admin/images/favicon.png') }}">
+<!-- Pignose Calendar -->
+<link href="{{ url_for('static', filename='static/admin/plugins/pg-calendar/css/pignose.calendar.min.css') }}" rel="stylesheet">
+<!-- Chartist -->
+<link rel="stylesheet" href="{{ url_for('static', filename='admin/plugins/chartist/css/chartist.min.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='admin/plugins/chartist-plugin-tooltips/css/chartist-plugin-tooltip.css') }}">
+<!-- Custom Stylesheet -->
+<link href="{{ url_for('static', filename='admin/css/style.css') }}" rel="stylesheet">
+
+<!-- Add this in the <head> section -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.0.1/socket.io.js"></script>
+
+<style>
+    .animated-button {
+        background-image: linear-gradient(to left, #4776E6 0%, #8E54E9 51%, #4776E6 100%);
+        padding: 10px 20px; /* Reduced padding for a smaller size */
+        text-align: center;
+        transition: 0.0s; /* Changed from 0.2s to 0.15s for faster animation */
+        background-size: 200% auto;
+        color: white;
+        box-shadow: 0 0 20px #eee;
+        border-radius: 10px;
+        display: inline-block;
+        font-weight: bold;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        margin-left: 0; /* Align to the left side */
+    }
+
+    .animated-button:hover {
+        background-position: left center; /* Changed to align with the left side */
+        color: #fff;
+        text-decoration: none;
+        transform: scale(1.05); /* Changed from .05 to 1.05 for a slight scale effect */
+    }
+
+    .animated-button i {
+        margin-right: 10px;
+    }
+    .error {
+        color: red;
+        font-size: 0.875em;
+    }
+    /* Container for profile picture and edit icon */
+.profile-pic-container {
+    position: relative; /* Relative positioning for absolute positioning of the icon */
+    display: inline-block; /* Ensures the container fits around the profile picture */
+}
+
+/* Profile picture styling */
+.profile-pic {
+    display: block; /* Ensures the image takes up space in its container */
+    width: 80px; /* Fixed width */
+    height: 80px; /* Fixed height */
+    object-fit: cover; /* Ensures the image covers the container without stretching */
+    border-radius: 50%; /* Makes the image circular */
+}
+
+/* Edit icon styling */
+.edit-icon {
+    position: absolute; /* Position the icon absolutely within the container */
+    top: 50%; /* Center vertically */
+    left: 50%; /* Center horizontically */
+    transform: translate(-50%, -50%); /* Center the icon */
+    opacity: 0; /* Hide the icon by default */
+    transition: opacity 0.3s ease; /* Smooth transition for visibility */
+    width: 30px; /* Fixed width for the icon container */
+    height: 30px; /* Fixed height for the icon container */
+    display: flex; /* Flexbox to center the icon inside the container */
+    align-items: center; /* Center the icon vertically */
+    justify-content: center; /* Center the icon horizontically */
+}
+
+/* Show the edit icon when hovering over the profile picture container */
+.profile-pic-container:hover .edit-icon {
+    opacity: 1; /* Show the icon on hover */
+}
+
+.edit-icon button {
+    background-color: rgba(255, 255, 255, 0.8); /* Semi-transparent background */
+    border: none; /* Remove border */
+    border-radius: 50%; /* Round button */
+    padding: 0; /* Remove padding */
+    width: 100%; /* Fill container width */
+    height: 100%; /* Fill container height */
+}
+
+.edit-icon i {
+    font-size: 16px; /* Adjust icon size */
+    color: #000; /* Set icon color */
+}
+
+.notification-list {
+        max-height: 300px;
+        overflow-y: auto;
+    }
+    .notification-item {
+        padding: 10px;
+        border-bottom: 1px solid #e9ecef;
+    }
+    .notification-item:last-child {
+        border-bottom: none;
+    }
+    .notification-item:hover {
+        background-color: #f8f9fa;
+    }
+    .avatar {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background-color: #e9ecef;
+        margin-right: 15px;
+    }
+    .avatar i {
+        font-size: 20px;
+        color: #6c757d;
+    }
+    .dropdown-content-footer {
+        padding: 10px;
+        text-align: center;
+    }
+    .view-all-link {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        text-decoration: none;
+        color: #333;
+        font-weight: bold;
+    }
+    .view-all-text {
+        margin-right: 10px;
+    }
+    .view-all-arrow {
+        width: 30px;
+        height: 30px;
+        border-radius: 50%;
+        background-color: #007bff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    .view-all-arrow i {
+        color: white;
+        font-size: 14px;
+    }
+    .view-all-link:hover .view-all-arrow {
+        background-color: #0056b3;
+    }
+    .modal .close {
+        opacity: 1;
+    }
+
+    .modal .close:hover {
+        color: #f8f9fa !important;
+    }
+
+    .question-tile {
+        box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15) !important;
+        transition: all 0.3s ease-in-out;
+    }
+
+    .question-tile:hover {
+        box-shadow: 0 1rem 3rem rgba(0, 0, 0, 0.175) !important;
+    }
+    .bg-danger-light {
+        background-color: #ffe6e6; /* Light red background */
+    }
+
+    /* Add these new styles */
+    .subject-card {
+        transition: transform 0.2s, box-shadow 0.2s;
+        border: none;
+        margin-bottom: 1rem;
+    }
+
+    .subject-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+    }
+
+    .subject-header {
+        background: linear-gradient(45deg, #4776E6, #8E54E9);
+        color: white;
+        border: none;
+    }
+
+    .subject-header button {
+        color: white !important;
+        text-decoration: none !important;
+        font-weight: 600;
+        padding: 1rem;
+        width: 100%;
+        text-align: left;
+        border: none;
+        background: none;
+    }
+
+    .subject-header button:hover {
+        text-decoration: none !important;
+        background: rgba(255, 255, 255, 0.1);
+    }
+
+    .subject-name {
+        font-size: 1.2rem;
+        font-weight: 600;
+        color: #7571F9 !important;
+        display: inline-block;
+    }
+
+    .doc-icon {
+        font-size: 1.2rem;
+        width: 30px;
+        height: 30px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 4px;
+        margin-right: 10px;
+    }
+
+    .doc-pdf {
+        background-color: #ff4444;
+        color: white;
+    }
+
+    .doc-doc {
+        background-color: #4285f4;
+        color: white;
+    }
+
+    .doc-ppt {
+        background-color: #ff8800;
+        color: white;
+    }
+
+    .doc-xls {
+        background-color: #00c851;
+        color: white;
+    }
+
+    .doc-link {
+        background-color: #673ab7;
+        color: white;
+    }
+
+    .doc-other {
+        background-color: #757575;
+        color: white;
+    }
+
+    .material-title {
+        font-weight: 500;
+        color: #333;
+    }
+
+    .material-row {
+        transition: background-color 0.2s;
+    }
+
+    .material-row:hover {
+        background-color: #f8f9fa;
+    }
+
+    .action-buttons .btn {
+        transition: transform 0.2s;
+    }
+
+    .action-buttons .btn:hover {
+        transform: translateY(-2px);
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 3rem;
+    }
+
+    .empty-state i {
+        font-size: 4rem;
+        color: #8E54E9;
+        margin-bottom: 1rem;
+    }
+
+    .certificate-card {
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+        border-radius: 10px;
+        overflow: hidden;
+        margin-bottom: 20px;
+    }
+
+    .certificate-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+    }
+
+    .certificate-header {
+        background: linear-gradient(45deg, #4776E6, #8E54E9);
+        color: white;
+        padding: 15px;
+    }
+
+    .certificate-body {
+        padding: 20px;
+        background: white;
+    }
+
+    .certificate-footer {
+        padding: 15px;
+        background: #f8f9fa;
+        border-top: 1px solid #eee;
+    }
+
+    .certificate-icon {
+        font-size: 24px;
+        margin-right: 10px;
+        color: #4776E6;
+    }
+
+    .btn-view-certificate {
+        background: linear-gradient(45deg, #4776E6, #8E54E9);
+        color: white;
+        border: none;
+        transition: transform 0.2s ease;
+    }
+
+    .btn-view-certificate:hover {
+        transform: translateY(-2px);
+        color: white;
+    }
+
+    .certificate-date {
+        font-size: 0.9rem;
+        color: #6c757d;
+    }
+
+    .certificate-category {
+        display: inline-block;
+        padding: 3px 10px;
+        border-radius: 15px;
+        background: rgba(71, 118, 230, 0.1);
+        color: #4776E6;
+        font-size: 0.85rem;
+    }
+
+    .page-header {
+        background: linear-gradient(135deg, #4A1D96, #6D28D9);
+        padding: 30px;
+        margin-bottom: 40px;
+        border-radius: 15px;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
+    }
+
+    .page-title {
+        color: white;
+        font-size: 24px;
+        font-weight: 600;
+        margin: 0;
+        padding: 0 25px;
+    }
+
+    .certificate-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
+        gap: 25px;
+        padding: 20px 0;
+    }
+
+    .certificate-card {
+        background: white;
+        border-radius: 12px;
+        overflow: hidden;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+        border: 1px solid #E5E7EB;
+        position: relative;
+    }
+
+    .certificate-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+    }
+
+    .certificate-type-badge {
+        position: absolute;
+        top: 20px;
+        right: 20px;
+        padding: 6px 12px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 600;
+        letter-spacing: 0.5px;
+    }
+
+    .badge-winner {
+        background: #064E3B;
+        color: #34D399;
+    }
+
+    .badge-participant {
+        background: #3730A3;
+        color: #818CF8;
+    }
+
+    .certificate-header {
+        padding: 25px;
+        border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+    }
+
+    .certificate-title {
+        font-size: 18px;
+        font-weight: 600;
+        color: #1F2937;
+        margin-bottom: 10px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .certificate-title i {
+        color: #7C3AED;
+    }
+
+    .certificate-info {
+        padding: 25px;
+    }
+
+    .info-item {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 15px;
+        color: #4B5563;
+    }
+
+    .info-item i {
+        color: #7C3AED;
+        width: 20px;
+    }
+
+    .certificate-actions {
+        padding: 20px 25px;
+        background: #F9FAFB;
+        display: flex;
+        gap: 15px;
+    }
+
+    .btn-certificate {
+        flex: 1;
+        padding: 12px 20px;
+        border-radius: 8px;
+        font-weight: 500;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        transition: all 0.2s ease;
+    }
+
+    .btn-view {
+        background: #7C3AED;
+        color: white;
+        border: none;
+    }
+
+    .btn-view:hover {
+        background: #6D28D9;
+        transform: translateY(-2px);
+    }
+
+    .btn-download {
+        background: white;
+        color: #7C3AED;
+        border: 1px solid #7C3AED;
+    }
+
+    .btn-download:hover {
+        background: #7C3AED;
+        color: white;
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 60px 20px;
+        background: white;
+        border-radius: 15px;
+        margin: 40px auto;
+        max-width: 500px;
+    }
+
+    .empty-state i {
+        font-size: 64px;
+        color: #7C3AED;
+        margin-bottom: 20px;
+    }
+
+    .empty-state h4 {
+        color: #1F2937;
+        font-size: 24px;
+        margin-bottom: 15px;
+    }
+
+    .empty-state p {
+        color: #6B7280;
+        font-size: 16px;
+        max-width: 400px;
+        margin: 0 auto;
+    }
+
+    .stats-container {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 20px;
+        margin: 30px 0;
+    }
+
+    .stat-card {
+        background: white;
+        border-radius: 12px;
+        padding: 25px;
+        text-align: center;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.06);
+        border: 1px solid #E5E7EB;
+    }
+
+    .stat-number {
+        font-size: 36px;
+        font-weight: 700;
+        color: #4C1D95;
+        margin-bottom: 10px;
+    }
+
+    .stat-label {
+        color: #4B5563;
+        font-size: 15px;
+        font-weight: 500;
+    }
+
+    /* Certificate number style */
+    .certificate-number {
+        font-family: monospace;
+        background: #F3F4F6;
+        padding: 8px 12px;
+        border-radius: 6px;
+        font-size: 14px;
+        color: #374151;
+    }
+
+    /* Issue date style */
+    .issue-date {
+        color: #6B7280;
+        font-size: 14px;
+    }
+
+    /* Professional Typography */
+    body {
+        font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+
+    /* Smooth Transitions */
+    * {
+        transition: all 0.2s ease;
+    }
+
+    /* Professional Scrollbar */
+    ::-webkit-scrollbar {
+        width: 8px;
+    }
+
+    ::-webkit-scrollbar-track {
+        background: #F8FAFC;
+    }
+
+    ::-webkit-scrollbar-thumb {
+        background: #CBD5E1;
+        border-radius: 4px;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+        background: #94A3B8;
+    }
+</style>
+
+</head>
+
+<body>
+
+    <!--*******************
+        Preloader start
+    ********************-->
+    <div id="preloader">
+        <div class="loader">
+            <svg class="circular" viewBox="25 25 50 50">
+                <circle class="path" cx="50" cy="50" r="20" fill="none" stroke-width="3" stroke-miterlimit="10" />
+            </svg>
+        </div>
+    </div>
+    <!--*******************
+        Preloader end
+    ********************-->
+
+    
+    <!--**********************************
+        Main wrapper start
+    ***********************************-->
+    <div id="main-wrapper">
+
+        <!--**********************************
+            Nav header start
+        ***********************************-->
+        <div class="nav-header">
+            <div class="brand-logo">
+                <a href="{{ url_for('student.student_index') }}">
+                    <b class="logo-abbr"><img src="{{ url_for('static', filename='admin/images/logo.png') }}" alt=""></b>
+                    <span class="logo-compact"><img src="{{ url_for('static', filename='admin/images/logo-compact.png') }}" alt=""></span>
+                    <span class="brand-title">
+                        <h1 style="color: white; font-size: 25px; font-weight: bold; font-family: 'Arial', sans-serif;">Scholarch</h1>
+                    </span>
+                </a>
+            </div>
+        </div>
+        
+        <!--**********************************
+            Nav header end
+        ***********************************-->
+
+        <!--**********************************
+            Header start
+        ***********************************-->
+        <div class="header">    
+            <div class="header-content clearfix">
+                
+                <div class="nav-control">
+                    <div class="hamburger">
+                        <span class="toggle-icon"><i class="icon-menu"></i></span>
+                    </div>
+                </div>
+                <div class="header-left">
+                    <div class="input-group icons">
+                        <!-- <div class="input-group-prepend">
+                            <span class="input-group-text bg-transparent border-0 pr-2 pr-sm-3" id="basic-addon1"><i class="mdi mdi-magnify"></i></span>
+                        </div> -->
+                    </div>
+                </div>
+                <div class="header-right">
+                    <ul class="clearfix">
+                        <li class="icons dropdown">
+                            <div class="drop-down animated fadeIn dropdown-menu">
+                                <div class="dropdown-content-heading d-flex justify-content-between">
+                                    <span class="">3 New Messages</span>  
+                                    <a href="javascript:void()" class="d-inline-block">
+                                        <span class="badge badge-pill gradient-1">3</span>
+                                    </a>
+                                </div>
+                                <div class="dropdown-content-body">
+                                    <ul>
+                                        <li class="notification-unread">
+                                            <a href="javascript:void()">
+                                                <img class="float-left mr-3 avatar-img" src="{{ url_for('static', filename='admin/images/avatar/234.jpg') }}" alt="">
+                                                <div class="notification-content">
+                                                    <div class="notification-heading">Saiful Islam</div>
+                                                    <div class="notification-timestamp">08 Hours ago</div>
+                                                    <div class="notification-text">Hi Teddy, Just wanted to let you ...</div>
+                                                </div>
+                                            </a>
+                                        </li>
+                                        <li class="notification-unread">
+                                            <a href="javascript:void()">
+                                                <img class="float-left mr-3 avatar-img" src="images/avatar/2.jpg" alt="">
+                                                <div class="notification-content">
+                                                    <div class="notification-heading">Adam Smith</div>
+                                                    <div class="notification-timestamp">08 Hours ago</div>
+                                                    <div class="notification-text">Can you do me a favour?</div>
+                                                </div>
+                                            </a>
+                                        </li>
+                                        <li>
+                                            <a href="javascript:void()">
+                                                <img class="float-left mr-3 avatar-img" src="images/avatar/3.jpg" alt="">
+                                                <div class="notification-content">
+                                                    <div class="notification-heading">Barak Obama</div>
+                                                    <div class="notification-timestamp">08 Hours ago</div>
+                                                    <div class="notification-text">Hi Teddy, Just wanted to let you ...</div>
+                                                </div>
+                                            </a>
+                                        </li>
+                                        <li>
+                                            <a href="javascript:void()">
+                                                <img class="float-left mr-3 avatar-img" src="images/avatar/4.jpg" alt="">
+                                                <div class="notification-content">
+                                                    <div class="notification-heading">Hilari Clinton</div>
+                                                    <div class="notification-timestamp">08 Hours ago</div>
+                                                    <div class="notification-text">Hello</div>
+                                                </div>
+                                            </a>
+                                        </li>
+                                    </ul>
+                                    
+                                </div>
+                            </div>
+                        </li>
+                        <li class="icons dropdown">
+                            <a href="javascript:void(0)" data-toggle="dropdown">
+                                <i class="mdi mdi-bell-outline"></i>
+                                <span class="badge badge-pill gradient-2" id="notification-count" style="display: none;">0</span>
+                            </a>
+                            <div class="drop-down animated fadeIn dropdown-menu dropdown-notfication">
+                                <div class="dropdown-content-heading d-flex justify-content-between">
+                                    <span id="new-notifications-count">Notifications</span>  
+                                    <a href="{{ url_for('student.student_notifications') }}" class="d-inline-block">
+                                        <span class="badge badge-pill gradient-2" id="notification-count"></span>
+                                    </a>
+                                </div>
+                                <div class="dropdown-content-body">
+                                    <ul id="notification-list">
+                                        <!-- Notifications will be dynamically inserted here -->
+                                    </ul>
+                                </div>
+                                <div class="dropdown-content-footer">
+                                    <a href="{{ url_for('student.student_notifications') }}" class="view-all-link">
+                                        <span class="view-all-text">View All</span>
+                                        <span class="view-all-arrow"><i class="icon-arrow-right"></i></span>
+                                    </a>
+                                </div>
+                            </div>
+                        </li>
+                        
+                        
+                        <li class="icons dropdown">
+                            <div class="user-img c-pointer position-relative"   data-toggle="dropdown">
+                                <span class="activity active"></span>
+                                <img  class=" rounded-circle profile-pic" src="static/uploads/{{ student.get('profile_picture') }}" height="40" width="40" alt="">
+
+                            </div> 
+                            <div class="drop-down dropdown-profile animated fadeIn dropdown-menu">
+                                <div class="dropdown-content-body">
+                                    <ul>
+                                        <li>
+                                            <a href="{{ url_for('student.student_profile') }}"><i class="icon-user"></i> <span>Profile</span></a>
+                                        </li>                                        
+                                        <hr class="my-2">
+                                        <li><a href="{{ url_for('auth.logout') }}"><i class="icon-key"></i> <span>Logout</span></a></li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        <!--**********************************
+            Header end ti-comment-alt
+        ***********************************-->
+<!--**********************************
+            Sidebar start
+        ***********************************-->
+        <div class="nk-sidebar">           
+            <div class="nk-nav-scroll">
+                <ul class="metismenu" id="menu">
+                    <li class="nav-label">Dashboard</li>
+                    <li>
+                        <a href="{{ url_for('student.student_index') }}">
+                            <i class="icon-speedometer menu-icon"></i><span class="nav-text">Dashboard</span>
+                        </a>
+                    </li>
+                    <li class="nav-label">Notifications</li>
+                    <li>
+                        <a href="{{ url_for('student.student_notifications') }}">
+                            <i class="icon-bell menu-icon"></i><span class="nav-text">Notifications</span>
+                        </a>
+                    </li>
+                    <li class="nav-label">Academics</li>
+                    <li>
+                        <a class="has-arrow" href="javascript:void()" aria-expanded="false">
+                            <i class="icon-graduation menu-icon"></i><span class="nav-text">Academics</span>
+                        </a>
+                        <ul aria-expanded="false">
+                            <li><a href="{{ url_for('student.student_attendance') }}">Attendance</a></li>
+                            <li><a href="{{ url_for('student.exam_results') }}">Exam results</a></li>
+                            <li><a href="{{ url_for('student.student_course_schedule') }}">Course Schedule</a></li>
+                        </ul>
+                    </li>
+                    <li class="nav-label">Assignments</li>
+                    <li>
+                        <a class="has-arrow" href="javascript:void()" aria-expanded="false">
+                            <i class="icon-notebook menu-icon"></i><span class="nav-text">Assignments</span>
+                        </a>
+                        <ul aria-expanded="false">
+                            <li><a href="{{ url_for('student.upload_assignments') }}">Upload Assignment</a></li>
+                        </ul>
+                    </li>
+                    <li class="nav-label">Resources</li>
+                    <li>
+                        <a class="has-arrow" href="javascript:void()" aria-expanded="false">
+                            <i class="icon-book-open menu-icon"></i><span class="nav-text">Resources</span>
+                        </a>
+                        <ul aria-expanded="false">
+                            <li><a href="{{ url_for('student.study_materials') }}">Study Materials</a></li>
+                        </ul>
+                    </li>
+                    <li class="nav-label">Leave</li>
+                    <li>
+                        <a class="has-arrow" href="javascript:void()" aria-expanded="false">
+                            <i class="icon-envelope menu-icon"></i><span class="nav-text">Leave</span>
+                        </a>
+                        <ul aria-expanded="false">
+                            <li><a href="{{ url_for('student.apply_leave') }}">Apply Leave</a></li>
+                        </ul>
+                    </li>
+                    <li class="nav-label">Fees</li>
+                    <li>
+                        <a class="has-arrow" href="javascript:void()" aria-expanded="false">
+                            <i class="icon-calculator menu-icon"></i><span class="nav-text">Fees</span>
+                        </a>
+                        <ul aria-expanded="false">
+                            <li><a href="{{ url_for('student.view_fees_student') }}">View Fees</a></li>
+                            <li><a href="{{ url_for('student.paid_fees_student') }}">Paid Fees</a></li>
+                        </ul>
+                    </li>
+                    <li class="nav-label">Events</li>
+                    <li>
+                        <a href="{{ url_for('student.student_events') }}">
+                            <i class="fa fa-calendar menu-icon"></i><span class="nav-text">Events</span>
+                        </a>
+                    </li>
+                    <li class="nav-label">Certificates</li>
+                    <li>
+                        <a href="{{ url_for('student.student_certificates') }}">
+                            <i class="fa fa-certificate menu-icon"></i><span class="nav-text">My Certificates</span>
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+        <!--**********************************
+            Sidebar end
+        ***********************************-->
+
+        <!--**********************************
+            Content body start
+        ***********************************-->
+        <div class="content-body" style="background: #F8FAFC;">
+            <div class="container-fluid py-4">
+                <!-- Professional Header Section -->
+                <div style="background: white; border-radius: 20px; padding: 30px; margin-bottom: 30px; box-shadow: 0 2px 4px rgba(0,0,0,0.04);">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h1 style="font-size: 2rem; font-weight: 600; color: #1E293B; margin-bottom: 8px;">
+                                Certificates & Achievements
+                            </h1>
+                            <p style="color: #64748B; font-size: 1rem; margin: 0;">
+                                Track and manage your academic accomplishments
+                            </p>
+                        </div>
+                        <div style="background: #F1F5F9; padding: 12px 24px; border-radius: 12px;">
+                            <span style="color: #475569; font-weight: 500;">Academic Year:</span>
+                            <span style="color: #1E293B; font-weight: 600; margin-left: 8px;">2023-24</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Enhanced Stats Section -->
+                <div class="row g-4 mb-4">
+                    <div class="col-md-4">
+                        <div style="background: white; border-radius: 16px; padding: 24px; box-shadow: 0 2px 4px rgba(0,0,0,0.04); border: 1px solid #E2E8F0;">
+                            <div class="d-flex align-items-center">
+                                <div style="background: #EEF2FF; border-radius: 12px; padding: 16px; margin-right: 16px;">
+                                    <i class="fa fa-certificate" style="font-size: 24px; color: #4F46E5;"></i>
+                                </div>
+                                <div>
+                                    <h3 style="color: #1E293B; font-size: 1.8rem; font-weight: 700; margin: 0; line-height: 1;">
+                                        {{ certificates|length }}
+                                    </h3>
+                                    <p style="color: #64748B; margin: 4px 0 0 0; font-size: 0.9rem;">Total Certificates</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div style="background: white; border-radius: 16px; padding: 24px; box-shadow: 0 2px 4px rgba(0,0,0,0.04); border: 1px solid #E2E8F0;">
+                            <div class="d-flex align-items-center">
+                                <div style="background: #ECFDF5; border-radius: 12px; padding: 16px; margin-right: 16px;">
+                                    <i class="fa fa-trophy" style="font-size: 24px; color: #059669;"></i>
+                                </div>
+                                <div>
+                                    <h3 style="color: #1E293B; font-size: 1.8rem; font-weight: 700; margin: 0; line-height: 1;">
+                                        {{ certificates|selectattr('category', 'equalto', 'Winner')|list|length }}
+                                    </h3>
+                                    <p style="color: #64748B; margin: 4px 0 0 0; font-size: 0.9rem;">Achievement Awards</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div style="background: white; border-radius: 16px; padding: 24px; box-shadow: 0 2px 4px rgba(0,0,0,0.04); border: 1px solid #E2E8F0;">
+                            <div class="d-flex align-items-center">
+                                <div style="background: #FEF3C7; border-radius: 12px; padding: 16px; margin-right: 16px;">
+                                    <i class="fa fa-star" style="font-size: 24px; color: #D97706;"></i>
+                                </div>
+                                <div>
+                                    <h3 style="color: #1E293B; font-size: 1.8rem; font-weight: 700; margin: 0; line-height: 1;">
+                                        {{ (certificates|selectattr('category', 'equalto', 'Participant')|list|length) + (certificates|selectattr('category', 'equalto', 'Participation')|list|length) }}
+                                    </h3>
+                                    <p style="color: #64748B; margin: 4px 0 0 0; font-size: 0.9rem;">Participation Awards</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Refined Certificates Grid -->
+                {% if certificates %}
+                <div class="row g-4">
+                    {% for cert in certificates %}
+                    <div class="col-lg-4 col-md-6">
+                        <div style="background: white; border-radius: 16px; overflow: hidden; transition: all 0.2s ease; box-shadow: 0 2px 4px rgba(0,0,0,0.04); border: 1px solid #E2E8F0;"
+                             onmouseover="this.style.transform='translateY(-4px)'; this.style.boxShadow='0 12px 24px rgba(0,0,0,0.06)';"
+                             onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 2px 4px rgba(0,0,0,0.04)';">
+                            
+                            <!-- Certificate Header -->
+                            <div style="background: {% if cert.category == 'Winner' %}#ECFDF5{% else %}#EEF2FF{% endif %}; padding: 20px; border-bottom: 1px solid {% if cert.category == 'Winner' %}#D1FAE5{% else %}#E0E7FF{% endif %};">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div class="d-flex align-items-center">
+                                        <i class="fa {% if cert.category == 'Winner' %}fa-trophy{% else %}fa-certificate{% endif %}" 
+                                           style="color: {% if cert.category == 'Winner' %}#059669{% else %}#4F46E5{% endif %}; font-size: 20px; margin-right: 12px;"></i>
+                                        <h3 style="color: #1E293B; font-size: 1.1rem; font-weight: 600; margin: 0;">{{ cert.event_name }}</h3>
+                                    </div>
+                                    <span style="background: {% if cert.category == 'Winner' %}#059669{% else %}#4F46E5{% endif %}; color: white; padding: 6px 12px; border-radius: 20px; font-size: 0.75rem; font-weight: 500;">
+                                        {% if cert.category in ['Participant', 'Participation'] %}Participation{% else %}{{ cert.category }}{% endif %}
+                                    </span>
+                                </div>
+                            </div>
+
+                            <!-- Certificate Details -->
+                            <div style="padding: 20px;">
+                                <div style="margin-bottom: 20px;">
+                                    <div style="display: flex; align-items: center; margin-bottom: 12px;">
+                                        <div style="width: 28px; height: 28px; background: #F1F5F9; border-radius: 8px; display: flex; align-items: center; justify-content: center; margin-right: 12px;">
+                                            <i class="fa fa-hashtag" style="color: #64748B; font-size: 12px;"></i>
+                                        </div>
+                                        <span style="font-family: 'Monaco', monospace; color: #475569; background: #F8FAFC; padding: 6px 10px; border-radius: 6px; font-size: 0.85rem;">
+                                            {{ cert.certificate_number }}
+                                        </span>
+                                    </div>
+                                    <div style="display: flex; align-items: center;">
+                                        <div style="width: 28px; height: 28px; background: #F1F5F9; border-radius: 8px; display: flex; align-items: center; justify-content: center; margin-right: 12px;">
+                                            <i class="fa fa-calendar" style="color: #64748B; font-size: 12px;"></i>
+                                        </div>
+                                        <span style="color: #64748B; font-size: 0.9rem;">
+                                            Issued on {{ cert.generated_at.strftime('%B %d, %Y') }}
+                                        </span>
+                                    </div>
+                                </div>
+
+                                <!-- Action Buttons -->
+                                <div class="d-flex gap-3">
+                                    <a href="{{ url_for('static', filename=cert.file_path) }}" 
+                                       target="_blank"
+                                       style="flex: 1; padding: 12px; border-radius: 8px; background: #4F46E5; color: white; text-align: center; text-decoration: none; transition: all 0.2s ease; font-weight: 500; font-size: 0.9rem;"
+                                       onmouseover="this.style.background='#4338CA';"
+                                       onmouseout="this.style.background='#4F46E5';">
+                                        <i class="fa fa-eye me-2"></i> Preview
+                                    </a>
+                                    <a href="{{ url_for('student.download_student_certificate', certificate_id=cert._id) }}"
+                                       style="flex: 1; padding: 12px; border-radius: 8px; background: white; color: #4F46E5; border: 1px solid #E0E7FF; text-align: center; text-decoration: none; transition: all 0.2s ease; font-weight: 500; font-size: 0.9rem;"
+                                       onmouseover="this.style.background='#EEF2FF';"
+                                       onmouseout="this.style.background='white';">
+                                        <i class="fa fa-download me-2"></i> Download
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <!-- Refined Empty State -->
+                <div style="background: white; border-radius: 20px; padding: 48px; text-align: center; max-width: 600px; margin: 40px auto; box-shadow: 0 2px 4px rgba(0,0,0,0.04); border: 1px solid #E2E8F0;">
+                    <div style="width: 80px; height: 80px; background: #EEF2FF; border-radius: 40px; display: flex; align-items: center; justify-content: center; margin: 0 auto 24px;">
+                        <i class="fa fa-certificate" style="font-size: 32px; color: #4F46E5;"></i>
+                    </div>
+                    <h4 style="color: #1E293B; font-size: 1.25rem; font-weight: 600; margin-bottom: 12px;">
+                        No Certificates Available
+                    </h4>
+                    <p style="color: #64748B; font-size: 1rem; max-width: 400px; margin: 0 auto; line-height: 1.6;">
+                        Your earned certificates will appear here once they are issued. Keep participating in events and activities!
+                    </p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <script>
+            document.addEventListener('DOMContentLoaded', function() {
+                function fetchNotifications() {
+                    fetch('{{ url_for("student.get_student_notifications") }}')
+                        .then(response => response.json())
+                        .then(data => {
+                            const notificationList = document.getElementById('notification-list');
+                            const notificationCount = document.getElementById('notification-count');
+                            const newNotificationsCount = document.getElementById('new-notifications-count');
+                            const totalNotificationsCount = document.getElementById('total-notifications-count');
+
+                            notificationList.innerHTML = '';
+                            const displayedNotifications = data.notifications.slice(0, 3); // Show only the latest 3 unread notifications
+
+                            displayedNotifications.forEach(notification => {
+                                const li = document.createElement('li');
+                                li.className = 'notification-item';
+                                li.innerHTML = `
+                                    <a href="{{ url_for('student.student_notifications') }}">
+                                        <div class="d-flex align-items-center">
+                                            <div class="avatar">
+                                                <i class="icon-bell"></i>
+                                            </div>
+                                            <div class="notification-content">
+                                                <h6 class="notification-heading">${notification.title}</h6>
+                                                <span class="notification-text">${notification.description.substring(0, 30)}...</span>
+                                            </div>
+                                        </div>
+                                    </a>
+                                `;
+                                notificationList.appendChild(li);
+                            });
+
+                            const unreadCount = data.notifications.length;
+                            if (unreadCount > 0) {
+                                notificationCount.textContent = unreadCount;
+                                notificationCount.style.display = 'inline-block';
+                                newNotificationsCount.textContent = `${unreadCount} New Notifications`;
+                            } else {
+                                notificationCount.style.display = 'none';
+                                newNotificationsCount.textContent = 'No New Notifications';
+                            }
+                            if (totalNotificationsCount) {
+                                totalNotificationsCount.textContent = unreadCount;
+                            }
+                        })
+                        .catch(error => console.error('Error fetching notifications:', error));
+                }
+
+                fetchNotifications();
+
+                // Add click event listener to mark notifications as read
+                document.querySelector('.dropdown-notfication').addEventListener('click', function() {
+                    fetch('{{ url_for("student.mark_notifications_as_read") }}', { method: 'POST' })
+                        .then(response => response.json())
+                        .then(data => {
+                            if (data.success) {
+                                fetchNotifications(); // Refresh notifications after marking as read
+                            }
+                        })
+                        .catch(error => console.error('Error marking notifications as read:', error));
+                });
+
+                // WebSocket connection for real-time notifications
+                const socket = io();
+                const studentId = '{{ student._id }}';
+
+                socket.on('connect', function() {
+                    console.log('Connected to WebSocket');
+                    socket.emit('join', {room: studentId});
+                });
+
+                socket.on('new_notification', function(data) {
+                    // Update the notification count and list
+                    updateNotifications(data.notification);
+                });
+
+                function updateNotifications(newNotification) {
+                    const notificationList = document.getElementById('notification-list');
+                    const notificationCount = document.getElementById('notification-count');
+                    const newNotificationsCount = document.getElementById('new-notifications-count');
+                    const totalNotificationsCount = document.getElementById('total-notifications-count');
+
+                    // Add the new notification to the list
+                    const li = document.createElement('li');
+                    li.className = 'notification-item';
+                    li.innerHTML = `
+                        <a href="{{ url_for('student.student_notifications') }}">
+                            <div class="d-flex align-items-center">
+                                <div class="avatar">
+                                    <i class="icon-bell"></i>
+                                </div>
+                                <div class="notification-content">
+                                    <h6 class="notification-heading">${newNotification.title}</h6>
+                                    <span class="notification-text">${newNotification.description.substring(0, 30)}...</span>
+                                </div>
+                            </div>
+                        </a>
+                    `;
+                    notificationList.insertBefore(li, notificationList.firstChild);
+
+                    // Update the notification count
+                    let unreadCount = parseInt(notificationCount.textContent || '0') + 1;
+                    notificationCount.textContent = unreadCount;
+                    notificationCount.style.display = 'inline-block';
+                    newNotificationsCount.textContent = `${unreadCount} New Notifications`;
+
+                    if (totalNotificationsCount) {
+                        let totalCount = parseInt(totalNotificationsCount.textContent || '0') + 1;
+                        totalNotificationsCount.textContent = totalCount;
+                    }
+                }
+            });
+        </script>
+        <!--**********************************
+            Content body end
+        ***********************************-->
+        
+        
+        <!--**********************************
+            Footer start
+        ***********************************-->
+        <div class="footer">
+            <div class="copyright">
+                <p></p>
+            </div>
+        </div>
+        <!--**********************************
+            Footer end
+        ***********************************-->
+        </div>
+        <!--**********************************
+            Main wrapper end
+        ***********************************-->
+        
+        <!--**********************************
+            Scripts
+        ***********************************-->
+        <script src="{{ url_for('static', filename='admin/plugins/common/common.min.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/js/custom.min.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/js/settings.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/js/gleek.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/js/styleSwitcher.js') }}"></script>
+        
+        <!-- Chartjs -->
+        <script src="{{ url_for('static', filename='admin/plugins/chart.js/Chart.bundle.min.js') }}"></script>
+        <!-- Circle progress -->
+        <script src="{{ url_for('static', filename='admin/plugins/circle-progress/circle-progress.min.js') }}"></script>
+        <!-- Datamap -->
+        <script src="{{ url_for('static', filename='admin/plugins/d3v3/index.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/plugins/topojson/topojson.min.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/plugins/datamaps/datamaps.world.min.js') }}"></script>
+        <!-- Morrisjs -->
+        <script src="{{ url_for('static', filename='admin/plugins/raphael/raphael.min.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/plugins/morris/morris.min.js') }}"></script>
+        <!-- Pignose Calendar -->
+        <script src="{{ url_for('static', filename='admin/plugins/moment/moment.min.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/plugins/pg-calendar/js/pignose.calendar.min.js') }}"></script>
+        <!-- ChartistJS -->
+        <script src="{{ url_for('static', filename='admin/plugins/chartist/js/chartist.min.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/plugins/chartist-plugin-tooltips/js/chartist-plugin-tooltip.min.js') }}"></script>
+        
+        <script src="{{ url_for('static', filename='admin/js/dashboard/dashboard-1.js') }}"></script>
+        
+
+</body>
+
+</html>

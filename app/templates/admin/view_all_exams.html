@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <link rel="icon" type="image/png" href="{{ url_for('static', filename='images/icon.png') }}">
+    <!-- theme meta -->
+    <meta name="theme-name" content="quixlab" />
+  
+    <title>Scholarch</title>
+ <!-- Favicon icon -->
+<link rel="icon" type="image/png" sizes="16x16" href="{{ url_for('static', filename='static/admin/images/favicon.png') }}">
+<!-- Pignose Calendar -->
+<link href="{{ url_for('static', filename='static/admin/plugins/pg-calendar/css/pignose.calendar.min.css') }}" rel="stylesheet">
+<!-- Chartist -->
+<link rel="stylesheet" href="{{ url_for('static', filename='admin/plugins/chartist/css/chartist.min.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='admin/plugins/chartist-plugin-tooltips/css/chartist-plugin-tooltip.css') }}">
+<!-- Custom Stylesheet -->
+<link href="{{ url_for('static', filename='admin/css/style.css') }}" rel="stylesheet">
+<link href="{{ url_for('static', filename='admin/plugins/tables/css/datatable/dataTables.bootstrap4.min.css') }}" rel="stylesheet">
+
+<script src="https://code.jquery.com/jquery-3.6.3.js" integrity="sha256-nQLuAZGRRcILA+6dMBOvcRh5Pe310sBpanc6+QBmyVM="crossorigin="anonymous"></script>
+
+<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+</head>
+<style>
+        .card {
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+        }
+        .card-body {
+            flex: 1;
+        }
+        
+</style>
+
+<body>
+
+    <!--*******************
+        Preloader start
+    ********************-->
+    <div id="preloader">
+        <div class="loader">
+            <svg class="circular" viewBox="25 25 50 50">
+                <circle class="path" cx="50" cy="50" r="20" fill="none" stroke-width="3" stroke-miterlimit="10" />
+            </svg>
+        </div>
+    </div>
+    <!--*******************
+        Preloader end
+    ********************-->
+
+    
+    <!--**********************************
+        Main wrapper start
+    ***********************************-->
+    <div id="main-wrapper">
+
+       
+       {% include 'admin/admin_header.html' %}
+       
+        <div class="content-body">
+            <div class="container-fluid mt-4">
+                <h2 class="text-center mb-4">All Exams</h2>
+                <!-- Flash Messages -->
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                    {% if messages %}
+                        <div class="alert-container">
+                            {% for category, message in messages %}
+                                <div class="alert alert-{{ category }}">
+                                    {{ message }}
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                {% endwith %}
+                <div class="row">
+                    <div class="col-12">
+                        <div class="card">
+                            <div class="card-body">
+                                <div class="table-responsive">
+                                    <table class="table table-striped table-bordered zero-configuration">
+                                        <thead>
+                                            <tr>
+                                                <th>Category</th>
+                                                <th>Total Marks</th>
+                                                <th>Last Date for Marks</th>
+                                                <th>Applicability</th>
+                                                <th>Status</th>
+                                                <th>Action</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            {% for exam in exams %}
+                                            <tr>
+                                                <td>{{ exam.category_name }}</td>
+                                                <td>{{ exam.total_marks }}</td>
+                                                <td>{{ exam.last_date_for_marks }}</td>
+                                                <td>
+                                                    {% if exam.applicability == 'all_classes' %}
+                                                        All Classes
+                                                    {% elif exam.applicability == 'selected_sections' %}
+                                                        Selected Sections: {{ exam.sections|join(', ') if exam.sections else '' }}
+                                                    {% elif exam.applicability == 'selected_classes' %}
+                                                        Selected Classes: {{ exam.classes|join(', ') if exam.classes else '' }}
+                                                    {% endif %}
+                                                </td>
+                                                <td>
+                                                    <button class="btn status-button {{ 'btn-success' if exam.status == 'Active' else 'btn-danger' }}" 
+                                                            data-id="{{ exam.id }}" 
+                                                            data-status="{{ exam.status }}">
+                                                        {{ exam.status }}
+                                                    </button>
+                                                </td>
+                                                <td>
+                                                    <button class="btn btn-sm btn-primary edit-button" 
+                                                    data-toggle="modal" 
+                                                    data-target="#editExamModal" 
+                                                    data-id="{{ exam.id }}"
+                                                    data-category="{{ exam.category_name }}"
+                                                    data-total-marks="{{ exam.total_marks }}"
+                                                    data-last-date="{{ exam.last_date_for_marks }}"
+                                                    data-applicability="{{ exam.applicability }}"
+                                                    data-sections="{{ exam.sections|join(',') if exam.sections else '' }}"
+                                                    data-classes="{{ exam.classes|join(',') if exam.classes else '' }}">
+                                                    <i class="fa fa-edit"></i>
+                                                    </button>
+                                                    <button class="btn btn-sm btn-danger delete-button" 
+                                                    data-id="{{ exam.id }}">
+                                                    <i class="fa fa-trash"></i>
+                                                    </button>
+                                                </td>
+                                            </tr>
+                                            {% endfor %}
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Edit Modal -->
+        <div class="modal fade" id="editExamModal" tabindex="-1" role="dialog" aria-labelledby="editExamModalLabel" aria-hidden="true">
+            <div class="modal-dialog" role="document">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="editExamModalLabel">Edit Exam</h5>
+                        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                            <span aria-hidden="true">&times;</span>
+                        </button>
+                    </div>
+                    <div class="modal-body">
+                        <form id="editExamForm">
+                            <input type="hidden" id="editExamId" name="editExamId">
+                            <div class="form-group">
+                                <label for="editCategory">Category</label>
+                                <input type="text" class="form-control" id="editCategory" name="editCategory" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="editTotalMarks">Total Marks</label>
+                                <input type="number" class="form-control" id="editTotalMarks" name="editTotalMarks" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="editLastDate">Last Date for Marks</label>
+                                <input type="date" class="form-control" id="editLastDate" name="editLastDate" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="editApplicability">Applicability</label>
+                                <select class="form-control" id="editApplicability" name="editApplicability" required>
+                                    <option value="all_classes">All Classes</option>
+                                    <option value="selected_sections">Selected Sections</option>
+                                    <option value="selected_classes">Selected Classes</option>
+                                </select>
+                            </div>
+                            <div id="editSectionsGroup" style="display: none;">
+                                <label>Sections:</label>
+                                <div id="editSections"></div>
+                            </div>
+                            <div id="editClassesGroup" style="display: none;">
+                                <label>Classes:</label>
+                                <div id="editClasses"></div>
+                            </div>
+                        </form>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+                        <button type="button" class="btn btn-primary" id="saveChanges">Save Changes</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <script>
+        $(document).ready(function() {
+            // Status button click event
+            $('.status-button').on('click', function() {
+                var examId = $(this).data('id');
+                var currentStatus = $(this).data('status');
+                var newStatus = currentStatus === 'Active' ? 'Inactive' : 'Active';
+                var button = $(this);
+        
+                Swal.fire({
+                    title: 'Confirm Status Change',
+                    text: `Are you sure you want to change the status to ${newStatus}?`,
+                    icon: 'question',
+                    showCancelButton: true,
+                    confirmButtonText: 'Yes, change it!',
+                    cancelButtonText: 'No, cancel'
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        $.ajax({
+                            url: 'update_exam_status',
+                            method: 'POST',
+                            data: {
+                                id: examId,
+                                status: newStatus
+                            },
+                            success: function(response) {
+                                if (response.success) {
+                                    Swal.fire('Success', 'Status updated successfully!', 'success');
+                                    button.text(newStatus);
+                                    button.data('status', newStatus);
+                                    button.toggleClass('btn-success btn-danger');
+                                } else {
+                                    Swal.fire('Error', response.message, 'error');
+                                }
+                            },
+                            error: function() {
+                                Swal.fire('Error', 'An error occurred while updating the status.', 'error');
+                            }
+                        });
+                    }
+                });
+            });
+        
+            // Edit button click event
+            $('.edit-button').on('click', function() {
+                var examId = $(this).data('id');
+                var category = $(this).data('category');
+                var totalMarks = $(this).data('total-marks');
+                var lastDate = $(this).data('last-date');
+                var applicability = $(this).data('applicability');
+                var sections = $(this).data('sections');
+                var classes = $(this).data('classes');
+
+                // Clear previous form data
+                $('#editExamForm')[0].reset();
+                
+                // Set form values
+                $('#editExamId').val(examId);
+                $('#editCategory').val(category);
+                $('#editTotalMarks').val(totalMarks);
+                $('#editLastDate').val(lastDate);
+                $('#editApplicability').val(applicability);
+
+                // Initialize sections and classes as empty arrays if undefined
+                sections = sections ? sections.split(',').map(s => s.trim()) : [];
+                classes = classes ? classes.split(',').map(c => c.trim()) : [];
+
+                // Update the display of sections/classes based on applicability
+                updateApplicabilityFields(applicability, sections, classes);
+            });
+
+            // Applicability change event
+            $('#editApplicability').on('change', function() {
+                var applicability = $(this).val();
+                console.log('Applicability changed:', applicability);
+                updateApplicabilityFields(applicability, [], []);
+            });
+
+            function updateApplicabilityFields(applicability, sections, classes) {
+                console.log('Updating applicability fields:', { applicability, sections, classes });
+                if (applicability === 'selected_sections') {
+                    $('#editSectionsGroup').show();
+                    $('#editClassesGroup').hide();
+                    updateSectionButtons(sections);
+                } else if (applicability === 'selected_classes') {
+                    $('#editSectionsGroup').hide();
+                    $('#editClassesGroup').show();
+                    updateClassButtons(classes);
+                } else {
+                    $('#editSectionsGroup').hide();
+                    $('#editClassesGroup').hide();
+                }
+            }
+
+            function updateSectionButtons(selectedSections) {
+                console.log('Updating section buttons:', selectedSections);
+                var sectionButtons = $('#editSections');
+                sectionButtons.empty();
+                var sections = ['LPSTA', 'UPSTA', 'HSTA'];
+                sections.forEach(function(section) {
+                    var button = $('<button></button>')
+                        .addClass('btn btn-outline-primary m-1')
+                        .text(section)
+                        .attr('type', 'button')
+                        .attr('data-section', section);
+                    if (selectedSections.includes(section)) {
+                        button.addClass('active');
+                    }
+                    button.on('click', function() {
+                        $(this).toggleClass('active');
+                    });
+                    sectionButtons.append(button);
+                });
+            }
+
+            function updateClassButtons(selectedClasses) {
+                console.log('Updating class buttons:', selectedClasses);
+                $.ajax({
+                    url: '/get_classes3',
+                    method: 'GET',
+                    success: function(response) {
+                        console.log('Classes fetched:', response);
+                        var classButtons = $('#editClasses');
+                        classButtons.empty();
+                        response.forEach(function(cls) {
+                            var button = $('<button></button>')
+                                .addClass('btn btn-outline-primary m-1')
+                                .text(cls.name)
+                                .attr('type', 'button')
+                                .attr('data-class', cls.name);
+                            if (selectedClasses.includes(cls.name)) {
+                                button.addClass('active');
+                            }
+                            button.on('click', function() {
+                                $(this).toggleClass('active');
+                            });
+                            classButtons.append(button);
+                        });
+                    },
+                    error: function(xhr, status, error) {
+                        console.error('Failed to fetch classes:', error);
+                        alert('Failed to fetch classes. Please try again.');
+                    }
+                });
+            }
+
+            // Save changes button click event
+            $('#saveChanges').on('click', function() {
+                // Basic validation
+                if (!$('#editCategory').val().trim()) {
+                    Swal.fire('Error', 'Category name is required', 'error');
+                    return;
+                }
+
+                const totalMarks = parseInt($('#editTotalMarks').val());
+                if (isNaN(totalMarks) || totalMarks <= 0) {
+                    Swal.fire('Error', 'Total marks must be a positive number', 'error');
+                    return;
+                }
+
+                const applicability = $('#editApplicability').val();
+                
+                // Prepare data for submission
+                const formData = new FormData();
+                formData.append('examId', $('#editExamId').val());
+                formData.append('category', $('#editCategory').val());
+                formData.append('totalMarks', totalMarks);
+                formData.append('lastDate', $('#editLastDate').val());
+                formData.append('applicability', applicability);
+                
+                // Add sections or classes based on applicability
+                if (applicability === 'selected_sections') {
+                    const sections = Array.from($('#editSections button.active'))
+                        .map(btn => $(btn).data('section'))
+                        .join(',');
+                    formData.append('sections', sections);
+                } else if (applicability === 'selected_classes') {
+                    const classes = Array.from($('#editClasses button.active'))
+                        .map(btn => $(btn).data('class'))
+                        .join(',');
+                    formData.append('classes', classes);
+                }
+
+                // Submit the form
+                $.ajax({
+                    url: '/update_exam',
+                    method: 'POST',
+                    data: formData,
+                    processData: false,
+                    contentType: false,
+                    success: function(response) {
+                        if (response.success) {
+                            Swal.fire({
+                                title: 'Success',
+                                text: response.message || 'Exam updated successfully',
+                                icon: 'success'
+                            }).then(() => location.reload());
+                        } else {
+                            Swal.fire('Error', response.message || 'Failed to update exam', 'error');
+                        }
+                    },
+                    error: function(xhr) {
+                        console.error('Update failed:', xhr);
+                        Swal.fire('Error', 'An error occurred while updating the exam', 'error');
+                    }
+                });
+            });
+        
+            // Delete button click event
+            $('.delete-button').on('click', function() {
+                var examId = $(this).data('id');
+                
+                Swal.fire({
+                    title: 'Are you sure?',
+                    text: "You won't be able to revert this!",
+                    icon: 'warning',
+                    showCancelButton: true,
+                    confirmButtonText: 'Yes, delete it!',
+                    cancelButtonText: 'No, cancel!',
+                    reverseButtons: true
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        $.ajax({
+                            url: 'delete_exam',
+                            method: 'POST',
+                            data: { examId: examId },
+                            success: function(response) {
+                                if (response.success) {
+                                    Swal.fire({
+                                        title: 'Deleted!',
+                                        text: 'Exam has been deleted.',
+                                        icon: 'success'
+                                    }).then(() => {
+                                        location.reload();
+                                    });
+                                } else {
+                                    Swal.fire('Error', response.message, 'error');
+                                }
+                            },
+                            error: function() {
+                                Swal.fire('Error', 'An error occurred while deleting the exam.', 'error');
+                            }
+                        });
+                    }
+                });
+            });
+        });
+        </script>
+<!--**********************************
+    Content body end
+***********************************-->
+
+        
+        
+        <!--**********************************
+            Footer start
+        ***********************************-->
+        <div class="footer">
+            <div class="copyright">
+                <p></p>
+            </div>
+        </div>
+        <!--**********************************
+            Footer end
+        ***********************************-->
+        </div>
+        <!--**********************************
+            Main wrapper end
+        ***********************************-->
+        
+        <!--**********************************
+            Scripts
+        ***********************************-->
+        <script src="{{ url_for('static', filename='admin/plugins/common/common.min.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/js/custom.min.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/js/settings.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/js/gleek.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/js/styleSwitcher.js') }}"></script>
+        
+        <!-- Chartjs -->
+        <script src="{{ url_for('static', filename='admin/plugins/chart.js/Chart.bundle.min.js') }}"></script>
+        <!-- Circle progress -->
+        <script src="{{ url_for('static', filename='admin/plugins/circle-progress/circle-progress.min.js') }}"></script>
+        <!-- Datamap -->
+        <script src="{{ url_for('static', filename='admin/plugins/d3v3/index.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/plugins/topojson/topojson.min.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/plugins/datamaps/datamaps.world.min.js') }}"></script>
+        <!-- Morrisjs -->
+        <script src="{{ url_for('static', filename='admin/plugins/raphael/raphael.min.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/plugins/morris/morris.min.js') }}"></script>
+        <!-- Pignose Calendar -->
+        <script src="{{ url_for('static', filename='admin/plugins/moment/moment.min.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/plugins/pg-calendar/js/pignose.calendar.min.js') }}"></script>
+        <!-- ChartistJS -->
+        <script src="{{ url_for('static', filename='admin/plugins/chartist/js/chartist.min.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/plugins/chartist-plugin-tooltips/js/chartist-plugin-tooltip.min.js') }}"></script>
+        
+        <script src="{{ url_for('static', filename='admin/js/dashboard/dashboard-1.js') }}"></script>
+        
+        <script src="{{ url_for('static', filename='admin/plugins/tables/js/jquery.dataTables.min.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/plugins/tables/js/datatable/dataTables.bootstrap4.min.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/plugins/tables/js/datatable-init/datatable-basic.min.js') }}"></script>
+
+</body>
+
+</html>

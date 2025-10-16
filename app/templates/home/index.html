@@ -1,0 +1,861 @@
+<!DOCTYPE html>
+<html lang="en">
+
+  <head>
+
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+     <link rel="icon" type="image/png" href="{{ url_for('static', filename='images/icon.png') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@100;200;300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+    <title>Scholarch</title>
+
+    <!-- Bootstrap core CSS -->
+    <link href="{{ url_for('static', filename='home/vendor/bootstrap/css/bootstrap.min.css') }}" rel="stylesheet">
+
+
+    <!-- Additional CSS Files -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='home/assets/css/fontawesome.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='home/assets/css/templatemo-scholar.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='home/assets/css/owl.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='home/assets/css/animate.css') }}">
+    <link rel="stylesheet" href="https://unpkg.com/swiper@7/swiper-bundle.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<!--
+
+TemplateMo 586 Scholar
+
+https://templatemo.com/tm-586-scholar
+
+-->
+  </head>
+
+<body>
+
+  <!-- ***** Preloader Start ***** -->
+  <!-- <div id="js-preloader" class="js-preloader">
+    <div class="preloader-inner">
+      <span class="dot"></span>
+      <div class="dots">
+        <span></span>
+        <span></span>
+        <span></span>
+      </div>
+    </div>
+  </div> -->
+  <!-- ***** Preloader End ***** -->
+
+  <!-- ***** Header Area Start ***** -->
+  <header class="header-area header-sticky">
+    <div class="container">
+        <div class="row">
+            <div class="col-12">
+                <nav class="main-nav">
+                    <!-- ***** Logo Start ***** -->
+                    <a href="{{ url_for('home.index') }}" class="logo">
+                        <div class="logo-container">
+                            <img src="{{ url_for('static', filename='images/icon2.png') }}" alt="Scholarch Logo" class="site-logo">
+                            <h1 class="logo-text">SCHOLARCH</h1>
+                        </div>
+                    </a>
+                    <!-- ***** Logo End ***** -->
+                    <!-- ***** Serach Start ***** -->
+                    <!-- <div class="search-input">
+                      <form id="search" action="#">
+                        <input type="text" placeholder="Type Something" id='searchText' name="searchKeyword" onkeypress="handle" />
+                        <i class="fa fa-search"></i>
+                      </form>
+                    </div> -->
+                    <!-- ***** Serach Start ***** -->
+                    <!-- ***** Menu Start ***** -->
+                    <ul class="nav">
+                      <li class="scroll-to-section"><a href="#top" class="active">Home</a></li>
+                      <li class="scroll-to-section"><a href="#services">Features</a></li>
+<!--                       
+                      <!-- <li class="scroll-to-section"><a href="#team">Team</a></li> -->
+                      <li class="scroll-to-section"><a href="#contact-us">contact</a></li>  
+                      <li class="scroll-to-section"><a href="{{ url_for('home.home_login') }}">Login</a></li>
+                  </ul>   
+                    <a class='menu-trigger'>
+                        <span>Menu</span>
+                    </a>
+                    <!-- ***** Menu End ***** -->
+                </nav>
+            </div>
+        </div>
+    </div>
+  </header>
+  <!-- ***** Header Area End ***** -->
+
+  <div class="main-banner" id="top">
+    <div class="container">
+      <div class="row">
+        <div class="col-lg-12">
+          <div class="owl-carousel owl-banner">
+            <div class="item item-1">
+              <div class="header-text">
+                <span class="category">Scholarch</span>
+                <h2>Empowering Minds, Shaping Futures</h2>
+                <p>Welcome to Scholarch, where we nurture young minds and foster a love for learning. Our dedicated teachers and state-of-the-art facilities provide an enriching educational experience for all students.</p>
+                <div class="buttons">
+                  <!-- <div class="main-button">
+                    <a href="#">Enroll Now</a>
+                  </div>
+                  <div class="icon-button">
+                    <a href="#"><i class="fa fa-play"></i> Virtual Tour</a>
+                  </div> -->
+                </div>
+              </div>
+            </div>
+            <div class="item item-2">
+              <div class="header-text">
+                <span class="category">Academic Excellence</span>
+                <h2>Achieve Your Full Potential with Us</h2>
+                <p>At Scholarch, we believe in holistic education. Our curriculum is designed to challenge and inspire, helping students develop critical thinking skills and a passion for lifelong learning.</p>
+                <div class="buttons">
+                  <!-- <div class="main-button">
+                    <a href="#">Our Programs</a>
+                  </div>
+                  <div class="icon-button">
+                    <a href="#"><i class="fa fa-play"></i> Student Testimonials</a>
+                  </div> -->
+                </div>
+              </div>
+            </div>
+            <div class="item item-3">
+              <div class="header-text">
+                <span class="category">Extracurricular Activities</span>
+                <h2>Discover Your Talents Beyond Academics</h2>
+                <p>We offer a wide range of extracurricular activities to help students explore their interests and develop new skills. From sports to arts, there's something for everyone at Scholarch.</p>
+                <div class="buttons">
+                  <!-- <div class="main-button">
+                    <a href="#">Activity Calendar</a>
+                  </div>
+                  <div class="icon-button">
+                    <a href="#"><i class="fa fa-play"></i> Club Highlights</a>
+                  </div> -->
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+<div class="services section" id="services">
+    <div class="container">
+      <div class="row">
+        <div class="col-lg-4 col-md-6">
+          <div class="service-item">
+            <div class="icon">
+              <img src="{{ url_for('static', filename='home/assets/images/service-01.png') }}" alt="academic excellence">
+            </div>
+            <div class="main-content">
+              <h4>
+                Innovative Curriculum
+              </h4>
+              <p>Our cutting-edge programs blend traditional and modern approaches to education, fostering creativity and critical thinking.</p>
+              <div class="main-button">
+                <a href="#">Discover More</a>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="col-lg-4 col-md-6">
+          <div class="service-item">
+            <div class="icon">
+              <img src="{{ url_for('static', filename='home/assets/images/service-02.png') }}" alt="extracurricular activities">
+            </div>
+            <div class="main-content">
+              <h4>
+                Holistic Development
+              </h4>
+              <p>We emphasize personal growth through a balance of academic, physical, and emotional development opportunities for students.</p>
+              <div class="main-button">
+                <a href="#">Learn More</a>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="col-lg-4 col-md-6">
+          <div class="service-item">
+            <div class="icon">
+              <img src="{{ url_for('static', filename='home/assets/images/service-03.png') }}" alt="state-of-the-art facilities">
+            </div>
+            <div class="main-content">
+              <h4>
+                Supportive Community
+              </h4>
+              <p>Our inclusive environment fosters strong relationships between students, teachers, and parents to ensure collective success.</p>
+              <div class="main-button">
+                <a href="#">Join Us</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+</div>
+
+  <div class="section about-us">
+    <div class="container">
+      <div class="row">
+        <div class="col-lg-6 offset-lg-1">
+          <div class="accordion" id="accordionExample">
+            <div class="accordion-item">
+              <h2 class="accordion-header" id="headingOne">
+                <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#collapseOne" aria-expanded="true" aria-controls="collapseOne">
+                  What is our educational philosophy?
+                </button>
+              </h2>
+              <div id="collapseOne" class="accordion-collapse collapse show" aria-labelledby="headingOne" data-bs-parent="#accordionExample">
+                <div class="accordion-body">
+                  At our school, we believe in <strong>nurturing the whole child</strong>. Our educational philosophy combines academic rigor with character development, ensuring that students not only excel in their studies but also grow into well-rounded, responsible individuals ready to face the challenges of the future.
+                </div>
+              </div>
+            </div>
+            <div class="accordion-item">
+              <h2 class="accordion-header" id="headingTwo">
+                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseTwo" aria-expanded="false" aria-controls="collapseTwo">
+                  How do we support student growth?
+                </button>
+              </h2>
+              <div id="collapseTwo" class="accordion-collapse collapse" aria-labelledby="headingTwo" data-bs-parent="#accordionExample">
+                <div class="accordion-body">
+                  We support student growth through <strong>personalized learning plans</strong>, regular feedback, and a wide range of extracurricular activities. Our dedicated teachers work closely with each student to identify their strengths and areas for improvement, ensuring that every child reaches their full potential.
+                </div>
+              </div>
+            </div>
+            <div class="accordion-item">
+              <h2 class="accordion-header" id="headingThree">
+                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseThree" aria-expanded="false" aria-controls="collapseThree">
+                  Why choose our school?
+                </button>
+              </h2>
+              <div id="collapseThree" class="accordion-collapse collapse" aria-labelledby="headingThree" data-bs-parent="#accordionExample">
+                <div class="accordion-body">
+                  Our school stands out due to our <strong>innovative curriculum</strong>, experienced faculty, state-of-the-art facilities, and strong community involvement. We provide a nurturing environment where students can explore their interests, develop critical thinking skills, and prepare for success in higher education and beyond.
+                </div>
+              </div>
+            </div>
+            <div class="accordion-item">
+              <h2 class="accordion-header" id="headingFour">
+                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseFour" aria-expanded="false" aria-controls="collapseFour">
+                  What support services do we offer?
+                </button>
+              </h2>
+              <div id="collapseFour" class="accordion-collapse collapse" aria-labelledby="headingFour" data-bs-parent="#accordionExample">
+                <div class="accordion-body">
+                  We offer a range of support services including <strong>academic counseling, career guidance, and special education resources</strong>. Our dedicated support staff works tirelessly to ensure that every student receives the assistance they need to succeed academically and personally.
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="col-lg-5 align-self-center">
+          <div class="section-heading">
+            <h6>About Us</h6>
+            <h2>What makes us a leading educational institution?</h2>
+            <p>Our commitment to academic excellence, innovative teaching methods, and focus on holistic development sets us apart. We strive to create a nurturing environment where students can discover their passions, develop critical thinking skills, and become lifelong learners.</p>
+            <div class="main-button">
+              <a href="#">Learn More About Us</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section fun-facts">
+    <div class="container">
+      <div class="row">
+        <div class="col-lg-12">
+          <div class="wrapper">
+            <div class="row">
+              <div class="col-lg-3 col-md-6">
+                <div class="counter">
+                  <h2 class="timer count-title count-number" data-to="2000" data-speed="1000"></h2>
+                   <p class="count-text">Students Enrolled</p>
+                </div>
+              </div>
+              <div class="col-lg-3 col-md-6">
+                <div class="counter">
+                  <h2 class="timer count-title count-number" data-to="96" data-speed="1000"></h2>
+                  <p class="count-text">Experienced Teachers</p>
+                </div>
+              </div>
+              <div class="col-lg-3 col-md-6">
+                <div class="counter">
+                  <h2 class="timer count-title count-number" data-to="99" data-speed="1000"></h2>
+                  <p class="count-text">Graduation Rate (%)</p>
+                </div>
+              </div>
+              <div class="col-lg-3 col-md-6">
+                <div class="counter end">
+                  <h2 class="timer count-title count-number" data-to="50" data-speed="1000"></h2>
+                  <p class="count-text">Years of Excellence</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+</div>
+<div class="team section" id="team">
+  <div class="container">
+      <div class="row">
+          <!-- Manager -->
+          {% if 'manager' in team_data %}
+          <div class="col-lg-3 col-md-6">
+              <div class="team-member">
+                  <div class="main-content">
+                      <img src="{{ url_for('static', filename='uploads/' + team_data['manager']['photo']) }}" alt="{{ team_data['manager']['name'] }}" class="team-photo">
+                      <span class="category">School Manager</span>
+                      <h4>{{ team_data['manager']['name'] }}</h4>
+                      <div class="contact-info">
+                          <p><i class="fa fa-phone"></i> {{ team_data['manager']['phone'] }}</p>
+                          <p><i class="fa fa-envelope"></i> {{ team_data['manager']['email'] }}</p>
+                      </div>
+                  </div>
+              </div>
+          </div>
+          {% endif %}
+
+          <!-- Headmaster -->
+          {% if 'headmaster' in team_data %}
+          <div class="col-lg-3 col-md-6">
+              <div class="team-member">
+                  <div class="main-content">
+                      <img src="{{ url_for('static', filename='uploads/' + team_data['headmaster']['photo']) }}" alt="{{ team_data['headmaster']['name'] }}" class="team-photo">
+                      <span class="category">Headmaster</span>
+                      <h4>{{ team_data['headmaster']['name'] }}</h4>
+                      <div class="contact-info">
+                          <p><i class="fa fa-phone"></i> {{ team_data['headmaster']['phone'] }}</p>
+                          <p><i class="fa fa-envelope"></i> {{ team_data['headmaster']['email'] }}</p>
+                      </div>
+                  </div>
+              </div>
+          </div>
+          {% endif %}
+
+          <!-- PTA President -->
+          {% if 'pta_president' in team_data %}
+          <div class="col-lg-3 col-md-6">
+              <div class="team-member">
+                  <div class="main-content">
+                      <img src="{{ url_for('static', filename='uploads/' + team_data['pta_president']['photo']) }}" alt="{{ team_data['pta_president']['name'] }}" class="team-photo">
+                      <span class="category">PTA President</span>
+                      <h4>{{ team_data['pta_president']['name'] }}</h4>
+                      <div class="contact-info">
+                          <p><i class="fa fa-phone"></i> {{ team_data['pta_president']['phone'] }}</p>
+                          <p><i class="fa fa-envelope"></i> {{ team_data['pta_president']['email'] }}</p>
+                      </div>
+                  </div>
+              </div>
+          </div>
+          {% endif %}
+
+          <!-- Senior Assistant -->
+          {% if 'senior_assistant' in team_data %}
+          <div class="col-lg-3 col-md-6">
+              <div class="team-member">
+                  <div class="main-content">
+                      <img src="{{ url_for('static', filename='uploads/' + team_data['senior_assistant']['photo']) }}" alt="{{ team_data['senior_assistant']['name'] }}" class="team-photo">
+                      <span class="category">Senior Assistant</span>
+                      <h4>{{ team_data['senior_assistant']['name'] }}</h4>
+                      <div class="contact-info">
+                          <p><i class="fa fa-phone"></i> {{ team_data['senior_assistant']['phone'] }}</p>
+                          <p><i class="fa fa-envelope"></i> {{ team_data['senior_assistant']['email'] }}</p>
+                      </div>
+                  </div>
+              </div>
+          </div>
+          {% endif %}
+      </div>
+  </div>
+</div>
+
+<style>
+.team-photo {
+    width: 200px;
+    height: 200px;
+    object-fit: cover;
+    border-radius: 50%;
+    margin-bottom: 15px;
+}
+
+.contact-info {
+    margin-top: 10px;
+    font-size: 14px;
+}
+
+.contact-info p {
+    margin: 5px 0;
+    color: #666;
+}
+
+.contact-info i {
+    margin-right: 8px;
+    color: #dc3545;
+}
+
+.team-member {
+    text-align: center;
+    padding: 20px;
+    transition: all 0.3s ease;
+}
+
+.team-member:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+}
+
+.site-logo {
+    height: 40px; /* Adjust size as needed */
+    width: auto;
+    margin-right: 1px;
+    vertical-align: middle;
+}
+
+.logo {
+    display: flex;
+    align-items: center;
+}
+
+.logo {
+    text-decoration: none;
+}
+
+.logo-container {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    padding: 10px 0;
+}
+
+.site-logo {
+    height: 50px;
+    width: auto;
+    object-fit: contain;
+}
+
+.logo-text {
+    font-size: 24px;
+    font-weight: 700;
+    color: #1f272b;
+    margin: 0;
+    letter-spacing: 1px;
+}
+
+@media (max-width: 768px) {
+    .site-logo {
+        height: 40px;
+    }
+    
+    .logo-text {
+        font-size: 20px;
+    }
+}
+</style>
+
+  <div class="contact-us section" id="contact-us">
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-6 align-self-center">
+                <div class="section-heading">
+                    <h6>Have Questions?</h6>
+                    <h2>Send us your query</h2>
+                    <p>Get in touch with us for any questions about admissions, programs, or other inquiries. We'll get back to you as soon as possible.</p>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="contact-us-content">
+                    <form id="queryForm" class="contact-form" novalidate>
+                        <div class="row">
+                            <div class="col-lg-12">
+                                <fieldset>
+                                    <input type="email" 
+                                           name="email" 
+                                           id="email" 
+                                           placeholder="Your Email Address..." 
+                                           class="form-control" 
+                                           required
+                                           oninput="validateEmail(this)">
+                                    <span class="error-message" id="email-error"></span>
+                                </fieldset>
+                            </div>
+                            <div class="col-lg-12">
+                                <fieldset>
+                                    <input type="tel" 
+                                           name="phone" 
+                                           id="phone" 
+                                           placeholder="Your Contact Number..." 
+                                           class="form-control" 
+                                           required
+                                           maxlength="10"
+                                           oninput="validatePhone(this)">
+                                    <span class="error-message" id="phone-error"></span>
+                                </fieldset>
+                            </div>
+                            <div class="col-lg-12">
+                                <fieldset>
+                                    <textarea name="query" 
+                                              id="query" 
+                                              placeholder="Type your query here..." 
+                                              class="form-control" 
+                                              rows="6" 
+                                              required
+                                              oninput="validateQuery(this)"></textarea>
+                                    <span class="error-message" id="query-error"></span>
+                                </fieldset>
+                            </div>
+                            <div class="col-lg-12">
+                                <fieldset>
+                                    <button type="submit" 
+                                            id="form-submit" 
+                                            class="main-button1"
+                                            disabled>Submit Query</button>
+                                </fieldset>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.contact-us {
+    background-color: #f8f9fa;
+    padding: 80px 0;
+}
+
+.section-heading h6 {
+    color: #dc3545;
+    font-size: 15px;
+    text-transform: uppercase;
+    font-weight: 600;
+    margin-bottom: 15px;
+}
+
+.section-heading h2 {
+    font-size: 36px;
+    font-weight: 600;
+    margin-bottom: 25px;
+}
+
+.contact-form fieldset {
+    margin-bottom: 20px;
+}
+
+.contact-form .form-control {
+    min-height: 44px;
+    border-radius: 4px;
+    border: 1px solid #e0e0e0;
+    padding: 0 15px;
+    font-size: 14px;
+    width: 100%;
+}
+
+.contact-form textarea.form-control {
+    min-height: 120px;
+    padding: 15px;
+    resize: none;
+}
+
+/* Updated error message style */
+.error-message {
+    color: #ffffff; /* Changed to white */
+    font-size: 12px;
+    margin-top: 5px;
+    display: block;
+    min-height: 20px;
+   
+    padding: 3px 10px;
+    border-radius: 4px;
+    margin-bottom: 5px;
+}
+
+/* Updated button styles */
+.main-button1 {
+    display: inline-block;
+    background-color: #dc3545;
+    color: #fff;
+    font-size: 15px;
+    font-weight: 500;
+    padding: 12px 25px;
+    border-radius: 4px;
+    border: none;
+    cursor: pointer;
+    transition: all 0.3s;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    width: 100%;
+}
+
+.main-button1:hover {
+    background-color: #c82333;
+    transform: translateY(-1px);
+}
+
+.main-button1:disabled {
+    background-color: #313131;
+    cursor: not-allowed;
+    transform: none;
+}
+
+.form-control.is-invalid {
+    border-color: #dc3545;
+    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' width='12' height='12' fill='none' stroke='%23dc3545'%3e%3ccircle cx='6' cy='6' r='4.5'/%3e%3cpath stroke-linejoin='round' d='M5.8 3.6h.4L6 6.5z'/%3e%3ccircle cx='6' cy='8.2' r='.6' fill='%23dc3545' stroke='none'/%3e%3c/svg%3e");
+    background-repeat: no-repeat;
+    background-position: right 10px center;
+    background-size: 12px 12px;
+}
+
+.form-control.is-valid {
+    border-color: #198754;
+    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'%3e%3cpath fill='%23198754' d='M2.3 6.73L.6 4.53c-.4-1.04.46-1.4 1.1-.8l1.1 1.4 3.4-3.8c.6-.63 1.6-.27 1.2.7l-4 4.6c-.43.5-.8.4-1.1.1z'/%3e%3c/svg%3e");
+    background-repeat: no-repeat;
+    background-position: right 10px center;
+    background-size: 12px 12px;
+}
+
+/* Add responsive styles */
+@media (max-width: 991px) {
+    .section-heading {
+        text-align: center;
+        margin-bottom: 40px;
+    }
+}
+</style>
+
+<script>
+let formValid = {
+    email: false,
+    phone: false,
+    query: false
+};
+
+function updateSubmitButton() {
+    const submitButton = document.getElementById('form-submit');
+    submitButton.disabled = !Object.values(formValid).every(Boolean);
+}
+
+function validateEmail(input) {
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    const errorElement = document.getElementById('email-error');
+    
+    if (!input.value) {
+        errorElement.textContent = 'Email is required';
+        input.classList.remove('is-valid');
+        input.classList.add('is-invalid');
+        formValid.email = false;
+    } else if (!emailRegex.test(input.value)) {
+        errorElement.textContent = 'Please enter a valid email address';
+        input.classList.remove('is-valid');
+        input.classList.add('is-invalid');
+        formValid.email = false;
+    } else {
+        errorElement.textContent = '';
+        input.classList.remove('is-invalid');
+        input.classList.add('is-valid');
+        formValid.email = true;
+    }
+    updateSubmitButton();
+}
+
+function validatePhone(input) {
+    const phoneRegex = /^[6-9]\d{9}$/;
+    const errorElement = document.getElementById('phone-error');
+    
+    if (!input.value) {
+        errorElement.textContent = 'Phone number is required';
+        input.classList.remove('is-valid');
+        input.classList.add('is-invalid');
+        formValid.phone = false;
+    } else if (!phoneRegex.test(input.value)) {
+        errorElement.textContent = 'Please enter a valid 10-digit mobile number starting with 6-9';
+        input.classList.remove('is-valid');
+        input.classList.add('is-invalid');
+        formValid.phone = false;
+    } else {
+        errorElement.textContent = '';
+        input.classList.remove('is-invalid');
+        input.classList.add('is-valid');
+        formValid.phone = true;
+    }
+    updateSubmitButton();
+}
+
+function validateQuery(input) {
+    const errorElement = document.getElementById('query-error');
+    
+    if (!input.value) {
+        errorElement.textContent = 'Query is required';
+        input.classList.remove('is-valid');
+        input.classList.add('is-invalid');
+        formValid.query = false;
+    } else if (input.value.length < 10) {
+        errorElement.textContent = 'Query should be at least 10 characters long';
+        input.classList.remove('is-valid');
+        input.classList.add('is-invalid');
+        formValid.query = false;
+    } else {
+        errorElement.textContent = '';
+        input.classList.remove('is-invalid');
+        input.classList.add('is-valid');
+        formValid.query = true;
+    }
+    updateSubmitButton();
+}
+
+document.getElementById('queryForm').addEventListener('submit', async function(e) {
+    e.preventDefault();
+
+    // Validate all fields before submission
+    validateEmail(document.getElementById('email'));
+    validatePhone(document.getElementById('phone'));
+    validateQuery(document.getElementById('query'));
+
+    if (!Object.values(formValid).every(Boolean)) {
+        Swal.fire({
+            icon: 'error',
+            title: 'Validation Error',
+            text: 'Please fill all fields correctly before submitting.',
+            confirmButtonColor: '#dc3545'
+        });
+        return;
+    }
+
+    // Show loading state
+    Swal.fire({
+        title: 'Sending...',
+        text: 'Please wait while we submit your query',
+        allowOutsideClick: false,
+        didOpen: () => {
+            Swal.showLoading();
+        }
+    });
+
+    const formData = new FormData();
+    formData.append('email', document.getElementById('email').value);
+    formData.append('phone', document.getElementById('phone').value);
+    formData.append('query', document.getElementById('query').value);
+
+    try {
+        const response = await fetch('{{ url_for("home.send_query") }}', {
+            method: 'POST',
+            body: formData
+        });
+        
+        const result = await response.json();
+        
+        if (result.success) {
+            Swal.fire({
+                icon: 'success',
+                title: 'Query Submitted!',
+                text: 'We will get back to you soon.',
+                confirmButtonColor: '#dc3545'
+            }).then(() => {
+                this.reset();
+                // Reset validation states
+                document.querySelectorAll('.form-control').forEach(input => {
+                    input.classList.remove('is-valid', 'is-invalid');
+                });
+                document.querySelectorAll('.error-message').forEach(error => {
+                    error.textContent = '';
+                });
+            });
+        } else {
+            Swal.fire({
+                icon: 'error',
+                title: 'Error!',
+                text: result.message || 'An error occurred while submitting your query.',
+                confirmButtonColor: '#dc3545'
+            });
+        }
+    } catch (error) {
+        Swal.fire({
+            icon: 'error',
+            title: 'Error!',
+            text: 'An error occurred while submitting your query.',
+            confirmButtonColor: '#dc3545'
+        });
+    }
+});
+</script>
+
+<footer>
+    <div class="container">
+      <div class="col-lg-12">
+      </div>
+    </div>
+</footer>
+
+
+  <!-- Scripts -->
+  <!-- Bootstrap core JavaScript -->
+  <script src="{{ url_for('static', filename='home/vendor/jquery/jquery.min.js') }}"></script>
+  <script src="{{ url_for('static', filename='home/vendor/bootstrap/js/bootstrap.min.js') }}"></script>
+  <script src="{{ url_for('static', filename='home/assets/js/isotope.min.js') }}"></script>
+  <script src="{{ url_for('static', filename='home/assets/js/owl-carousel.js') }}"></script>
+  <script src="{{ url_for('static', filename='home/assets/js/counter.js') }}"></script>
+  <script src="{{ url_for('static', filename='home/assets/js/custom.js') }}"></script>
+  
+  <script>
+  document.getElementById('contactForm').addEventListener('submit', async function(e) {
+      e.preventDefault();
+
+      // Show loading state
+      Swal.fire({
+          title: 'Sending...',
+          text: 'Please wait while we send your message',
+          allowOutsideClick: false,
+          didOpen: () => {
+              Swal.showLoading();
+          }
+      });
+
+      const formData = new FormData();
+      formData.append('name', document.getElementById('name').value);
+      formData.append('email', document.getElementById('email').value);
+      formData.append('subject', document.getElementById('subject').value);
+      formData.append('message', document.getElementById('message').value);
+
+      try {
+          const response = await fetch('{{ url_for("home.send_contact_message") }}', {
+              method: 'POST',
+              body: formData
+          });
+          
+          const result = await response.json();
+          
+          if (result.success) {
+              Swal.fire({
+                  icon: 'success',
+                  title: 'Success!',
+                  text: 'Your message has been sent successfully!'
+              }).then(() => {
+                  this.reset();
+              });
+          } else {
+              Swal.fire({
+                  icon: 'error',
+                  title: 'Error!',
+                  text: result.message || 'An error occurred while sending your message.'
+              });
+          }
+      } catch (error) {
+          Swal.fire({
+              icon: 'error',
+              title: 'Error!',
+              text: 'An error occurred while sending your message.'
+          });
+      }
+  });
+  </script>
+
+  </body>
+</html>

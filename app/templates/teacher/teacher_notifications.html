@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    
+    <!-- theme meta -->
+    <meta name="theme-name" content="quixlab" />
+  
+    <title>Scholarch</title>
+ <!-- Favicon icon -->
+<link rel="icon" type="image/png" sizes="16x16" href="{{ url_for('static', filename='static/admin/images/favicon.png') }}">
+<!-- Pignose Calendar -->
+<link href="{{ url_for('static', filename='static/admin/plugins/pg-calendar/css/pignose.calendar.min.css') }}" rel="stylesheet">
+<!-- Chartist -->
+<link rel="stylesheet" href="{{ url_for('static', filename='admin/plugins/chartist/css/chartist.min.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='admin/plugins/chartist-plugin-tooltips/css/chartist-plugin-tooltip.css') }}">
+<!-- Custom Stylesheet -->
+<link href="{{ url_for('static', filename='admin/css/style.css') }}" rel="stylesheet">
+
+
+</head>
+
+<style>
+    .error {
+        color: red;
+        font-size: 0.875em;
+    }
+    /* Container for profile picture and edit icon */
+.profile-pic-container {
+    position: relative; /* Relative positioning for absolute positioning of the icon */
+    display: inline-block; /* Ensures the container fits around the profile picture */
+}
+
+/* Profile picture styling */
+.profile-pic {
+    display: block; /* Ensures the image takes up space in its container */
+    width: 80px; /* Fixed width */
+    height: 80px; /* Fixed height */
+    object-fit: cover; /* Ensures the image covers the container without stretching */
+    border-radius: 50%; /* Makes the image circular */
+}
+
+/* Edit icon styling */
+.edit-icon {
+    position: absolute; /* Position the icon absolutely within the container */
+    top: 50%; /* Center vertically */
+    left: 50%; /* Center horizontally */
+    transform: translate(-50%, -50%); /* Center the icon */
+    opacity: 0; /* Hide the icon by default */
+    transition: opacity 0.3s ease; /* Smooth transition for visibility */
+    width: 30px; /* Fixed width for the icon container */
+    height: 30px; /* Fixed height for the icon container */
+    display: flex; /* Flexbox to center the icon inside the container */
+    align-items: center; /* Center the icon vertically */
+    justify-content: center; /* Center the icon horizontally */
+}
+
+/* Show the edit icon when hovering over the profile picture container */
+.profile-pic-container:hover .edit-icon {
+    opacity: 1; /* Show the icon on hover */
+}
+
+.edit-icon button {
+    background-color: rgba(255, 255, 255, 0.8); /* Semi-transparent background */
+    border: none; /* Remove border */
+    border-radius: 50%; /* Round button */
+    padding: 0; /* Remove padding */
+    width: 100%; /* Fill container width */
+    height: 100%; /* Fill container height */
+}
+
+.edit-icon i {
+    font-size: 16px; /* Adjust icon size */
+    color: #000; /* Set icon color */
+}
+
+.notification-list {
+        max-height: 900px;
+        overflow-y: auto;
+    }
+
+    .notification-item {
+        padding: 10px;
+        border-bottom: 1px solid #e9ecef;
+    }
+
+    .notification-item:last-child {
+        border-bottom: none;
+    }
+
+    .notification-item:hover {
+        background-color: #f8f9fa;
+    }
+
+    .avatar {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background-color: #e9ecef;
+        margin-right: 15px;
+    }
+
+    .avatar i {
+        font-size: 20px;
+        color: #6c757d;
+    }
+
+    .dropdown-content-footer {
+        padding: 10px;
+        text-align: center;
+    }
+
+    .view-all-link {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        text-decoration: none;
+        color: #333;
+        font-weight: bold;
+    }
+
+    .view-all-text {
+        margin-right: 10px;
+    }
+
+    .view-all-arrow {
+        width: 30px;
+        height: 30px;
+        border-radius: 50%;
+        background-color: #007bff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .view-all-arrow i {
+        color: white;
+        font-size: 14px;
+    }
+
+    .view-all-link:hover .view-all-arrow {
+        background-color: #0056b3;
+    }
+
+    .notification-title {
+        font-size: 18px;
+        font-weight: bold;
+        margin-bottom: 10px;
+        color: #333;
+    }
+
+    .notification-text {
+        color: #666;
+        margin-bottom: 10px;
+        line-height: 1.5;
+    }
+
+    .notification-time {
+        font-size: 12px;
+        color: #999;
+        display: block;
+        text-align: right;
+    }
+
+    .notification-icon {
+        font-size: 24px;
+        margin-right: 15px;
+        color: #007bff;
+    }
+
+    .no-notifications {
+        text-align: center;
+        color: #666;
+        font-style: italic;
+        margin-top: 50px;
+    }
+
+    .card-title {
+        color: #007bff;
+        margin-bottom: 20px;
+        text-align: center;
+    }
+
+    .notification-card {
+        background-color: #ffffff;
+        border-radius: 10px;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        transition: all 0.3s ease;
+    }
+
+    .notification-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+    }
+
+    .notification-title {
+        color: #333;
+        font-weight: 600;
+    }
+
+    .notification-description {
+        color: #666;
+    }
+
+    .notification-date {
+        font-size: 0.85rem;
+        color: #888;
+    }
+
+    .btn-view-file {
+        background-color: #4e73df;
+        color: #ffffff;
+        border: none;
+        border-radius: 5px;
+        padding: 5px 10px;
+        font-size: 0.85rem;
+        transition: all 0.3s ease;
+        text-decoration: none;
+    }
+
+    .btn-view-file:hover {
+        background-color: #2e59d9;
+        color: #ffffff;
+        transform: translateY(-2px);
+        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+    }
+
+    .btn-view-file i {
+        margin-right: 5px;
+    }
+
+    .filter-card {
+        background-color: #f8f9fa;
+        border-radius: 10px;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+        margin-bottom: 2rem;
+    }
+
+    .page-link {
+        color: #007bff;
+        border-color: #007bff;
+    }
+
+    .page-item.active .page-link {
+        background-color: #007bff;
+        border-color: #007bff;
+    }
+
+    .page-link:hover {
+        color: #0056b3;
+        background-color: #e9ecef;
+        border-color: #007bff;
+    }
+</style>
+<body>
+
+    <!--*******************
+        Preloader start
+    ********************-->
+    <div id="preloader">
+        <div class="loader">
+            <svg class="circular" viewBox="25 25 50 50">
+                <circle class="path" cx="50" cy="50" r="20" fill="none" stroke-width="3" stroke-miterlimit="10" />
+            </svg>
+        </div>
+    </div>
+    <!--*******************
+        Preloader end
+    ********************-->
+
+    
+    <!--**********************************
+        Main wrapper start
+    ***********************************-->
+    <div id="main-wrapper">
+
+        {% include 'teacher/teacher_header.html' %}
+
+        <!--**********************************
+            Content body start
+        ***********************************-->
+        <div class="content-body">
+            <div class="container-fluid">
+                <div class="row">
+                    <div class="col-12">
+                        <div class="card filter-card">
+                            <div class="card-body">
+                                <h4 class="card-title mb-4">Filter Notifications</h4>
+                                <div class="row align-items-end">
+                                    <div class="col-md-4 mb-3">
+                                        <label for="searchInput" class="form-label">Search</label>
+                                        <input type="text" id="searchInput" class="form-control" placeholder="Search notifications...">
+                                    </div>
+                                    <div class="col-md-4 mb-3">
+                                        <label for="startDate" class="form-label">From</label>
+                                        <input type="date" id="startDate" class="form-control">
+                                    </div>
+                                    <div class="col-md-4 mb-3">
+                                        <label for="endDate" class="form-label">To</label>
+                                        <input type="date" id="endDate" class="form-control">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div id="notificationsContainer">
+                            <!-- Notifications will be populated here -->
+                        </div>
+                        <div id="paginationContainer" class="mt-4 d-flex justify-content-center">
+                            <!-- Pagination controls will be added here -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <script>
+            document.addEventListener('DOMContentLoaded', function() {
+                let allNotifications = [];
+                let filteredNotifications = [];
+                const notificationsPerPage = 6;
+                let currentPage = 1;
+
+                const searchInput = document.getElementById('searchInput');
+                const startDateInput = document.getElementById('startDate');
+                const endDateInput = document.getElementById('endDate');
+
+                function loadNotifications() {
+                    fetch('{{ url_for("teacher.get_teacher_notifications") }}?show_all=true')
+                        .then(response => response.json())
+                        .then(data => {
+                            allNotifications = data.notifications;
+                            filteredNotifications = [...allNotifications];
+                            displayNotifications();
+                            setupPagination();
+                        })
+                        .catch(error => console.error('Error loading notifications:', error));
+                }
+
+                function displayNotifications() {
+                    const container = document.getElementById('notificationsContainer');
+                    container.innerHTML = '';
+                    
+                    const startIndex = (currentPage - 1) * notificationsPerPage;
+                    const endIndex = startIndex + notificationsPerPage;
+                    const pageNotifications = filteredNotifications.slice(startIndex, endIndex);
+
+                    if (pageNotifications.length === 0) {
+                        container.innerHTML = '<p class="text-center text-muted">No notifications found.</p>';
+                        return;
+                    }
+
+                    pageNotifications.forEach(notification => {
+                        const notificationElement = `
+                            <div class="notification-card mb-4 p-4">
+                                <h5 class="notification-title mb-3">${notification.title}</h5>
+                                <p class="notification-description mb-3">${notification.description}</p>
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <span class="notification-date">${formatDate(notification.created_at)}</span>
+                                    ${notification.file_path ? 
+                                        `<a href="{{ url_for('admin.view_notification_file', notification_id='') }}${notification._id}" class="btn-view-file">
+                                            <i class="fa fa-file-o"></i> View File
+                                        </a>` : 
+                                        ''}
+                                </div>
+                            </div>
+                        `;
+                        container.innerHTML += notificationElement;
+                    });
+                }
+
+                function setupPagination() {
+                    const paginationContainer = document.getElementById('paginationContainer');
+                    const totalPages = Math.ceil(filteredNotifications.length / notificationsPerPage);
+
+                    if (totalPages <= 1) {
+                        paginationContainer.innerHTML = '';
+                        return;
+                    }
+
+                    let paginationHTML = `
+                        <nav aria-label="Notifications pagination">
+                            <ul class="pagination justify-content-center">
+                                <li class="page-item ${currentPage === 1 ? 'disabled' : ''}">
+                                    <a class="page-link" href="#" data-page="${currentPage - 1}">&laquo; Previous</a>
+                                </li>
+                    `;
+
+                    for (let i = 1; i <= totalPages; i++) {
+                        paginationHTML += `
+                            <li class="page-item ${currentPage === i ? 'active' : ''}">
+                                <a class="page-link" href="#" data-page="${i}">${i}</a>
+                            </li>
+                        `;
+                    }
+
+                    paginationHTML += `
+                                <li class="page-item ${currentPage === totalPages ? 'disabled' : ''}">
+                                    <a class="page-link" href="#" data-page="${currentPage + 1}">Next &raquo;</a>
+                                </li>
+                            </ul>
+                        </nav>
+                    `;
+
+                    paginationContainer.innerHTML = paginationHTML;
+
+                    paginationContainer.querySelectorAll('.page-link').forEach(link => {
+                        link.addEventListener('click', function(e) {
+                            e.preventDefault();
+                            const newPage = parseInt(this.getAttribute('data-page'));
+                            if (newPage !== currentPage && newPage > 0 && newPage <= totalPages) {
+                                currentPage = newPage;
+                                displayNotifications();
+                                setupPagination();
+                            }
+                        });
+                    });
+                }
+
+                function formatDate(dateString) {
+                    const options = { 
+                        year: 'numeric', 
+                        month: 'short', 
+                        day: 'numeric', 
+                        hour: '2-digit', 
+                        minute: '2-digit'
+                    };
+                    return new Date(dateString).toLocaleString('en-US', options);
+                }
+
+                function filterNotifications() {
+                    const searchTerm = searchInput.value.toLowerCase();
+                    const startDate = startDateInput.value ? new Date(startDateInput.value) : null;
+                    const endDate = endDateInput.value ? new Date(endDateInput.value) : null;
+
+                    filteredNotifications = allNotifications.filter(notification => {
+                        const matchesSearch = notification.title.toLowerCase().includes(searchTerm) || 
+                                              notification.description.toLowerCase().includes(searchTerm);
+                        
+                        const notificationDate = new Date(notification.created_at);
+                        const matchesDateRange = (!startDate || notificationDate >= startDate) && 
+                                                 (!endDate || notificationDate <= endDate);
+
+                        return matchesSearch && matchesDateRange;
+                    });
+
+                    currentPage = 1;
+                    displayNotifications();
+                    setupPagination();
+                }
+
+                searchInput.addEventListener('input', filterNotifications);
+                startDateInput.addEventListener('change', filterNotifications);
+                endDateInput.addEventListener('change', filterNotifications);
+            
+                loadNotifications();
+            });
+            </script>
+        </div>
+        <!--**********************************
+            Content body end
+        ***********************************-->
+        
+        
+         <!-- Footer start -->
+         <div class="footer">
+            <div class="copyright">
+                <p>&copy; Scholarch</p>
+            </div>
+        </div>
+        <!-- Footer end -->
+        </div>
+        <!--**********************************
+            Main wrapper end
+        ***********************************-->
+        
+        <!--**********************************
+            Scripts
+        ***********************************-->
+        <script src="{{ url_for('static', filename='admin/plugins/common/common.min.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/js/custom.min.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/js/settings.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/js/gleek.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/js/styleSwitcher.js') }}"></script>
+        
+        <!-- Chartjs -->
+        <script src="{{ url_for('static', filename='admin/plugins/chart.js/Chart.bundle.min.js') }}"></script>
+        <!-- Circle progress -->
+        <script src="{{ url_for('static', filename='admin/plugins/circle-progress/circle-progress.min.js') }}"></script>
+        <!-- Datamap -->
+        <script src="{{ url_for('static', filename='admin/plugins/d3v3/index.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/plugins/topojson/topojson.min.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/plugins/datamaps/datamaps.world.min.js') }}"></script>
+        <!-- Morrisjs -->
+        <script src="{{ url_for('static', filename='admin/plugins/raphael/raphael.min.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/plugins/morris/morris.min.js') }}"></script>
+        <!-- Pignose Calendar -->
+        <script src="{{ url_for('static', filename='admin/plugins/moment/moment.min.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/plugins/pg-calendar/js/pignose.calendar.min.js') }}"></script>
+        <!-- ChartistJS -->
+        <script src="{{ url_for('static', filename='admin/plugins/chartist/js/chartist.min.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/plugins/chartist-plugin-tooltips/js/chartist-plugin-tooltip.min.js') }}"></script>
+        
+        <script src="{{ url_for('static', filename='admin/js/dashboard/dashboard-1.js') }}"></script>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const viewAllButton = document.getElementById('viewAllNotifications');
+        if (viewAllButton) {
+            viewAllButton.addEventListener('click', function() {
+                $('#allNotificationsModal').modal('show');
+            });
+        }
+    });
+</script>
+
+
+
+
+
+
+
+
+
+
+
+
+

@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <link rel="icon" type="image/png" href="{{ url_for('static', filename='images/icon.png') }}">
+    <!-- theme meta -->
+    <meta name="theme-name" content="quixlab" />
+  
+    <title>Scholarch</title>
+ <!-- Favicon icon -->
+<link rel="icon" type="image/png" sizes="16x16" href="{{ url_for('static', filename='static/admin/images/favicon.png') }}">
+<!-- Pignose Calendar -->
+<link href="{{ url_for('static', filename='static/admin/plugins/pg-calendar/css/pignose.calendar.min.css') }}" rel="stylesheet">
+<!-- Chartist -->
+<link rel="stylesheet" href="{{ url_for('static', filename='admin/plugins/chartist/css/chartist.min.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='admin/plugins/chartist-plugin-tooltips/css/chartist-plugin-tooltip.css') }}">
+<!-- Custom Stylesheet -->
+<link href="{{ url_for('static', filename='admin/css/style.css') }}" rel="stylesheet">
+<link href="{{ url_for('static', filename='admin/plugins/tables/css/datatable/dataTables.bootstrap4.min.css') }}" rel="stylesheet">
+
+<script src="https://code.jquery.com/jquery-3.6.3.js" integrity="sha256-nQLuAZGRRcILA+6dMBOvcRh5Pe310sBpanc6+QBmyVM="crossorigin="anonymous"></script>
+
+<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+</head>
+<style>
+        .card {
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+        }
+        .card-body {
+            flex: 1;
+        }
+        
+</style>
+
+<body>
+
+    <!--*******************
+        Preloader start
+    ********************-->
+    <div id="preloader">
+        <div class="loader">
+            <svg class="circular" viewBox="25 25 50 50">
+                <circle class="path" cx="50" cy="50" r="20" fill="none" stroke-width="3" stroke-miterlimit="10" />
+            </svg>
+        </div>
+    </div>
+    <!--*******************
+        Preloader end
+    ********************-->
+
+    
+    <!--**********************************
+        Main wrapper start
+    ***********************************-->
+    <div id="main-wrapper">
+
+        
+       {% include 'admin/admin_header.html' %}
+
+        <div class="content-body">
+            <div class="container-fluid mt-4">
+                <h2 class="text-center mb-4">All Teachers</h2>
+                <!-- Flash Messages -->
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                    {% if messages %}
+                        <div class="alert-container">
+                            {% for category, message in messages %}
+                                <div class="alert alert-{{ category }}">
+                                    {{ message }}
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                {% endwith %}
+                <div class="row">
+                    <div class="col-12">
+                        <div class="card">
+                            <div class="card-body">
+                                <div class="table-responsive">
+                                    <table class="table table-striped table-bordered zero-configuration">
+                                        <thead>
+                                            <tr>
+                                                <th>Name</th>
+                                                <th>Email</th>
+                                                <th>Subject</th>
+                                                <th>Designation</th>
+                                                <th>Phone</th>
+                                                <th>Status</th>
+                                                <th>Action</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            {% for teacher in teachers %}
+                                            <tr>
+                                                <td>{{ teacher.name }}</td>
+                                                <td>{{ teacher.email }}</td>
+                                                <td>{{ teacher.subject }}</td>
+                                                <td>{{ teacher.designation }}</td>
+                                                <td>{{ teacher.phone }}</td>
+                                                <td>
+                                                    <button class="btn status-button {{ 'btn-success' if teacher.status == 'Active' else 'btn-danger' }}" 
+                                                            data-email="{{ teacher.email }}" 
+                                                            data-status="{{ teacher.status }}">
+                                                        {{ teacher.status }}
+                                                    </button>
+                                                </td>
+                                                <td>
+                                                    <button class="btn btn-primary edit-button" 
+                                                    data-toggle="modal" 
+                                                    data-target="#editTeacherModal" 
+                                                    data-name="{{ teacher.name }}"
+                                                    data-email="{{ teacher.email }}"
+                                                    data-subject="{{ teacher.subject }}"
+                                                    data-designation="{{ teacher.designation }}"
+                                                    data-phone="{{ teacher.phone }}"
+                                                    data-address="{{ teacher.address }}"
+                                                    data-qualification="{{ teacher.qualifications }}"
+                                                    data-experience="{{ teacher.experience }}"
+                                                    data-aadhar="{{ teacher.aadhaar_number }}"
+                                                    data-pan="{{ teacher.pan_number }}"
+                                                    data-dob="{{ teacher.dob }}"
+                                                    data-marital-status="{{ teacher.marital_status }}"
+                                                    data-city="{{ teacher.city }}"
+                                                    data-state="{{ teacher.state }}"
+                                                    data-zip="{{ teacher.zip }}"
+                                                    data-account-holder="{{ teacher.account_holder_name }}"
+                                                    data-account-number="{{ teacher.bank_account_number }}"
+                                                    data-bank-branch="{{ teacher.bank_branch }}"
+                                                    data-ifsc="{{ teacher.ifsc_code }}">
+                                                        Edit
+                                                    </button>
+                                                </td>
+                                            </tr>
+                                            {% endfor %}
+                                        </tbody>
+                                        <tfoot>
+                                            <tr>
+                                                <th>Name</th>
+                                                <th>Email</th>
+                                                <th>Subject</th>
+                                                <th>Designation</th>
+                                                <th>Phone</th>
+                                                <th>Status</th>
+                                                <th>Action</th>
+                                            </tr>
+                                        </tfoot>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- #/ container -->
+        </div>
+        
+       <!-- Edit Modal -->
+<div class="modal fade" id="editTeacherModal" tabindex="-1" role="dialog" aria-labelledby="editTeacherModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="editTeacherModalLabel">Edit Teacher Profile</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form id="editProfileForm" method="post" action="{{ url_for('admin.admin_update_teacher_profile') }}">
+                    <input type="hidden" id="teacherEmail" name="email">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="editName">Name</label>
+                                <input type="text" class="form-control" id="editName" name="name">
+                                <span class="error" id="nameError"></span>
+                            </div>
+                            <div class="form-group">
+                                <label for="editSubject">Subject</label>
+                                <input type="text" class="form-control" id="editSubject" name="subject">
+                                <span class="error" id="subjectError"></span>
+                            </div>
+                            <div class="form-group">
+                                <label for="editDesignation">Designation</label>
+                                <select class="form-control" id="editDesignation" name="designation">
+                                    <option value="LPSTA">LPSTA</option>
+                                    <option value="UPSTA">UPSTA</option>
+                                    <option value="HSTA">HSTA</option>
+                                </select>
+                                <span class="error" id="designationError"></span>
+                            </div>
+                            <div class="form-group">
+                                <label for="editPhone">Phone</label>
+                                <input type="text" class="form-control" id="editPhone" name="phone">
+                                <span class="error" id="phoneError"></span>
+                            </div>
+                            <div class="form-group">
+                                <label for="editAddress">Address</label>
+                                <textarea class="form-control" id="editAddress" name="address" rows="3"></textarea>
+                                <span class="error" id="addressError"></span>
+                            </div>
+                            <div class="form-group">
+                                <label for="editQualification">Qualification</label>
+                                <input type="text" class="form-control" id="editQualification" name="qualifications">
+                                <span class="error" id="qualificationError"></span>
+                            </div>
+                            <div class="form-group">
+                                <label for="editExperience">Experience (in years)</label>
+                                <input type="number" class="form-control" id="editExperience" name="experience">
+                                <span class="error" id="experienceError"></span>
+                            </div>
+                            <div class="form-group">
+                                <label for="editAadhar">Aadhar Number</label>
+                                <input type="text" class="form-control" id="editAadhar" name="aadhaar_number">
+                                <span class="error" id="aadharError"></span>
+                            </div>
+                            <div class="form-group">
+                                <label for="editPAN">PAN Number</label>
+                                <input type="text" class="form-control" id="editPAN" name="pan_number">
+                                <span class="error" id="panError"></span>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="editDOB">Date of Birth</label>
+                                <input type="date" class="form-control" id="editDOB" name="dob">
+                                <span class="error" id="dobError"></span>
+                            </div>
+                            <div class="form-group">
+                                <label for="editMaritalStatus">Marital Status</label>
+                                <select class="form-control" id="editMaritalStatus" name="marital_status">
+                                    <option value="Single">Single</option>
+                                    <option value="Married">Married</option>
+                                    <option value="Divorced">Divorced</option>
+                                    <option value="Widowed">Widowed</option>
+                                </select>
+                                <span class="error" id="maritalStatusError"></span>
+                            </div>
+                            <div class="form-group">
+                                <label for="editCity">City</label>
+                                <input type="text" class="form-control" id="editCity" name="city">
+                                <span class="error" id="cityError"></span>
+                            </div>
+                            <div class="form-group">
+                                <label for="editState">State</label>
+                                <input type="text" class="form-control" id="editState" name="state">
+                                <span class="error" id="stateError"></span>
+                            </div>
+                            <div class="form-group">
+                                <label for="editZip">ZIP Code</label>
+                                <input type="text" class="form-control" id="editZip" name="zip">
+                                <span class="error" id="zipError"></span>
+                            </div>
+                            <div class="form-group">
+                                <label for="editAccountHolder">Account Holder Name</label>
+                                <input type="text" class="form-control" id="editAccountHolder" name="account_holder_name">
+                                <span class="error" id="accountHolderError"></span>
+                            </div>
+                            <div class="form-group">
+                                <label for="editAccountNumber">Bank Account Number</label>
+                                <input type="text" class="form-control" id="editAccountNumber" name="bank_account_number">
+                                <span class="error" id="accountNumberError"></span>
+                            </div>
+                            <div class="form-group">
+                                <label for="editBankBranch">Bank Branch</label>
+                                <input type="text" class="form-control" id="editBankBranch" name="bank_branch">
+                                <span class="error" id="bankBranchError"></span>
+                            </div>
+                            <div class="form-group">
+                                <label for="editIFSC">IFSC Code</label>
+                                <input type="text" class="form-control" id="editIFSC" name="ifsc_code">
+                                <span class="error" id="ifscError"></span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+                        <button type="submit" class="btn btn-primary" id="submitButton">Save changes</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- Modal CSS -->
+<style>
+    .error {
+        color: red;
+        font-size: 12px;
+    }
+    .modal-content {
+        background-color: #fefefe;
+        margin: 1% auto;
+        padding: 20px;
+        border: 1px solid #888;
+        width: 80%;
+        max-width: 800px;
+        box-shadow: 0px 0px 10px rgba(0,0,0,0.2);
+        border-radius: 8px;
+    }
+    .close {
+        color: #aaa;
+        float: right;
+        font-size: 28px;
+        font-weight: bold;
+    }
+    .close:hover,
+    .close:focus {
+        color: black;
+        text-decoration: none;
+        cursor: pointer;
+    }
+</style>
+
+<!-- jQuery for Handling Modal Data Population -->
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script>
+$(document).ready(function() {
+    // Disable submit button initially
+    $('#submitButton').prop('disabled', true);
+    
+    function showValidationAlert(message) {
+        Swal.fire({
+            icon: 'error',
+            title: 'Validation Error',
+            text: message,
+            toast: true,
+            position: 'top-end',
+            showConfirmButton: false,
+            timer: 3000,
+            timerProgressBar: true
+        });
+    }
+    
+    function validateForm(showToast = false) {
+        let isValid = true;
+        let errorMessages = [];
+        
+        // Name validation
+        const name = $('#editName').val().trim();
+        if (name === '') {
+            $('#nameError').text('Name is required');
+            errorMessages.push('Name is required');
+            isValid = false;
+        } else if (!/^[a-zA-Z\s]{2,50}$/.test(name)) {
+            $('#nameError').text('Name should contain only letters and be 2-50 characters long');
+            errorMessages.push('Invalid name format');
+            isValid = false;
+        } else {
+            $('#nameError').text('');
+        }
+        
+        // Account Holder Name validation (new)
+        const holderName = $('#editAccountHolder').val().trim();
+        if (holderName === '') {
+            $('#accountHolderError').text('Account holder name is required');
+            errorMessages.push('Account holder name is required');
+            isValid = false;
+        } else if (!/^[a-zA-Z\s]{2,50}$/.test(holderName)) {
+            $('#accountHolderError').text('Account holder name should contain only letters');
+            errorMessages.push('Invalid account holder name format');
+            isValid = false;
+        } else {
+            $('#accountHolderError').text('');
+        }
+        
+        // Phone validation
+        const phone = $('#editPhone').val().trim();
+        if (phone === '') {
+            $('#phoneError').text('Phone number is required');
+            errorMessages.push('Phone number is required');
+            isValid = false;
+        } else if (!/^\d{10}$/.test(phone)) {
+            $('#phoneError').text('Phone number must be 10 digits');
+            errorMessages.push('Invalid phone number format');
+            isValid = false;
+        } else {
+            $('#phoneError').text('');
+        }
+        
+        // Aadhar validation
+        const aadhar = $('#editAadhar').val().trim();
+        if (aadhar === '') {
+            $('#aadharError').text('Aadhar number is required');
+            errorMessages.push('Aadhar number is required');
+            isValid = false;
+        } else if (!/^\d{12}$/.test(aadhar)) {
+            $('#aadharError').text('Aadhar number must be 12 digits');
+            errorMessages.push('Invalid Aadhar number format');
+            isValid = false;
+        } else {
+            $('#aadharError').text('');
+        }
+        
+        // PAN validation
+        const pan = $('#editPAN').val().trim();
+        if (pan === '') {
+            $('#panError').text('PAN number is required');
+            errorMessages.push('PAN number is required');
+            isValid = false;
+        } else if (!/^[A-Z]{5}[0-9]{4}[A-Z]{1}$/.test(pan)) {
+            $('#panError').text('Invalid PAN format');
+            errorMessages.push('Invalid PAN number format');
+            isValid = false;
+        } else {
+            $('#panError').text('');
+        }
+        
+        // Bank Account validation
+        const accountNumber = $('#editAccountNumber').val().trim();
+        if (accountNumber === '') {
+            $('#accountNumberError').text('Account number is required');
+            errorMessages.push('Account number is required');
+            isValid = false;
+        } else if (!/^\d{9,18}$/.test(accountNumber)) {
+            $('#accountNumberError').text('Invalid account number');
+            errorMessages.push('Invalid account number format');
+            isValid = false;
+        } else {
+            $('#accountNumberError').text('');
+        }
+        
+        // IFSC validation
+        const ifsc = $('#editIFSC').val().trim();
+        if (ifsc === '') {
+            $('#ifscError').text('IFSC code is required');
+            errorMessages.push('IFSC code is required');
+            isValid = false;
+        } else if (!/^[A-Z]{4}0[A-Z0-9]{6}$/.test(ifsc)) {
+            $('#ifscError').text('Invalid IFSC format');
+            errorMessages.push('Invalid IFSC code format');
+            isValid = false;
+        } else {
+            $('#ifscError').text('');
+        }
+        
+        // Show SweetAlert with all validation errors only when submitting
+        if (!isValid && showToast && errorMessages.length > 0) {
+            showValidationAlert(errorMessages.join('\n'));
+        }
+        
+        // Enable/disable submit button based on validation
+        $('#submitButton').prop('disabled', !isValid);
+        
+        return isValid;
+    }
+    
+    // Real-time validation on input (without toast)
+    $('#editProfileForm input, #editProfileForm textarea, #editProfileForm select').on('input change', function() {
+        validateForm(false);
+    });
+    
+    // Handle form submission (with toast)
+    $('#editProfileForm').on('submit', function(e) {
+        e.preventDefault();
+        if (validateForm(true)) {  // Pass true to show toast messages
+            Swal.fire({
+                title: 'Are you sure?',
+                text: "Do you want to save these changes?",
+                icon: 'question',
+                showCancelButton: true,
+                confirmButtonColor: '#3085d6',
+                cancelButtonColor: '#d33',
+                confirmButtonText: 'Yes, save it!'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    this.submit();
+                }
+            });
+        }
+    });
+    
+    // Handle successful form submission
+    if ({% if success %} true {% else %} false {% endif %}) {
+        Swal.fire({
+            icon: 'success',
+            title: 'Success!',
+            text: 'Teacher profile updated successfully!',
+            timer: 2000,
+            showConfirmButton: false
+        });
+    }
+    
+    // Handle the edit button click
+    $('.edit-button').on('click', function() {
+        var button = $(this);
+        var email = button.data('email');
+        var name = button.data('name');
+        var subject = button.data('subject');
+        var designation = button.data('designation');
+        var phone = button.data('phone');
+        var address = button.data('address');
+        var qualification = button.data('qualification');
+        var experience = button.data('experience');
+        var aadhar = button.data('aadhar');
+        var pan = button.data('pan');
+        var dob = button.data('dob');
+        var maritalStatus = button.data('marital-status');
+        var city = button.data('city');
+        var state = button.data('state');
+        var zip = button.data('zip');
+        var accountHolder = button.data('account-holder');
+        var accountNumber = button.data('account-number');
+        var bankBranch = button.data('bank-branch');
+        var ifsc = button.data('ifsc');
+
+        // Populate the modal fields with the data
+        $('#teacherEmail').val(email);
+        $('#editName').val(name);
+        $('#editSubject').val(subject);
+        $('#editDesignation').val(designation);
+        $('#editPhone').val(phone);
+        $('#editAddress').val(address);
+        $('#editQualification').val(qualification);
+        $('#editExperience').val(experience);
+        $('#editAadhar').val(aadhar);
+        $('#editPAN').val(pan);
+        $('#editDOB').val(dob);
+        $('#editMaritalStatus').val(maritalStatus);
+        $('#editCity').val(city);
+        $('#editState').val(state);
+        $('#editZip').val(zip);
+        $('#editAccountHolder').val(accountHolder);
+        $('#editAccountNumber').val(accountNumber);
+        $('#editBankBranch').val(bankBranch);
+        $('#editIFSC').val(ifsc);
+        
+        // Clear all previous errors
+        $('.error').text('');
+        
+        // After populating the form, validate it
+        validateForm();
+    });
+
+    // Handle the status button click
+    $('.status-button').on('click', function() {
+        var button = $(this);
+        var email = button.data('email');
+        var currentStatus = button.data('status');
+        var newStatus = currentStatus === 'Active' ? 'Inactive' : 'Active';
+
+        $.ajax({
+            url: '/update_teacher_status',
+            method: 'POST',
+            data: {
+                email: email,
+                status: newStatus
+            },
+            success: function(response) {
+                if (response.success) {
+                    // Update the button text and style
+                    button.text(newStatus);
+                    button.data('status', newStatus);
+                    button.removeClass('btn-success btn-danger').addClass(newStatus === 'Active' ? 'btn-success' : 'btn-danger');
+                    
+                    // Update the status in the table row
+                    button.closest('tr').find('.teacher-status').text(newStatus);
+                } else {
+                    alert('Failed to update status: ' + response.message);
+                }
+            },
+            error: function(xhr, status, error) {
+                console.error('AJAX Error:', status, error);
+                alert('An error occurred while updating status. Please try again.');
+            }
+        });
+    });
+});
+</script>
+<!--**********************************
+    Content body end
+***********************************-->
+
+        
+        
+        <!--**********************************
+            Footer start
+        ***********************************-->
+        <div class="footer">
+            <div class="copyright">
+                <p></p>
+            </div>
+        </div>
+        <!--**********************************
+            Footer end
+        ***********************************-->
+        </div>
+        <!--**********************************
+            Main wrapper end
+        ***********************************-->
+        
+        <!--**********************************
+            Scripts
+        ***********************************-->
+        <script src="{{ url_for('static', filename='admin/plugins/common/common.min.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/js/custom.min.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/js/settings.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/js/gleek.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/js/styleSwitcher.js') }}"></script>
+        
+        <!-- Chartjs -->
+        <script src="{{ url_for('static', filename='admin/plugins/chart.js/Chart.bundle.min.js') }}"></script>
+        <!-- Circle progress -->
+        <script src="{{ url_for('static', filename='admin/plugins/circle-progress/circle-progress.min.js') }}"></script>
+        <!-- Datamap -->
+        <script src="{{ url_for('static', filename='admin/plugins/d3v3/index.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/plugins/topojson/topojson.min.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/plugins/datamaps/datamaps.world.min.js') }}"></script>
+        <!-- Morrisjs -->
+        <script src="{{ url_for('static', filename='admin/plugins/raphael/raphael.min.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/plugins/morris/morris.min.js') }}"></script>
+        <!-- Pignose Calendar -->
+        <script src="{{ url_for('static', filename='admin/plugins/moment/moment.min.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/plugins/pg-calendar/js/pignose.calendar.min.js') }}"></script>
+        <!-- ChartistJS -->
+        <script src="{{ url_for('static', filename='admin/plugins/chartist/js/chartist.min.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/plugins/chartist-plugin-tooltips/js/chartist-plugin-tooltip.min.js') }}"></script>
+        
+        <script src="{{ url_for('static', filename='admin/js/dashboard/dashboard-1.js') }}"></script>
+        
+        <script src="{{ url_for('static', filename='admin/plugins/tables/js/jquery.dataTables.min.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/plugins/tables/js/datatable/dataTables.bootstrap4.min.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/plugins/tables/js/datatable-init/datatable-basic.min.js') }}"></script>
+
+</body>
+
+</html>

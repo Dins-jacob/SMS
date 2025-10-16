@@ -1,0 +1,1077 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <link rel="icon" type="image/png" href="{{ url_for('static', filename='images/icon.png') }}">
+    <!-- theme meta -->
+    <meta name="theme-name" content="quixlab" />
+  
+    <title>Scholarch - Certificate Template Editor</title>
+    <!-- Favicon icon -->
+    <link rel="icon" type="image/png" sizes="16x16" href="{{ url_for('static', filename='static/admin/images/favicon.png') }}">
+    <!-- Custom Stylesheet -->
+    <link href="{{ url_for('static', filename='admin/css/style.css') }}" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css">
+    <style>
+        .certificate-preview-area {
+            background-color: #f5f5f5;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            padding: 15px;
+            height: 70vh !important;
+            min-height: 400px !important;
+            max-height: 70vh !important;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .certificate-container {
+            position: relative !important;
+            margin: 0 auto !important;
+            border: 1px solid #ddd !important;
+            background-color: white !important;
+            max-width: 100% !important;
+            max-height: 100% !important;
+            overflow: auto !important;
+            display: inline-block !important;
+            width: auto !important;
+        }
+        .certificate-preview {
+            max-width: 100%;
+            max-height: 100%;
+            display: block;
+            object-fit: contain;
+        }
+        .certificate-field {
+            position: absolute !important;
+            padding: 4px 8px !important;
+            border: 1px solid transparent !important;
+            cursor: move !important;
+            background-color: transparent !important;
+            min-width: 60px !important;
+            text-align: center !important;
+            z-index: 100 !important;
+            font-weight: normal !important;
+            user-select: none !important;
+            border-radius: 0 !important;
+        }
+        .certificate-field.selected {
+            border: 2px solid #ff0000 !important;
+            box-shadow: 0 0 5px rgba(255, 0, 0, 0.5) !important;
+            z-index: 101 !important;
+        }
+        .position-buttons {
+            display: flex;
+            gap: 5px;
+            margin: 10px 0;
+        }
+        .position-button {
+            flex: 1;
+            text-align: center;
+            font-size: 14px;
+            padding: 5px 0;
+        }
+
+        /* Enhanced UI Styles */
+        .card {
+            border: none;
+            box-shadow: 0 0 20px rgba(0,0,0,0.05);
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+
+        .card-header {
+            background-color: #fff;
+            border-bottom: 1px solid #eee;
+            padding: 15px 20px;
+            border-radius: 10px 10px 0 0 !important;
+        }
+
+        .card-body {
+            padding: 20px;
+        }
+
+        .form-label {
+            font-weight: 500;
+            color: #333;
+            margin-bottom: 8px;
+        }
+
+        .form-control, .form-select {
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            padding: 10px 15px;
+            height: auto;
+            transition: all 0.3s ease;
+        }
+
+        .form-control:focus, .form-select:focus {
+            border-color: #4e73df;
+            box-shadow: 0 0 0 0.2rem rgba(78, 115, 223, 0.15);
+        }
+
+        .form-select {
+            background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%23343a40' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M2 5l6 6 6-6'/%3e%3c/svg%3e");
+            background-repeat: no-repeat;
+            background-position: right 15px center;
+            background-size: 16px 12px;
+            padding-right: 40px;
+            appearance: none;
+        }
+
+        .btn {
+            border-radius: 8px;
+            padding: 10px 20px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary {
+            background-color: #4e73df;
+            border-color: #4e73df;
+        }
+
+        .btn-primary:hover {
+            background-color: #2e59d9;
+            border-color: #2e59d9;
+        }
+
+        .btn-outline-secondary {
+            border-color: #e0e0e0;
+            color: #666;
+        }
+
+        .btn-outline-secondary:hover {
+            background-color: #f8f9fa;
+            border-color: #dae0e5;
+            color: #333;
+        }
+
+        .btn-group .btn {
+            border-radius: 8px;
+        }
+
+        .btn-group .btn:not(:first-child) {
+            margin-left: 5px;
+        }
+
+        .input-group-text {
+            background-color: #f8f9fa;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            padding: 10px 15px;
+        }
+
+        .alert {
+            border-radius: 8px;
+            border: none;
+            padding: 15px 20px;
+        }
+
+        .alert-info {
+            background-color: #e3f2fd;
+            color: #0d47a1;
+        }
+
+        .badge {
+            padding: 8px 12px;
+            border-radius: 6px;
+            font-weight: 500;
+        }
+
+        .form-check-input:checked {
+            background-color: #4e73df;
+            border-color: #4e73df;
+        }
+
+        .form-check-input:focus {
+            border-color: #4e73df;
+            box-shadow: 0 0 0 0.2rem rgba(78, 115, 223, 0.25);
+        }
+
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #c1c1c1;
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #a8a8a8;
+        }
+
+        /* Enhanced dropdown styling */
+        .form-select option {
+            padding: 10px 15px;
+        }
+
+        .form-select option:hover {
+            background-color: #f8f9fa;
+        }
+
+        /* Improved input group styling */
+        .input-group {
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .input-group .form-control {
+            border-radius: 0 8px 8px 0;
+        }
+
+        .input-group .input-group-text {
+            border-radius: 8px 0 0 8px;
+        }
+
+        /* Enhanced color picker */
+        .form-control-color {
+            height: 40px;
+            padding: 5px;
+            border-radius: 8px;
+        }
+
+        /* New styles for the upload placeholder */
+        .upload-placeholder {
+            width: 100%;
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 40px 20px;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+        }
+
+        .upload-icon-container {
+            position: relative;
+            display: inline-block;
+            margin-bottom: 20px;
+        }
+
+        .certificate-icon {
+            font-size: 80px;
+            color: #4e73df;
+            opacity: 0.2;
+        }
+
+        .upload-icon {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 35px;
+            color: #4e73df;
+        }
+
+        .upload-placeholder h3 {
+            color: #333;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+
+        .upload-placeholder p {
+            color: #666;
+            font-size: 16px;
+            margin-bottom: 25px;
+        }
+
+        .upload-hints {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            max-width: 300px;
+            margin: 0 auto;
+        }
+
+        .hint-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #555;
+            font-size: 14px;
+        }
+
+        .hint-item i {
+            font-size: 16px;
+        }
+    </style>
+</head>
+<body>
+
+    <!--*******************
+        Preloader start
+    ********************-->
+    <div id="preloader">
+        <div class="loader">
+            <svg class="circular" viewBox="25 25 50 50">
+                <circle class="path" cx="50" cy="50" r="20" fill="none" stroke-width="3" stroke-miterlimit="10" />
+            </svg>
+        </div>
+    </div>
+    <!--*******************
+        Preloader end
+    ********************-->
+
+    
+    <!--**********************************
+        Main wrapper start
+    ***********************************-->
+    <div id="main-wrapper">
+
+        
+       {% include 'admin/admin_header.html' %}
+
+       <!--**********************************
+            Content body start
+        ***********************************-->
+        <div class="content-body">
+            <div class="container-fluid">
+                <div class="row page-titles mx-0">
+                    <div class="col-sm-6 p-md-0">
+                        <div class="welcome-text">
+                            <h4>Certificate Template Editor</h4>
+                            <p class="mb-0">Design and customize your certificate template</p>
+                        </div>
+                    </div>
+                    <div class="col-sm-6 p-md-0 justify-content-sm-end mt-2 mt-sm-0 d-flex">
+                        <a href="{{ url_for('admin.manage_certificate_template', event_id=event.id) }}" class="btn btn-secondary">
+                            <i class="fa fa-arrow-left mr-2"></i> Back to Template Management
+                        </a>
+                    </div>
+                </div>
+                
+                <div class="row">
+                    <!-- Left panel - Controls -->
+                    <div class="col-md-4">
+                        <!-- Template Upload Form -->
+                        <div class="card">
+                            <div class="card-header">
+                                <h5 class="card-title">Upload Certificate Template</h5>
+                            </div>
+                            <div class="card-body">
+                                <form id="templateUploadForm" enctype="multipart/form-data" method="POST" action="{{ url_for('admin.save_certificate_template') }}">
+                                    <input type="hidden" id="eventId" name="event_id" value="{{ event.id }}">
+                                    <input type="hidden" id="category" name="category" value="{{ category }}">
+                                    <input type="hidden" id="fieldSettings" name="field_settings" value='{{ template.field_settings|tojson if template and template.field_settings else "{}" }}'>
+                                    
+                                    <div class="mb-3">
+                                        <label for="templateFile" class="form-label">Select Template Image</label>
+                                        <div class="input-group">
+                                            <input type="file" id="templateFile" name="template_file" accept=".jpg,.jpeg,.png" class="form-control">
+                                            <label class="input-group-text" for="templateFile">
+                                                <i class="fas fa-upload me-1"></i> Browse
+                                            </label>
+                                        </div>
+                                        <small class="text-muted d-block mt-2">Upload a JPG or PNG image (Recommended: 3500×2475px)</small>
+                                    </div>
+                                    
+                                    {% if template and template.template_path %}
+                                    <div class="text-center mb-2">
+                                        <span class="badge bg-success">
+                                            <i class="fas fa-check-circle me-1"></i> Template uploaded
+                                        </span>
+                                    </div>
+                                    {% endif %}
+                                    
+                                    <div class="d-grid">
+                                        <button type="submit" class="btn btn-primary" id="saveBtn">
+                                            <i class="fas fa-save me-2"></i> Save Template
+                                        </button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                        
+                        <!-- Field Controls -->
+                        <div class="card" id="fieldControlsCard">
+                            <div class="card-header">
+                                <h5 class="card-title">Field Properties</h5>
+                            </div>
+                            <div class="card-body">
+                                <!-- Field Selector -->
+                                <div class="mb-3">
+                                    <label for="fieldSelector" class="form-label">Select Field</label>
+                                    <select class="form-select" id="fieldSelector">
+                                        <option value="">-- Select a field --</option>
+                                        {% for field in registration_fields %}
+                                        <option value="{{ field.id }}" data-field-name="{{ field.name }}">{{ field.name }}</option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+                                
+                                <!-- Field Properties Panel -->
+                                <div id="fieldPropertiesPanel">
+                                    <div class="mb-3">
+                                        <label class="form-label">Current Field</label>
+                                        <div id="selectedFieldDisplay" class="form-control bg-light">No field selected</div>
+                                    </div>
+                                    
+                                    <div class="mb-3">
+                                        <div class="form-check form-switch">
+                                            <input class="form-check-input" type="checkbox" id="fieldVisibility" checked>
+                                            <label class="form-check-label" for="fieldVisibility">
+                                                Show Field on Certificate
+                                            </label>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="row mb-3">
+                                        <div class="col-6">
+                                            <label for="positionX" class="form-label">Position X</label>
+                                            <div class="input-group">
+                                                <input type="number" class="form-control" id="positionX" min="0">
+                                                <span class="input-group-text">px</span>
+                                            </div>
+                                        </div>
+                                        <div class="col-6">
+                                            <label for="positionY" class="form-label">Position Y</label>
+                                            <div class="input-group">
+                                                <input type="number" class="form-control" id="positionY" min="0">
+                                                <span class="input-group-text">px</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="position-buttons">
+                                        <button class="btn btn-outline-secondary position-button" id="topBtn">Top</button>
+                                        <button class="btn btn-outline-secondary position-button" id="centerBtn">Center</button>
+                                        <button class="btn btn-outline-secondary position-button" id="bottomBtn">Bottom</button>
+                                    </div>
+                                    
+                                    <div class="mb-3">
+                                        <label for="fontSize" class="form-label">Font Size</label>
+                                        <div class="input-group">
+                                            <input type="number" class="form-control" id="fontSize" min="8" value="16">
+                                            <span class="input-group-text">px</span>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="mb-3">
+                                        <label for="fontFamily" class="form-label">Font Family</label>
+                                        <select class="form-select" id="fontFamily">
+                                            <option value="Arial, sans-serif">Arial</option>
+                                            <option value="'Times New Roman', serif">Times New Roman</option>
+                                            <option value="'Courier New', monospace">Courier New</option>
+                                            <option value="Georgia, serif">Georgia</option>
+                                            <option value="Verdana, sans-serif">Verdana</option>
+                                            <option value="'Helvetica Neue', sans-serif">Helvetica Neue</option>
+                                            <option value="'Trebuchet MS', sans-serif">Trebuchet MS</option>
+                                            <option value="'Palatino Linotype', serif">Palatino</option>
+                                            <option value="'Garamond', serif">Garamond</option>
+                                            <option value="'Book Antiqua', serif">Book Antiqua</option>
+                                            <option value="'Century Gothic', sans-serif">Century Gothic</option>
+                                            <option value="'Calibri', sans-serif">Calibri</option>
+                                        </select>
+                                    </div>
+                                    
+                                    <div class="mb-3">
+                                        <label class="form-label">Text Formatting</label>
+                                        <div class="btn-group w-100" role="group">
+                                            <button type="button" class="btn btn-outline-secondary" id="boldBtn" title="Bold">
+                                                <i class="fas fa-bold"></i>
+                                            </button>
+                                            <button type="button" class="btn btn-outline-secondary" id="italicBtn" title="Italic">
+                                                <i class="fas fa-italic"></i>
+                                            </button>
+                                            <button type="button" class="btn btn-outline-secondary" id="underlineBtn" title="Underline">
+                                                <i class="fas fa-underline"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="mb-3">
+                                        <label for="textColor" class="form-label">Text Color</label>
+                                        <input type="color" class="form-control form-control-color w-100" id="textColor" value="#000000">
+                                    </div>
+                                    
+                                    <button type="button" class="btn btn-danger w-100" id="removeFieldBtn">
+                                        <i class="fas fa-trash me-1"></i>Remove Field
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Right panel - Preview -->
+                    <div class="col-md-8">
+                        <div class="card">
+                            <div class="card-header d-flex justify-content-between align-items-center">
+                                <h5 class="card-title">Certificate Preview</h5>
+                            </div>
+                            <div class="card-body">
+                                <div class="alert alert-info">
+                                    <i class="fas fa-info-circle me-1"></i>
+                                    Select fields from the dropdown and position them on the certificate. Click on a field to edit its properties.
+                                </div>
+                                
+                                <div class="certificate-preview-area" id="previewArea">
+                                    <div class="certificate-container" id="certificateContainer">
+                                        {% if template and template.template_path %}
+                                        <img src="{{ url_for('static', filename=template.template_path) }}?t={{ timestamp|default('0') }}" class="certificate-preview" id="certificatePreview">
+                                        {% else %}
+                                        <div class="text-center py-5 upload-placeholder">
+                                            <div class="upload-icon-container mb-4">
+                                                <i class="fas fa-certificate certificate-icon"></i>
+                                                <i class="fas fa-upload upload-icon"></i>
+                                            </div>
+                                            <h3 class="mb-3">No Template Uploaded</h3>
+                                            <p class="text-muted mb-4">Upload a certificate template to start customizing your design</p>
+                                            <div class="upload-hints">
+                                                <div class="hint-item">
+                                                    <i class="fas fa-check-circle text-success"></i>
+                                                    <span>Recommended size: 3500×2475px</span>
+                                                </div>
+                                                <div class="hint-item">
+                                                    <i class="fas fa-check-circle text-success"></i>
+                                                    <span>Supported formats: JPG, PNG</span>
+                                                </div>
+                                                <div class="hint-item">
+                                                    <i class="fas fa-check-circle text-success"></i>
+                                                    <span>High resolution images recommended</span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!--**********************************
+            Content body end
+        ***********************************-->
+        
+        <!--**********************************
+            Footer start
+        ***********************************-->
+        <div class="footer">
+            <div class="copyright">
+                <p></p>
+            </div>
+        </div>
+        <!--**********************************
+            Footer end
+        ***********************************-->
+    </div>
+    <!--**********************************
+        Main wrapper end
+    ***********************************-->
+    
+    <!--**********************************
+        Scripts
+    ***********************************-->
+    <script src="{{ url_for('static', filename='admin/plugins/common/common.min.js') }}"></script>
+    <script src="{{ url_for('static', filename='admin/js/custom.min.js') }}"></script>
+    <script src="{{ url_for('static', filename='admin/js/settings.js') }}"></script>
+    <script src="{{ url_for('static', filename='admin/js/gleek.js') }}"></script>
+    <script src="{{ url_for('static', filename='admin/js/styleSwitcher.js') }}"></script>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://code.jquery.com/ui/1.13.2/jquery-ui.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <script>
+    $(document).ready(function() {
+        // --- Global Variables ---
+        let fields = {};
+        let selectedField = null;
+        const $container = $('#certificateContainer');
+        const $preview = $('#certificatePreview');
+        
+        // File input display
+        $('#templateFile').on('change', function() {
+            const fileName = $(this).val().split('\\').pop();
+            if (fileName) {
+                $(this).next('.input-group-text').html(`<i class="fas fa-check-circle me-1"></i> ${fileName}`);
+            } else {
+                $(this).next('.input-group-text').html('<i class="fas fa-upload me-1"></i> Choose File');
+            }
+        });
+        
+        // --- Initialize ---
+        initializeEditor();
+        
+        function initializeEditor() {
+            loadSavedFields();
+            setupEventHandlers();
+            
+            // If template is already uploaded, show fields
+            if ($preview.length > 0) {
+                // Wait for image to load completely before setting container size and rendering fields
+                if ($preview[0].complete) {
+                    adjustContainerSize();
+                    renderAllFields();
+                } else {
+                    $preview.on('load', function() {
+                        adjustContainerSize();
+                        renderAllFields();
+                    });
+                }
+            } else {
+                // Hide field controls if no template is uploaded
+                $('#fieldControlsCard').hide();
+            }
+        }
+        
+        function loadSavedFields() {
+            try {
+                let fieldData = $('#fieldSettings').val();
+                console.log('Loading saved fields:', fieldData);
+                
+                // Handle empty or null cases
+                if (!fieldData || fieldData === 'null' || fieldData === 'undefined') {
+                    fieldData = '{}';
+                }
+                
+                // Parse the field data
+                fields = JSON.parse(fieldData);
+                console.log('Parsed fields:', fields);
+                
+                // Validate each field has required properties
+                for (const fieldId in fields) {
+                    const field = fields[fieldId];
+                    fields[fieldId] = {
+                        name: field.name || '',
+                        x: parseInt(field.x) || 0,
+                        y: parseInt(field.y) || 0,
+                        fontSize: parseInt(field.fontSize) || 16,
+                        fontFamily: field.fontFamily || 'Arial, sans-serif',
+                        color: field.color || '#000000',
+                        visible: field.visible !== false,
+                        bold: field.bold || false,
+                        italic: field.italic || false,
+                        underline: field.underline || false
+                    };
+                }
+            } catch (e) {
+                console.error("Error loading saved fields:", e);
+                fields = {};
+            }
+        }
+        
+        function createField(fieldId, fieldName) {
+            const containerWidth = $container.width() || 800;
+            
+            // Default field data
+            fields[fieldId] = {
+                name: fieldName,
+                x: Math.floor(containerWidth / 3),
+                y: 400,
+                fontSize: 16,
+                fontFamily: 'Arial, sans-serif',
+                color: '#000000',
+                visible: true,
+                bold: false,
+                italic: false,
+                underline: false
+            };
+            
+            // Create field element
+            renderField(fieldId);
+            
+            // Select the newly created field
+            selectField(fieldId);
+            
+            // Save field settings
+            updateFieldSettings();
+        }
+        
+        function renderField(fieldId) {
+            const field = fields[fieldId];
+            if (!field) return;
+            
+            // Remove existing field if it exists
+            $(`.certificate-field[data-field-id="${fieldId}"]`).remove();
+            
+            // Create field element with proper styling
+            const $field = $('<div>', {
+                'class': 'certificate-field',
+                'data-field-id': fieldId,
+                text: field.name
+            }).css({
+                position: 'absolute',
+                left: field.x + 'px',
+                top: field.y + 'px',
+                fontSize: field.fontSize + 'px',
+                fontFamily: field.fontFamily,
+                color: field.color,
+                display: field.visible ? 'block' : 'none',
+                padding: '5px 10px',
+                border: '1px solid transparent',
+                backgroundColor: 'transparent',
+                cursor: 'move',
+                'user-select': 'none',
+                'font-weight': field.bold ? 'bold' : 'normal',
+                'font-style': field.italic ? 'italic' : 'normal',
+                'text-decoration': field.underline ? 'underline' : 'none'
+            }).appendTo($container);
+            
+            // Make draggable
+            $field.draggable({
+                containment: 'parent',
+                cursor: 'move',
+                start: function(event, ui) {
+                    selectField(fieldId);
+                },
+                drag: function(event, ui) {
+                    if (selectedField === fieldId) {
+                        $('#positionX').val(Math.round(ui.position.left));
+                        $('#positionY').val(Math.round(ui.position.top));
+                    }
+                },
+                stop: function(event, ui) {
+                    fields[fieldId].x = Math.round(ui.position.left);
+                    fields[fieldId].y = Math.round(ui.position.top);
+                    updateFieldSettings();
+                }
+            });
+            
+            // Handle click to select
+            $field.on('click', function(e) {
+                e.stopPropagation();
+                selectField(fieldId);
+            });
+        }
+        
+        function selectField(fieldId) {
+            // Deselect previously selected field
+            if (selectedField) {
+                $(`.certificate-field[data-field-id="${selectedField}"]`).removeClass('selected');
+            }
+            
+            // Select new field
+            selectedField = fieldId;
+            const field = fields[fieldId];
+            
+            // Add selected class to the field
+            $(`.certificate-field[data-field-id="${fieldId}"]`).addClass('selected');
+            
+            // Update UI with field properties
+            $('#selectedFieldDisplay').text(field.name);
+            $('#positionX').val(field.x);
+            $('#positionY').val(field.y);
+            $('#fontSize').val(field.fontSize);
+            $('#fontFamily').val(field.fontFamily);
+            $('#textColor').val(field.color);
+            $('#fieldVisibility').prop('checked', field.visible !== false);
+            
+            // Update formatting buttons
+            $('#boldBtn').toggleClass('active', field.bold);
+            $('#italicBtn').toggleClass('active', field.italic);
+            $('#underlineBtn').toggleClass('active', field.underline);
+            
+            // Show properties panel
+            $('#fieldPropertiesPanel').show();
+        }
+        
+        function renderAllFields() {
+            // Remove all existing field elements
+            $('.certificate-field').remove();
+            
+            // Render each field
+            for (const fieldId in fields) {
+                renderField(fieldId);
+            }
+        }
+        
+        function updateFieldSettings() {
+            try {
+                const fieldJSON = JSON.stringify(fields);
+                $('#fieldSettings').val(fieldJSON);
+                
+                // Auto-submit the form to save changes
+                const $form = $('#templateUploadForm');
+                const formData = new FormData($form[0]);
+                
+                $.ajax({
+                    url: $form.attr('action'),
+                    type: 'POST',
+                    data: formData,
+                    processData: false,
+                    contentType: false,
+                    success: function(response) {
+                        console.log('Field settings saved successfully');
+                    },
+                    error: function(xhr, status, error) {
+                        console.error('Error saving field settings:', error);
+                    }
+                });
+                
+                return true;
+            } catch (e) {
+                console.error("Error updating field settings:", e);
+                return false;
+            }
+        }
+        
+        // --- Event Handlers ---
+        function setupEventHandlers() {
+            // Field selector
+            $('#fieldSelector').on('change', function() {
+                const fieldId = $(this).val();
+                if (!fieldId) return;
+                
+                const fieldName = $(this).find('option:selected').text();
+                
+                if (fields[fieldId]) {
+                    // Field exists, select it
+                    selectField(fieldId);
+                } else {
+                    // Create new field
+                    createField(fieldId, fieldName);
+                }
+            });
+            
+            // Position inputs
+            $('#positionX, #positionY').on('input', function() {
+                if (!selectedField) return;
+                
+                const x = parseInt($('#positionX').val()) || 0;
+                const y = parseInt($('#positionY').val()) || 0;
+                
+                // Update field data
+                fields[selectedField].x = x;
+                fields[selectedField].y = y;
+                
+                // Update field element
+                $(`.certificate-field[data-field-id="${selectedField}"]`).css({
+                    left: x + 'px',
+                    top: y + 'px'
+                });
+                
+                autoSave();
+            });
+            
+            // Font size
+            $('#fontSize').on('input', function() {
+                if (!selectedField) return;
+                
+                const size = parseInt($(this).val()) || 16;
+                fields[selectedField].fontSize = size;
+                
+                $(`.certificate-field[data-field-id="${selectedField}"]`).css('font-size', size + 'px');
+                autoSave();
+            });
+            
+            // Font family
+            $('#fontFamily').on('change', function() {
+                if (!selectedField) return;
+                
+                const font = $(this).val();
+                fields[selectedField].fontFamily = font;
+                
+                $(`.certificate-field[data-field-id="${selectedField}"]`).css('font-family', font);
+                autoSave();
+            });
+            
+            // Text color
+            $('#textColor').on('input', function() {
+                if (!selectedField) return;
+                
+                const color = $(this).val();
+                fields[selectedField].color = color;
+                
+                $(`.certificate-field[data-field-id="${selectedField}"]`).css('color', color);
+                autoSave();
+            });
+            
+            // Field visibility
+            $('#fieldVisibility').on('change', function() {
+                if (!selectedField) return;
+                
+                const visible = $(this).is(':checked');
+                fields[selectedField].visible = visible;
+                
+                $(`.certificate-field[data-field-id="${selectedField}"]`).css('display', visible ? 'block' : 'none');
+                autoSave();
+            });
+            
+            // Quick position buttons
+            $('#topBtn').on('click', function() {
+                if (!selectedField) return;
+                
+                const y = 50;
+                fields[selectedField].y = y;
+                
+                $('#positionY').val(y);
+                $(`.certificate-field[data-field-id="${selectedField}"]`).css('top', y + 'px');
+                autoSave();
+            });
+            
+            $('#centerBtn').on('click', function() {
+                if (!selectedField || !$preview.length) return;
+                
+                const containerHeight = $container.height();
+                const fieldHeight = $(`.certificate-field[data-field-id="${selectedField}"]`).outerHeight();
+                const y = Math.max(0, Math.floor((containerHeight - fieldHeight) / 2));
+                
+                fields[selectedField].y = y;
+                $('#positionY').val(y);
+                $(`.certificate-field[data-field-id="${selectedField}"]`).css('top', y + 'px');
+                autoSave();
+            });
+            
+            $('#bottomBtn').on('click', function() {
+                if (!selectedField || !$preview.length) return;
+                
+                const containerHeight = $container.height();
+                const fieldHeight = $(`.certificate-field[data-field-id="${selectedField}"]`).outerHeight();
+                const y = Math.max(0, containerHeight - fieldHeight - 50);
+                
+                fields[selectedField].y = y;
+                $('#positionY').val(y);
+                $(`.certificate-field[data-field-id="${selectedField}"]`).css('top', y + 'px');
+                autoSave();
+            });
+            
+            // Text formatting buttons
+            $('#boldBtn').on('click', function() {
+                if (!selectedField) return;
+                
+                const isBold = !fields[selectedField].bold;
+                fields[selectedField].bold = isBold;
+                $(this).toggleClass('active', isBold);
+                
+                const $field = $(`.certificate-field[data-field-id="${selectedField}"]`);
+                $field.css('font-weight', isBold ? 'bold' : 'normal');
+                
+                // Update the field data
+                fields[selectedField].fontWeight = isBold ? 'bold' : 'normal';
+                
+                autoSave();
+            });
+            
+            $('#italicBtn').on('click', function() {
+                if (!selectedField) return;
+                
+                const isItalic = !fields[selectedField].italic;
+                fields[selectedField].italic = isItalic;
+                $(this).toggleClass('active', isItalic);
+                
+                const $field = $(`.certificate-field[data-field-id="${selectedField}"]`);
+                $field.css('font-style', isItalic ? 'italic' : 'normal');
+                
+                autoSave();
+            });
+            
+            $('#underlineBtn').on('click', function() {
+                if (!selectedField) return;
+                
+                const isUnderline = !fields[selectedField].underline;
+                fields[selectedField].underline = isUnderline;
+                $(this).toggleClass('active', isUnderline);
+                
+                const $field = $(`.certificate-field[data-field-id="${selectedField}"]`);
+                $field.css('text-decoration', isUnderline ? 'underline' : 'none');
+                
+                autoSave();
+            });
+            
+            // Remove field button
+            $('#removeFieldBtn').on('click', function() {
+                if (!selectedField) return;
+                
+                const fieldName = fields[selectedField].name;
+                if (confirm(`Are you sure you want to remove the field "${fieldName}"?`)) {
+                    // Remove field element
+                    $(`.certificate-field[data-field-id="${selectedField}"]`).remove();
+                    
+                    // Remove from fields object
+                    delete fields[selectedField];
+                    
+                    // Reset selection
+                    selectedField = null;
+                    $('#fieldPropertiesPanel').hide();
+                    
+                    // Update hidden input
+                    updateFieldSettings();
+                }
+            });
+            
+            // Click on container to deselect fields
+            $container.on('click', function(e) {
+                if (e.target === this || e.target.id === 'certificatePreview') {
+                    deselectField();
+                }
+            });
+            
+            // Form submission
+            $('#templateUploadForm').on('submit', function() {
+                // Update field settings before submission
+                updateFieldSettings();
+                
+                // Show saving indicator
+                $('#saveBtn').html('<i class="fas fa-spinner fa-spin me-2"></i> Saving...');
+                $('#saveBtn').attr('disabled', true);
+                
+                // Continue with normal form submission
+                return true;
+            });
+        }
+        
+        // --- Utility Functions ---
+        function adjustContainerSize() {
+            const img = $preview[0];
+            if (img && img.naturalWidth) {
+                const previewArea = $('#previewArea');
+                const previewAreaWidth = previewArea.width();
+                const previewAreaHeight = previewArea.height();
+                
+                // Calculate scaling factor to fit within preview area
+                const scaleX = previewAreaWidth / img.naturalWidth;
+                const scaleY = previewAreaHeight / img.naturalHeight;
+                const scale = Math.min(scaleX, scaleY);
+                
+                // Set container dimensions based on scaled size
+                const scaledWidth = img.naturalWidth * scale;
+                const scaledHeight = img.naturalHeight * scale;
+                
+                $container.css({
+                    width: scaledWidth + 'px',
+                    height: scaledHeight + 'px'
+                });
+                
+                console.log(`Container sized to: ${scaledWidth}x${scaledHeight}px (scale: ${scale})`);
+            }
+        }
+        
+        function deselectField() {
+            if (selectedField) {
+                $(`.certificate-field[data-field-id="${selectedField}"]`).removeClass('selected');
+                selectedField = null;
+                $('#fieldPropertiesPanel').hide();
+            }
+        }
+        
+        // Add auto-save functionality
+        let saveTimeout;
+        function autoSave() {
+            clearTimeout(saveTimeout);
+            saveTimeout = setTimeout(function() {
+                updateFieldSettings();
+            }, 1000); // Wait 1 second after last change before saving
+        }
+        
+        // Force save before page unload
+        $(window).on('beforeunload', function() {
+            clearTimeout(saveTimeout);
+            updateFieldSettings();
+        });
+    });
+    </script>
+</body>
+</html>

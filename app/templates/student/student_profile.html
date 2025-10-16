@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    
+    <!-- theme meta -->
+    <meta name="theme-name" content="quixlab" />
+  
+    <title>Scholarch</title>
+ <!-- Favicon icon -->
+<link rel="icon" type="image/png" sizes="16x16" href="{{ url_for('static', filename='static/admin/images/favicon.png') }}">
+<!-- Pignose Calendar -->
+<link href="{{ url_for('static', filename='static/admin/plugins/pg-calendar/css/pignose.calendar.min.css') }}" rel="stylesheet">
+<!-- Chartist -->
+<link rel="stylesheet" href="{{ url_for('static', filename='admin/plugins/chartist/css/chartist.min.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='admin/plugins/chartist-plugin-tooltips/css/chartist-plugin-tooltip.css') }}">
+<!-- Custom Stylesheet -->
+<link href="{{ url_for('static', filename='admin/css/style.css') }}" rel="stylesheet">
+<link href="{{ url_for('static', filename='admin/plugins/tables/css/datatable/dataTables.bootstrap4.min.css') }}" rel="stylesheet">
+
+<style>
+    .error {
+        color: red;
+        font-size: 0.875em;
+    }
+    /* Container for profile picture and edit icon */
+.profile-pic-container {
+    position: relative; /* Relative positioning for absolute positioning of the icon */
+    display: inline-block; /* Ensures the container fits around the profile picture */
+}
+
+/* Profile picture styling */
+.profile-pic {
+    display: block; /* Ensures the image takes up space in its container */
+    width: 80px; /* Fixed width */
+    height: 80px; /* Fixed height */
+    object-fit: cover; /* Ensures the image covers the container without stretching */
+    border-radius: 50%; /* Makes the image circular */
+}
+
+/* Edit icon styling */
+.edit-icon {
+    position: absolute; /* Position the icon absolutely within the container */
+    top: 50%; /* Center vertically */
+    left: 50%; /* Center horizontally */
+    transform: translate(-50%, -50%); /* Center the icon */
+    opacity: 0; /* Hide the icon by default */
+    transition: opacity 0.3s ease; /* Smooth transition for visibility */
+    width: 30px; /* Fixed width for the icon container */
+    height: 30px; /* Fixed height for the icon container */
+    display: flex; /* Flexbox to center the icon inside the container */
+    align-items: center; /* Center the icon vertically */
+    justify-content: center; /* Center the icon horizontally */
+}
+
+/* Show the edit icon when hovering over the profile picture container */
+.profile-pic-container:hover .edit-icon {
+    opacity: 1; /* Show the icon on hover */
+}
+
+.edit-icon button {
+    background-color: rgba(255, 255, 255, 0.8); /* Semi-transparent background */
+    border: none; /* Remove border */
+    border-radius: 50%; /* Round button */
+    padding: 0; /* Remove padding */
+    width: 100%; /* Fill container width */
+    height: 100%; /* Fill container height */
+}
+
+.edit-icon i {
+    font-size: 16px; /* Adjust icon size */
+    color: #000; /* Set icon color */
+}
+
+
+
+</style>
+
+</head>
+
+<body>
+
+    <!--*******************
+        Preloader start
+    ********************-->
+    <div id="preloader">
+        <div class="loader">
+            <svg class="circular" viewBox="25 25 50 50">
+                <circle class="path" cx="50" cy="50" r="20" fill="none" stroke-width="3" stroke-miterlimit="10" />
+            </svg>
+        </div>
+    </div>
+    <!--*******************
+        Preloader end
+    ********************-->
+
+    
+    <!--**********************************
+        Main wrapper start
+    ***********************************-->
+    <div id="main-wrapper">
+
+        {% include 'student/student_header.html' %}
+
+        <!--**********************************
+            Content body start
+        ***********************************-->
+        <div class="content-body">
+            <div class="row page-titles mx-0">
+                <div class="col p-md-0">
+                    <ol class="breadcrumb">
+                        <li class="breadcrumb-item"><a href="javascript:void(0)">Dashboard</a></li>
+                        <li class="breadcrumb-item active"><a href="javascript:void(0)">Profile</a></li>
+                    </ol>
+                </div>
+            </div>
+        
+            <!-- row -->
+            <div class="container-fluid mt-4">
+                <div class="row">
+                    <div class="col-lg-4 col-xl-3">
+                        <div class="card shadow-sm">
+                            <div class="card-body text-center">
+                                <!-- Profile Picture Container -->
+                                <div class="profile-pic-container">
+                                    <!-- Display the student’s profile image -->
+                                    <img class="rounded-circle profile-pic" src="static/uploads/{{ student.get('profile_picture') }}" width="80" height="80" alt="">
+                                    
+                                    <!-- Edit icon on hover -->
+                                    <div class="edit-icon">
+                                        <button type="button" class="btn btn-light btn-sm" data-toggle="modal" data-target="#editPicModal">
+                                            <i class="fa fa-edit"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                                
+                                <!-- Name and Class -->
+                                <div class="media-body">
+                                    <h3 class="mb-0">{{ student.get('name', 'No Name') }}</h3>
+                                  
+                                </div>
+                                
+                                <!-- Admission No -->
+                                <h4 class="mt-3">Admission No:</h4>
+                                <p class="text-muted">{{ student.get('adm_no', 'No ID') }}</p>
+                                
+                                <!-- List of Additional Information -->
+                                <ul class="list-group list-group-flush">
+                                    <li class="list-group-item"><strong class="text-dark">Class:</strong> <span>{{ student.get('class', 'No Class') }} {{ student.get('division', 'No division') }}</span></li>
+                                    <li class="list-group-item"><strong class="text-dark">Email:</strong> <span>{{ student.get('email', 'No email') }}</span></li>
+                                </ul>
+                                
+                                <!-- Edit Button -->
+                                <button type="button" class="btn btn-primary mt-3" data-toggle="modal" data-target="#editModal">Edit</button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="col-lg-8 col-xl-9">
+                        <div class="card shadow-sm">
+                            <div class="card-body">
+                                <h2 class="mb-4">Basic Details</h2>
+                                <div class="row mb-3">
+                                    <div class="col-md-6">
+                                        <strong>Name:</strong>
+                                        <p>{{ student.get('name', 'No First Name') }}</p>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <strong>Date of Birth:</strong>
+                                        <p>{{ student.get('dob', 'No Date of Birth') }}</p>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <strong>Blood Group:</strong>
+                                        <p>{{ student.get('blood_group', 'No Blood Group') }}</p>
+                                    </div>
+                                </div>
+                                
+                                <h2 class="mb-4">Contact Details</h2>
+                                <div class="row mb-3">
+                                    <div class="col-md-6">
+                                        <strong>Address:</strong>
+                                        <p>{{ student.get('address', 'No Address') }}</p>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <strong>City:</strong>
+                                        <p>{{ student.get('city', 'No City') }}</p>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <strong>State:</strong>
+                                        <p>{{ student.get('state', 'No State') }}</p>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <strong>Pincode:</strong>
+                                        <p>{{ student.get('zip', 'No Pincode') }}</p>
+                                    </div>
+                                </div>
+                                
+                                <h2 class="mb-4">Parent Details</h2>
+                                <div class="row mb-3">
+                                    <div class="col-md-6">
+                                        <strong>Father's Name:</strong>
+                                        <p>{{ student.get('father_name', 'No Name') }}</p>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <strong>Father's Occupation:</strong>
+                                        <p>{{ student.get('father_occupation', 'No Occupation') }}</p>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <strong>Father's Phone Number:</strong>
+                                        <p>{{ student.get('father_phone', 'No Phone Number') }}</p>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <strong>Mother's Name:</strong>
+                                        <p>{{ student.get('mother_name', 'No Name') }}</p>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <strong>Mother's Occupation:</strong>
+                                        <p>{{ student.get('mother_occupation', 'No Occupation') }}</p>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <strong>Mother's Phone Number:</strong>
+                                        <p>{{ student.get('mother_phone', 'No Phone Number') }}</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Edit Modal -->
+<div class="modal fade" id="editModal" tabindex="-1" role="dialog" aria-labelledby="editModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="editModalLabel">Edit Profile</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form id="editProfileForm" method="post" action="/update_student_profile">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h4 class="mb-3">Basic Details</h4>
+                            <div class="form-group">
+                                <label for="editDOB">Date of Birth</label>
+                                <input type="date" class="form-control" id="editDOB" name="dob" value="{{ student.get('dob', '') }}">
+                                <div id="dobError" class="error"></div>
+                            </div>
+                            <div class="form-group">
+                                <label for="editBloodGroup">Blood Group</label>
+                                <input type="text" class="form-control" id="editBloodGroup" name="blood_group" value="{{ student.get('blood_group', '') }}">
+                                <div id="bloodGroupError" class="error"></div>
+                            </div>
+                            <div class="form-group">
+                                <label for="editAddress">Address</label>
+                                <input type="text" class="form-control" id="editAddress" name="address" value="{{ student.get('address', '') }}">
+                                <div id="addressError" class="error"></div>
+                            </div>
+                            <div class="form-group">
+                                <label for="editCity">City</label>
+                                <input type="text" class="form-control" id="editCity" name="city" value="{{ student.get('city', '') }}">
+                                <div id="cityError" class="error"></div>
+                            </div>
+                            <div class="form-group">
+                                <label for="editState">State</label>
+                                <input type="text" class="form-control" id="editState" name="state" value="{{ student.get('state', '') }}">
+                                <div id="stateError" class="error"></div>
+                            </div>
+                            <div class="form-group">
+                                <label for="editZip">Pincode</label>
+                                <input type="text" class="form-control" id="editZip" name="zip" value="{{ student.get('zip', '') }}">
+                                <div id="zipError" class="error"></div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <h4 class="mb-3">Contact Details</h4>
+                            <div class="form-group">
+                                <label for="editFatherName">Father's Name</label>
+                                <input type="text" class="form-control" id="editFatherName" name="father_name" value="{{ student.get('father_name', '') }}">
+                                <div id="fatherNameError" class="error"></div>
+                            </div>
+                            <div class="form-group">
+                                <label for="editFatherOccupation">Father's Occupation</label>
+                                <input type="text" class="form-control" id="editFatherOccupation" name="father_occupation" value="{{ student.get('father_occupation', '') }}">
+                                <div id="fatherOccupationError" class="error"></div>
+                            </div>
+                            <div class="form-group">
+                                <label for="editFatherPhone">Father's Phone Number</label>
+                                <input type="text" class="form-control" id="editFatherPhone" name="father_phone" value="{{ student.get('father_phone', '') }}">
+                                <div id="fatherPhoneError" class="error"></div>
+                            </div>
+                            <div class="form-group">
+                                <label for="editMotherName">Mother's Name</label>
+                                <input type="text" class="form-control" id="editMotherName" name="mother_name" value="{{ student.get('mother_name', '') }}">
+                                <div id="motherNameError" class="error"></div>
+                            </div>
+                            <div class="form-group">
+                                <label for="editMotherOccupation">Mother's Occupation</label>
+                                <input type="text" class="form-control" id="editMotherOccupation" name="mother_occupation" value="{{ student.get('mother_occupation', '') }}">
+                                <div id="motherOccupationError" class="error"></div>
+                            </div>
+                            <div class="form-group">
+                                <label for="editMotherPhone">Mother's Phone Number</label>
+                                <input type="text" class="form-control" id="editMotherPhone" name="mother_phone" value="{{ student.get('mother_phone', '') }}">
+                                <div id="motherPhoneError" class="error"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+                        <button type="submit" class="btn btn-primary" id="saveChangesBtn">Save changes</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- Edit Picture Modal -->
+<div class="modal fade" id="editPicModal" tabindex="-1" role="dialog" aria-labelledby="editPicModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="editPicModalLabel">Edit Profile Picture</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form id="editPicForm" method="post" action="/update_profile_picture" enctype="multipart/form-data">
+                    <div class="form-group">
+                        <label for="profilePicture">Choose a new profile picture</label>
+                        <input type="file" class="form-control-file" id="profilePicture" name="profile_picture">
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+                        <button type="submit" class="btn btn-primary">Save changes</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+            
+            <!-- jQuery -->
+            <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
+            <!-- Bootstrap JS -->
+            <script src="https://maxcdn.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
+            <script>
+               $(document).ready(function() {
+    // Trigger validation on input change
+    $('#editDOB').on('input', function() {
+        validateDOB();
+    });
+
+    $('#editBloodGroup').on('input', function() {
+        validateBloodGroup();
+    });
+
+    $('#editAddress').on('input', function() {
+        validateAddress();
+    });
+
+    $('#editCity').on('input', function() {
+        validateCity();
+    });
+
+    $('#editState').on('input', function() {
+        validateState();
+    });
+
+    $('#editZip').on('input', function() {
+        validateZip();
+    });
+
+    $('#editFatherName').on('input', function() {
+        validateFatherName();
+    });
+
+    $('#editFatherOccupation').on('input', function() {
+        validateFatherOccupation();
+    });
+
+    $('#editFatherPhone').on('input', function() {
+        validateFatherPhone();
+    });
+
+    $('#editMotherName').on('input', function() {
+        validateMotherName();
+    });
+
+    $('#editMotherOccupation').on('input', function() {
+        validateMotherOccupation();
+    });
+
+    $('#editMotherPhone').on('input', function() {
+        validateMotherPhone();
+    });
+
+    function validateDOB() {
+    var dob = $('#editDOB').val();
+    var dateRegex = /^\d{4}-\d{2}-\d{2}$/; // Example regex for YYYY-MM-DD format
+    if (dob === "") {
+        $('#dobError').html("<span class='error'>Enter your date of birth</span>");
+        disableSubmitButton();
+    } else if (!dateRegex.test(dob)) {
+        $('#dobError').html("<span class='error'>Date should be in the format YYYY-MM-DD</span>");
+        disableSubmitButton();
+    } else {
+        $('#dobError').html("");
+        enableSubmitButton();
+    }
+}
+
+
+    function validateBloodGroup() {
+        var bloodGroup = $('#editBloodGroup').val();
+        var validBloodGroups = ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'];
+        if (bloodGroup === "") {
+            $('#bloodGroupError').html("<span class='error'>Enter your blood group</span>");
+            disableSubmitButton();
+        } else if (validBloodGroups.indexOf(bloodGroup.toUpperCase()) === -1) {
+            $('#bloodGroupError').html("<span class='error'>Not a valid blood group</span>");
+            disableSubmitButton();
+        } else {
+            $('#bloodGroupError').html("");
+            enableSubmitButton();
+        }
+    }
+
+    function validateAddress() {
+    var address = $('#editAddress').val().trim();
+    var addressRegex = /^[a-zA-Z0-9\s,'-]+$/;
+    if (address === "") {
+        $('#addressError').html("<span class='error'>Enter your address</span>");
+        disableSubmitButton();
+    } else if (!addressRegex.test(address)) {
+        $('#addressError').html("<span class='error'>Address contains invalid characters</span>");
+        disableSubmitButton();
+    } else {
+        $('#addressError').html("");
+        enableSubmitButton();
+    }
+}
+
+
+    function validateCity() {
+    var city = $('#editCity').val().trim();
+    var cityRegex = /^[a-zA-Z\s]+$/;
+    if (city === "") {
+        $('#cityError').html("<span class='error'>Enter your city</span>");
+        disableSubmitButton();
+    } else if (!cityRegex.test(city)) {
+        $('#cityError').html("<span class='error'>City name should contain only letters and spaces</span>");
+        disableSubmitButton();
+    } else {
+        $('#cityError').html("");
+        enableSubmitButton();
+    }
+}
+
+
+function validateState() {
+    var state = $('#editState').val().trim();
+    var stateRegex = /^[a-zA-Z\s]+$/;
+    if (state === "") {
+        $('#stateError').html("<span class='error'>Enter your state</span>");
+        disableSubmitButton();
+    } else if (!stateRegex.test(state)) {
+        $('#stateError').html("<span class='error'>State name should contain only letters and spaces</span>");
+        disableSubmitButton();
+    } else {
+        $('#stateError').html("");
+        enableSubmitButton();
+    }
+}
+
+
+    function validateZip() {
+        var zip = $('#editZip').val();
+        var zipRegex = /^\d{6}$/;
+        if (zip === "") {
+            $('#zipError').html("<span class='error'>Enter your pincode</span>");
+            disableSubmitButton();
+        } else if (!zip.match(zipRegex)) {
+            $('#zipError').html("<span class='error'>Not a valid pincode</span>");
+            disableSubmitButton();
+        } else {
+            $('#zipError').html("");
+            enableSubmitButton();
+        }
+    }
+
+    function validateFatherName() {
+    var fatherName = $('#editFatherName').val();
+    var nameRegex = /^[a-zA-Z\s]+$/;
+    if (fatherName === "") {
+        $('#fatherNameError').html("<span class='error'>Enter father's name</span>");
+        disableSubmitButton();
+    } else if (!nameRegex.test(fatherName)) {
+        $('#fatherNameError').html("<span class='error'>Name should contain only letters and spaces</span>");
+        disableSubmitButton();
+    } else {
+        $('#fatherNameError').html("");
+        enableSubmitButton();
+    }
+}
+
+    function validateFatherOccupation() {
+        var fatherOccupation = $('#editFatherOccupation').val();
+        var occupationRegex = /^[a-zA-Z\s]+$/;
+        if (fatherOccupation === "") {
+            $('#fatherOccupationError').html("<span class='error'>Enter father's occupation</span>");
+            disableSubmitButton();
+        } else if (!occupationRegex.test(fatherOccupation)) {
+            $('#fatherOccupationError').html("<span class='error'>Occupation should contain only characters</span>");
+            disableSubmitButton();
+        } else {
+            $('#fatherOccupationError').html("");
+            enableSubmitButton();
+        }
+    }
+
+    function validateFatherPhone() {
+        var fatherPhone = $('#editFatherPhone').val();
+        var phoneRegex = /^[6-9]\d{9}$/;
+        if (fatherPhone === "") {
+            $('#fatherPhoneError').html("<span class='error'>Enter father's phone number</span>");
+            disableSubmitButton();
+        } else if (!fatherPhone.match(phoneRegex)) {
+            $('#fatherPhoneError').html("<span class='error'>Not a valid phone number</span>");
+            disableSubmitButton();
+        } else {
+            $('#fatherPhoneError').html("");
+            enableSubmitButton();
+        }
+    }
+
+    function validateMotherName() {
+    var motherName = $('#editMotherName').val();
+    var nameRegex = /^[a-zA-Z\s]+$/;
+    if (motherName === "") {
+        $('#motherNameError').html("<span class='error'>Enter mother's name</span>");
+        disableSubmitButton();
+    } else if (!nameRegex.test(motherName)) {
+        $('#motherNameError').html("<span class='error'>Name should contain only letters and spaces</span>");
+        disableSubmitButton();
+    } else {
+        $('#motherNameError').html("");
+        enableSubmitButton();
+    }
+}
+
+
+    function validateMotherOccupation() {
+        var motherOccupation = $('#editMotherOccupation').val();
+        var occupationRegex = /^[a-zA-Z\s]+$/;
+        if (motherOccupation === "") {
+            $('#motherOccupationError').html("<span class='error'>Enter mother's occupation</span>");
+            disableSubmitButton();
+        } else if (!occupationRegex.test(motherOccupation)) {
+            $('#motherOccupationError').html("<span class='error'>Occupation should contain only characters</span>");
+            disableSubmitButton();
+        } else {
+            $('#motherOccupationError').html("");
+            enableSubmitButton();
+        }
+    }
+
+    function validateMotherPhone() {
+        var motherPhone = $('#editMotherPhone').val();
+        var phoneRegex = /^[6-9]\d{9}$/;
+        if (motherPhone === "") {
+            $('#motherPhoneError').html("<span class='error'>Enter mother's phone number</span>");
+            disableSubmitButton();
+        } else if (!motherPhone.match(phoneRegex)) {
+            $('#motherPhoneError').html("<span class='error'>Not a valid phone number</span>");
+            disableSubmitButton();
+        } else {
+            $('#motherPhoneError').html("");
+            enableSubmitButton();
+        }
+    }
+
+    function disableSubmitButton() {
+        $('#saveChangesBtn').prop('disabled', true);
+    }
+
+    function enableSubmitButton() {
+        var errors = $('.error').filter(function() {
+            return $(this).text() !== "";
+        });
+        if (errors.length === 0) {
+            $('#saveChangesBtn').prop('disabled', false);
+        }
+    }
+});
+
+            </script>
+            
+            
+            
+            
+        <!--**********************************
+            Content body end
+        ***********************************-->
+        
+        
+        <!--**********************************
+            Footer start
+        ***********************************-->
+        <div class="footer">
+            <div class="copyright">
+                <p></p>
+            </div>
+        </div>
+        <!--**********************************
+            Footer end
+        ***********************************-->
+        </div>
+        <!--**********************************
+            Main wrapper end
+        ***********************************-->
+        
+        <!--**********************************
+            Scripts
+        ***********************************-->
+        <script src="{{ url_for('static', filename='admin/plugins/common/common.min.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/js/custom.min.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/js/settings.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/js/gleek.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/js/styleSwitcher.js') }}"></script>
+        
+        <!-- Chartjs -->
+        <script src="{{ url_for('static', filename='admin/plugins/chart.js/Chart.bundle.min.js') }}"></script>
+        <!-- Circle progress -->
+        <script src="{{ url_for('static', filename='admin/plugins/circle-progress/circle-progress.min.js') }}"></script>
+        <!-- Datamap -->
+        <script src="{{ url_for('static', filename='admin/plugins/d3v3/index.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/plugins/topojson/topojson.min.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/plugins/datamaps/datamaps.world.min.js') }}"></script>
+        <!-- Morrisjs -->
+        <script src="{{ url_for('static', filename='admin/plugins/raphael/raphael.min.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/plugins/morris/morris.min.js') }}"></script>
+        <!-- Pignose Calendar -->
+        <script src="{{ url_for('static', filename='admin/plugins/moment/moment.min.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/plugins/pg-calendar/js/pignose.calendar.min.js') }}"></script>
+        <!-- ChartistJS -->
+        <script src="{{ url_for('static', filename='admin/plugins/chartist/js/chartist.min.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/plugins/chartist-plugin-tooltips/js/chartist-plugin-tooltip.min.js') }}"></script>
+        
+        <script src="{{ url_for('static', filename='admin/js/dashboard/dashboard-1.js') }}"></script>
+        
+        <script src="{{ url_for('static', filename='admin/plugins/tables/js/jquery.dataTables.min.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/plugins/tables/js/datatable/dataTables.bootstrap4.min.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/plugins/tables/js/datatable-init/datatable-basic.min.js') }}"></script>
+
+</body>
+
+</html>

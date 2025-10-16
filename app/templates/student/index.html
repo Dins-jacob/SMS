@@ -1,0 +1,863 @@
+<!DOCTYPE html>
+<html lang="en">
+
+
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    
+    <!-- theme meta -->
+    <meta name="theme-name" content="quixlab" />
+  
+    <title>Scholarch</title>
+ <!-- Favicon icon -->
+<link rel="icon" type="image/png" sizes="16x16" href="{{ url_for('static', filename='static/admin/images/favicon.png') }}">
+<!-- Pignose Calendar -->
+<link href="{{ url_for('static', filename='static/admin/plugins/pg-calendar/css/pignose.calendar.min.css') }}" rel="stylesheet">
+<!-- Chartist -->
+<link rel="stylesheet" href="{{ url_for('static', filename='admin/plugins/chartist/css/chartist.min.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='admin/plugins/chartist-plugin-tooltips/css/chartist-plugin-tooltip.css') }}">
+<!-- Custom Stylesheet -->
+<link href="{{ url_for('static', filename='admin/css/style.css') }}" rel="stylesheet">
+
+<!-- Add this in the <head> section -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.0.1/socket.io.js"></script>
+
+<!-- Add these in the <head> section, after other CSS links -->
+<link href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css" rel="stylesheet">
+
+</head>
+
+<style>
+    .animated-button {
+        background-image: linear-gradient(to left, #4776E6 0%, #8E54E9 51%, #4776E6 100%);
+        padding: 10px 20px; /* Reduced padding for a smaller size */
+        text-align: center;
+        transition: 0.0s; /* Changed from 0.2s to 0.15s for faster animation */
+        background-size: 200% auto;
+        color: white;
+        box-shadow: 0 0 20px #eee;
+        border-radius: 10px;
+        display: inline-block;
+        font-weight: bold;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        margin-left: 0; /* Align to the left side */
+    }
+
+    .animated-button:hover {
+        background-position: left center; /* Changed to align with the left side */
+        color: #fff;
+        text-decoration: none;
+        transform: scale(1.05); /* Changed from .05 to 1.05 for a slight scale effect */
+    }
+
+    .animated-button i {
+        margin-right: 10px;
+    }
+    .error {
+        color: red;
+        font-size: 0.875em;
+    }
+    /* Container for profile picture and edit icon */
+.profile-pic-container {
+    position: relative; /* Relative positioning for absolute positioning of the icon */
+    display: inline-block; /* Ensures the container fits around the profile picture */
+}
+
+/* Profile picture styling */
+.profile-pic {
+    display: block; /* Ensures the image takes up space in its container */
+    width: 80px; /* Fixed width */
+    height: 80px; /* Fixed height */
+    object-fit: cover; /* Ensures the image covers the container without stretching */
+    border-radius: 50%; /* Makes the image circular */
+}
+
+/* Edit icon styling */
+.edit-icon {
+    position: absolute; /* Position the icon absolutely within the container */
+    top: 50%; /* Center vertically */
+    left: 50%; /* Center horizontically */
+    transform: translate(-50%, -50%); /* Center the icon */
+    opacity: 0; /* Hide the icon by default */
+    transition: opacity 0.3s ease; /* Smooth transition for visibility */
+    width: 30px; /* Fixed width for the icon container */
+    height: 30px; /* Fixed height for the icon container */
+    display: flex; /* Flexbox to center the icon inside the container */
+    align-items: center; /* Center the icon vertically */
+    justify-content: center; /* Center the icon horizontically */
+}
+
+/* Show the edit icon when hovering over the profile picture container */
+.profile-pic-container:hover .edit-icon {
+    opacity: 1; /* Show the icon on hover */
+}
+
+.edit-icon button {
+    background-color: rgba(255, 255, 255, 0.8); /* Semi-transparent background */
+    border: none; /* Remove border */
+    border-radius: 50%; /* Round button */
+    padding: 0; /* Remove padding */
+    width: 100%; /* Fill container width */
+    height: 100%; /* Fill container height */
+}
+
+.edit-icon i {
+    font-size: 16px; /* Adjust icon size */
+    color: #000; /* Set icon color */
+}
+
+.notification-list {
+        max-height: 300px;
+        overflow-y: auto;
+    }
+    .notification-item {
+        padding: 10px;
+        border-bottom: 1px solid #e9ecef;
+    }
+    .notification-item:last-child {
+        border-bottom: none;
+    }
+    .notification-item:hover {
+        background-color: #f8f9fa;
+    }
+    .avatar {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background-color: #e9ecef;
+        margin-right: 15px;
+    }
+    .avatar i {
+        font-size: 20px;
+        color: #6c757d;
+    }
+    .dropdown-content-footer {
+        padding: 10px;
+        text-align: center;
+    }
+    .view-all-link {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        text-decoration: none;
+        color: #333;
+        font-weight: bold;
+    }
+    .view-all-text {
+        margin-right: 10px;
+    }
+    .view-all-arrow {
+        width: 30px;
+        height: 30px;
+        border-radius: 50%;
+        background-color: #007bff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    .view-all-arrow i {
+        color: white;
+        font-size: 14px;
+    }
+    .view-all-link:hover .view-all-arrow {
+        background-color: #0056b3;
+    }
+    .modal .close {
+        opacity: 1;
+    }
+
+    .modal .close:hover {
+        color: #f8f9fa !important;
+    }
+
+    .question-tile {
+        box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15) !important;
+        transition: all 0.3s ease-in-out;
+    }
+
+    .question-tile:hover {
+        box-shadow: 0 1rem 3rem rgba(0, 0, 0, 0.175) !important;
+    }
+    .bg-danger-light {
+        background-color: #ffe6e6; /* Light red background */
+    }
+</style>
+
+<body>
+
+    <!--*******************
+        Preloader start
+    ********************-->
+    <div id="preloader">
+        <div class="loader">
+            <svg class="circular" viewBox="25 25 50 50">
+                <circle class="path" cx="50" cy="50" r="20" fill="none" stroke-width="3" stroke-miterlimit="10" />
+            </svg>
+        </div>
+    </div>
+    <!--*******************
+        Preloader end
+    ********************-->
+
+    
+    <!--**********************************
+        Main wrapper start
+    ***********************************-->
+    <div id="main-wrapper">
+
+        
+        {% include 'student/student_header.html' %}
+
+
+        <!--**********************************
+            Content body start
+        ***********************************-->
+        <div class="content-body">
+            <div class="container-fluid mt-3">
+                <div class="row">
+                    <div class="col-lg-12">
+                        <div class="card bg-gradient-primary text-white">
+                            <div class="card-body p-5">
+                                <h2 class="card-title mb-4 display-4">
+                                    {% if current_time.hour < 12 %}
+                                        Good Morning,
+                                    {% elif 12 <= current_time.hour < 18 %}
+                                        Good Afternoon,
+                                    {% else %}
+                                        Good Evening,
+                                    {% endif %}
+                                    <span class="font-weight-bold">{{ student.get('name', 'User') }}!</span>
+                                </h2>
+                                <p class="card-text lead text-light">Welcome to your dashboard. Here's an overview of your academic information and upcoming fees.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- Feedback Forms Section -->
+                {% if feedback_forms %}
+                <div class="row mt-5">
+                    <div class="col-lg-12">
+                        <h3 class="mb-4 text-primary">Feedback Forms</h3>
+                    </div>
+                </div>
+
+                <div class="row">
+                    {% for form in feedback_forms %}
+                    {% set is_overdue = form.due_date and (form.due_date|to_date) < current_time.date() %}
+                    <div class="col-lg-4 col-md-6 mb-4">
+                        <div class="card h-100 shadow-lg border-0 hover-shadow-lg transition-300 {% if is_overdue %}bg-danger-light{% else %}bg-white{% endif %}">
+                            <div class="card-header {% if is_overdue %}bg-danger text-white{% else %}bg-gradient-primary text-white{% endif %} position-relative">
+                                <h5 class="card-title mb-0">{{ form.title }}</h5>
+                                {% if is_overdue %}
+                                    <span class="position-absolute top-0 right-0 mt-2 mr-2 badge badge-warning">Overdue</span>
+                                {% endif %}
+                            </div>
+                            <div class="card-body">
+                                <p class="card-text {% if is_overdue %}text-danger{% endif %}"><strong>Due Date:</strong> 
+                                    {% if form.due_date %}
+                                        {% if form.due_date is string %}
+                                            {{ form.due_date }}
+                                        {% else %}
+                                            {{ form.due_date.strftime('%d %b, %Y') }}
+                                        {% endif %}
+                                    {% else %}
+                                        Not specified
+                                    {% endif %}
+                                </p>
+                                {% if is_overdue %}
+                                    <p class="card-text text-danger"><strong>Overdue by:</strong> {{ ((current_time.date() - form.due_date|to_date).days) }} days</p>
+                                {% endif %}
+                                <button type="button" class="btn {% if is_overdue %}btn-danger{% else %}btn-outline-primary{% endif %} btn-block" data-toggle="modal" data-target="#feedbackModal{{ form._id }}">
+                                    <i class="fa fa-comment mr-2"></i>Fill Feedback Form
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Feedback Modal -->
+                    <div class="modal fade" id="feedbackModal{{ form._id }}" tabindex="-1" role="dialog" aria-labelledby="feedbackModalLabel{{ form._id }}" aria-hidden="true">
+                        <div class="modal-dialog modal-lg" role="document">
+                            <div class="modal-content">
+                                <div class="modal-header bg-gradient-primary">
+                                    <h5 class="modal-title" id="feedbackModalLabel{{ form._id }}">
+                                        <span class="bg-white text-primary px-3 py-1 rounded">{{ form.title }}</span>
+                                    </h5>
+                                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                                        <span aria-hidden="true" class="text-white">&times;</span>
+                                    </button>
+                                </div>
+                                <form action="{{ url_for('student.submit_feedback') }}" method="POST">
+                                    <div class="modal-body bg-light">
+                                        <div class="container-fluid">
+                                            <div class="row">
+                                                <div class="col-12 mb-4">
+                                                    <h4 class="text-primary">Please fill out the feedback form below</h4>
+                                                    <p class="text-dark">Your honest feedback is valuable to us and will help improve our services.</p>
+                                                </div>
+                                            </div>
+                                            <input type="hidden" name="feedback_id" value="{{ form._id }}">
+                                            {% for question in form.questions %}
+                                            <div class="row mb-4">
+                                                <div class="col-12">
+                                                    <div class="form-group p-3 bg-white rounded question-tile">
+                                                        <label class="font-weight-bold text-primary">{{ loop.index }}. {{ question.text }}</label>
+                                                        {% if question.type == 'short_answer' %}
+                                                            <textarea class="form-control mt-2" name="responses[]" rows="3" required></textarea>
+                                                        {% elif question.type == 'dropdown' %}
+                                                            <select class="form-control mt-2" name="responses[]" required>
+                                                                <option value="">Select an option</option>
+                                                                {% for option in question.options %}
+                                                                    <option value="{{ option }}">{{ option }}</option>
+                                                                {% endfor %}
+                                                            </select>
+                                                        {% elif question.type == 'radio' %}
+                                                            {% for option in question.options %}
+                                                                <div class="form-check mt-2">
+                                                                    <input class="form-check-input" type="radio" name="responses[]" id="option{{ loop.index }}" value="{{ option }}" required>
+                                                                    <label class="form-check-label" for="option{{ loop.index }}">
+                                                                        {{ option }}
+                                                                    </label>
+                                                                </div>
+                                                            {% endfor %}
+                                                        {% elif question.type == 'checkbox' %}
+                                                            {% for option in question.options %}
+                                                                <div class="form-check mt-2">
+                                                                    <input class="form-check-input" type="checkbox" name="responses[]" id="option{{ loop.index }}" value="{{ option }}">
+                                                                    <label class="form-check-label" for="option{{ loop.index }}">
+                                                                        {{ option }}
+                                                                    </label>
+                                                                </div>
+                                                            {% endfor %}
+                                                        {% endif %}
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            {% endfor %}
+                                        </div>
+                                    </div>
+                                    <div class="modal-footer">
+                                        <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+                                        <button type="submit" class="btn btn-primary">Submit Feedback</button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% endif %}
+                
+                <!-- Existing Fee Information Section -->
+                {% if fees %}
+                <div class="row mt-5">
+                    <div class="col-lg-12">
+                        <h3 class="mb-4 text-primary">Fee Information</h3>
+                    </div>
+                </div>
+                
+                <div class="row">
+                    {% for fee in fees %}
+                    {% set is_overdue = fee.get('days_until_due', 0) < 0 %}
+                    <div class="col-lg-4 col-md-6 mb-4">
+                        <div class="card h-100 shadow-lg border-0 hover-shadow-lg transition-300 {% if is_overdue %}bg-danger-light{% else %}bg-white{% endif %}">
+                            <div class="card-header {% if is_overdue %}bg-danger text-white{% else %}bg-gradient-secondary text-white{% endif %} position-relative">
+                                <h5 class="card-title mb-0">{{ fee.get('category_name') }}</h5>
+                                {% if is_overdue %}
+                                    <span class="position-absolute top-0 right-0 mt-2 mr-2 badge badge-warning">Overdue</span>
+                                {% endif %}
+                            </div>
+                            <div class="card-body">
+                                <h3 class="text-center mb-3 {% if is_overdue %}text-danger{% else %}text-primary{% endif %}">₹{{ fee.get('amount') }}</h3>
+                                <p class="card-text {% if is_overdue %}text-danger{% endif %}"><strong>Due Date:</strong> {{ fee.get('due_date').strftime('%d %b, %Y') }}</p>
+                                <p class="card-text {% if is_overdue %}text-danger{% elif fee.get('days_until_due', 0) <= 7 %}text-warning{% elif fee.get('days_until_due', 0) <= 30 %}text-info{% else %}text-success{% endif %}">
+                                    <strong>
+                                    {% if is_overdue %}
+                                        Overdue by:
+                                    {% else %}
+                                        Pay within:
+                                    {% endif %}
+                                    </strong> 
+                                    {% if is_overdue %}
+                                        {{ -fee.get('days_until_due') }} days
+                                    {% else %}
+                                        {{ fee.get('days_until_due') }} days
+                                    {% endif %}
+                                </p>
+                                <p class="card-text small {% if is_overdue %}text-danger{% else %}text-muted{% endif %} mt-2">{{ fee.get('description', '') }}</p>
+                            </div>
+                            <div class="card-footer {% if is_overdue %}bg-danger-light{% else %}bg-white{% endif %} border-top-0">
+                                <form action="{{ url_for('student.create_checkout_session') }}" method="POST">
+                                    <input type="hidden" name="amount" value="{{ fee.get('amount', 0)|int * 100 }}">
+                                    <input type="hidden" name="fee_id" value="{{ fee._id }}">
+                                    <input type="hidden" name="fee_category" value="{{ fee.get('category_name', '') }}">
+                                    <button type="submit" class="btn {% if is_overdue %}btn-danger{% else %}btn-primary{% endif %} btn-block">Pay Now</button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                <br><br><br>
+                {% endif %}
+                
+                
+                <!-- Performance Analysis Section -->
+                {% if analysis_result %}
+                    {% if analysis_result.get('error') %}
+                        <div class="row mt-3">
+                            <div class="col-lg-12">
+                                <div class="card">
+                                    <div class="card-body">
+                                        <h4 class="card-title">Error in Performance Analysis</h4>
+                                        <p>{{ analysis_result.error }}</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    {% elif analysis_result.predicted_performance is defined %}
+                        <div class="row mt-3">
+                            <div class="col-lg-6">
+                                <div class="card">
+                                    <div class="card-body">
+                                        <h4 class="card-title">Overall Performance</h4>
+                                        <div class="mt-4">
+                                            <h5>Predicted Performance: {{ analysis_result.predicted_performance|round(2) }}%</h5>
+                                            <div class="progress" style="height: 9px">
+                                                <div class="progress-bar bg-info progress-bar-striped" 
+                                                     role="progressbar" 
+                                                     aria-valuenow="{{ analysis_result.predicted_performance }}" 
+                                                     aria-valuemin="0" 
+                                                     aria-valuemax="100" 
+                                                     style="width: {{ analysis_result.predicted_performance }}%;">
+                                                    <span class="sr-only">{{ analysis_result.predicted_performance|round(2) }}% Complete</span>
+                                                </div>
+                                            </div>
+                                            <br>
+                                            <h5>Risk Level: 
+                                                <span class="badge 
+                                                    {% if analysis_result.risk_level == 'High Risk' %}
+                                                        badge-danger
+                                                    {% elif analysis_result.risk_level == 'Moderate Risk' %}
+                                                        badge-warning
+                                                    {% elif analysis_result.risk_level == 'Low Risk' %}
+                                                        badge-info
+                                                    {% else %}
+                                                        badge-success
+                                                    {% endif %}
+                                                ">
+                                                    {{ analysis_result.risk_level }}
+                                                </span>
+                                            </h5>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="col-lg-6">
+                                <div class="card">
+                                    <div class="card-body">
+                                        <h4 class="card-title">Performance Breakdown</h4>
+                                        <div class="mt-4">
+                                            <ul class="list-group">
+                                                <li class="list-group-item d-flex justify-content-between align-items-center">
+                                                    Average Assignment Score
+                                                    <span class="badge badge-primary badge-pill">{{ analysis_result.avg_assignment_score|round(2) }}%</span>
+                                                </li>
+                                                <li class="list-group-item d-flex justify-content-between align-items-center">
+                                                    Average Exam Score
+                                                    <span class="badge badge-primary badge-pill">{{ analysis_result.avg_exam_score|round(2) }}%</span>
+                                                </li>
+                                                <li class="list-group-item d-flex justify-content-between align-items-center">
+                                                    Attendance Rate
+                                                    <span class="badge badge-primary badge-pill">{{ analysis_result.attendance_rate|round(2) }}%</span>
+                                                </li>
+                                            </ul>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row mt-3">
+                            <div class="col-lg-12">
+                                <div class="card">
+                                    <div class="card-body">
+                                        <h4 class="card-title">Detailed Suggestions for Improvement</h4>
+                                        <div class="mt-4">
+                                            {% if analysis_result.suggestions %}
+                                                <ul class="list-group">
+                                                    {% for suggestion in analysis_result.suggestions %}
+                                                        {% if suggestion.startswith('-') %}
+                                                            <li class="list-group-item pl-5">{{ suggestion }}</li>
+                                                        {% else %}
+                                                            <li class="list-group-item font-weight-bold">{{ suggestion }}</li>
+                                                        {% endif %}
+                                                    {% endfor %}
+                                                </ul>
+                                            {% else %}
+                                                <p>No specific suggestions at this time. Keep up the good work!</p>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        {% if analysis_result.subject_performance %}
+                            <div class="row mt-3">
+                                <div class="col-lg-12">
+                                    <div class="card">
+                                        <div class="card-body">
+                                            <h4 class="card-title">Subject-wise Performance</h4>
+                                            <div class="table-responsive">
+                                                <table class="table table-striped">
+                                                    <thead>
+                                                        <tr>
+                                                            <th>Subject</th>
+                                                            <th>Assignment Score</th>
+                                                            <th>Exam Score</th>
+                                                            <th>Overall Performance</th>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody>
+                                                        {% for subject, performance in analysis_result.subject_performance.items() %}
+                                                            <tr>
+                                                                <td>{{ subject }}</td>
+                                                                <td>{{ performance.assignment_score|round(2) }}%</td>
+                                                                <td>{{ performance.exam_score|round(2) }}%</td>
+                                                                <td>{{ performance.overall|round(2) }}%</td>
+                                                            </tr>
+                                                        {% endfor %}
+                                                    </tbody>
+                                                </table>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        {% endif %}
+                    {% else %}
+                        <div class="row mt-3">
+                            <div class="col-lg-12">
+                                <div class="card">
+                                    <div class="card-body">
+                                        <h4 class="card-title">Incomplete Analysis Result</h4>
+                                        <p>The analysis result is incomplete. Here's what we received:</p>
+                                        <pre>{{ analysis_result | pprint }}</pre>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    {% endif %}
+                {% else %}
+                    <div class="row mt-3">
+                        <div class="col-lg-12">
+                            <div class="card">
+                                <div class="card-body">
+                                    <h4 class="card-title">Performance Analysis Unavailable</h4>
+                                    <p>We apologize, but the performance analysis is currently unavailable. Please try again later or contact support if this issue persists.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                {% endif %}
+                
+                
+            </div>
+            
+            <!-- #/ container -->
+        </div>
+
+        <script>
+            document.addEventListener('DOMContentLoaded', function() {
+                function fetchNotifications() {
+                    fetch('{{ url_for("student.get_student_notifications") }}')
+                        .then(response => response.json())
+                        .then(data => {
+                            const notificationList = document.getElementById('notification-list');
+                            const notificationCount = document.getElementById('notification-count');
+                            const newNotificationsCount = document.getElementById('new-notifications-count');
+                            const totalNotificationsCount = document.getElementById('total-notifications-count');
+
+                            notificationList.innerHTML = '';
+                            const displayedNotifications = data.notifications.slice(0, 3); // Show only the latest 3 unread notifications
+
+                            displayedNotifications.forEach(notification => {
+                                const li = document.createElement('li');
+                                li.className = 'notification-item';
+                                li.innerHTML = `
+                                    <a href="{{ url_for('student.student_notifications') }}">
+                                        <div class="d-flex align-items-center">
+                                            <div class="avatar">
+                                                <i class="icon-bell"></i>
+                                            </div>
+                                            <div class="notification-content">
+                                                <h6 class="notification-heading">${notification.title}</h6>
+                                                <span class="notification-text">${notification.description.substring(0, 30)}...</span>
+                                            </div>
+                                        </div>
+                                    </a>
+                                `;
+                                notificationList.appendChild(li);
+                            });
+
+                            const unreadCount = data.notifications.length;
+                            if (unreadCount > 0) {
+                                notificationCount.textContent = unreadCount;
+                                notificationCount.style.display = 'inline-block';
+                                newNotificationsCount.textContent = `${unreadCount} New Notifications`;
+                            } else {
+                                notificationCount.style.display = 'none';
+                                newNotificationsCount.textContent = 'No New Notifications';
+                            }
+                            totalNotificationsCount.textContent = unreadCount;
+                        })
+                        .catch(error => console.error('Error fetching notifications:', error));
+                }
+
+                fetchNotifications();
+
+                // Add click event listener to mark notifications as read
+                document.querySelector('.dropdown-notfication').addEventListener('click', function() {
+                    fetch('{{ url_for("student.mark_notifications_as_read") }}', { method: 'POST' })
+                        .then(response => response.json())
+                        .then(data => {
+                            if (data.success) {
+                                fetchNotifications(); // Refresh notifications after marking as read
+                            }
+                        })
+                        .catch(error => console.error('Error marking notifications as read:', error));
+                });
+
+                // Optionally, you can set up a timer to fetch notifications periodically
+                // setInterval(fetchNotifications, 60000); // Fetch every minute
+            });
+        </script>
+        <!--**********************************
+            Content body end
+        ***********************************-->
+        
+        
+        <!--**********************************
+            Footer start
+        ***********************************-->
+        <div class="footer">
+            <div class="copyright">
+                <p></p>
+            </div>
+        </div>
+        <!--**********************************
+            Footer end
+        ***********************************-->
+        </div>
+        <!--**********************************
+            Main wrapper end
+        ***********************************-->
+        
+        <!--**********************************
+            Scripts
+        ***********************************-->
+        <script src="{{ url_for('static', filename='admin/plugins/common/common.min.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/js/custom.min.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/js/settings.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/js/gleek.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/js/styleSwitcher.js') }}"></script>
+        
+        <!-- Chartjs -->
+        <script src="{{ url_for('static', filename='admin/plugins/chart.js/Chart.bundle.min.js') }}"></script>
+        <!-- Circle progress -->
+        <script src="{{ url_for('static', filename='admin/plugins/circle-progress/circle-progress.min.js') }}"></script>
+        <!-- Datamap -->
+        <script src="{{ url_for('static', filename='admin/plugins/d3v3/index.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/plugins/topojson/topojson.min.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/plugins/datamaps/datamaps.world.min.js') }}"></script>
+        <!-- Morrisjs -->
+        <script src="{{ url_for('static', filename='admin/plugins/raphael/raphael.min.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/plugins/morris/morris.min.js') }}"></script>
+        <!-- Pignose Calendar -->
+        <script src="{{ url_for('static', filename='admin/plugins/moment/moment.min.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/plugins/pg-calendar/js/pignose.calendar.min.js') }}"></script>
+        <!-- ChartistJS -->
+        <script src="{{ url_for('static', filename='admin/plugins/chartist/js/chartist.min.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/plugins/chartist-plugin-tooltips/js/chartist-plugin-tooltip.min.js') }}"></script>
+        
+        <script src="{{ url_for('static', filename='admin/js/dashboard/dashboard-1.js') }}"></script>
+        
+
+<!-- Add this at the end of the <body> section -->
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const socket = io();
+        const studentId = '{{ student._id }}';
+
+        socket.on('connect', function() {
+            console.log('Connected to WebSocket');
+            socket.emit('join', {room: studentId});
+        });
+
+        socket.on('new_notification', function(data) {
+            // Update the notification count and list
+            updateNotifications(data.notification);
+        });
+
+        function updateNotifications(newNotification) {
+            const notificationList = document.getElementById('notification-list');
+            const notificationCount = document.getElementById('notification-count');
+            const newNotificationsCount = document.getElementById('new-notifications-count');
+            const totalNotificationsCount = document.getElementById('total-notifications-count');
+
+            // Add the new notification to the list
+            const li = document.createElement('li');
+            li.className = 'notification-item';
+            li.innerHTML = `
+                <a href="{{ url_for('student.student_notifications') }}">
+                    <div class="d-flex align-items-center">
+                        <div class="avatar">
+                            <i class="icon-bell"></i>
+                        </div>
+                        <div class="notification-content">
+                            <h6 class="notification-heading">${newNotification.title}</h6>
+                            <span class="notification-text">${newNotification.description.substring(0, 30)}...</span>
+                        </div>
+                    </div>
+                </a>
+            `;
+            notificationList.insertBefore(li, notificationList.firstChild);
+
+            // Update the notification count
+            let unreadCount = parseInt(notificationCount.textContent || '0') + 1;
+            notificationCount.textContent = unreadCount;
+            notificationCount.style.display = 'inline-block';
+            newNotificationsCount.textContent = `${unreadCount} New Notifications`;
+
+            let totalCount = parseInt(totalNotificationsCount.textContent || '0') + 1;
+            totalNotificationsCount.textContent = totalCount;
+        }
+
+        // Existing fetchNotifications function remains the same
+        function fetchNotifications() {
+            // ... (keep the existing implementation)
+        }
+
+        fetchNotifications();
+    });
+</script>
+
+<!-- Add this script to handle flash messages -->
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Handle Flask flash messages
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    Swal.fire({
+                        title: '{{ category|title }}',
+                        text: '{{ message }}',
+                        icon: '{{ "success" if category == "success" else "error" if category == "error" else "info" if category == "info" else "warning" }}',
+                        confirmButtonColor: '#3085d6',
+                        confirmButtonText: 'OK'
+                    });
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        // Handle form submissions
+        const feedbackForms = document.querySelectorAll('form');
+        feedbackForms.forEach(form => {
+            if (!form.classList.contains('stripe-form')) { // Skip Stripe payment forms
+                form.addEventListener('submit', function(e) {
+                    e.preventDefault();
+                    
+                    Swal.fire({
+                        title: 'Submitting...',
+                        text: 'Please wait while we process your submission.',
+                        allowOutsideClick: false,
+                        showConfirmButton: false,
+                        willOpen: () => {
+                            Swal.showLoading();
+                        }
+                    });
+
+                    // Submit the form
+                    this.submit();
+                });
+            }
+        });
+
+        // Handle errors from the server-side validation
+        {% if form_errors %}
+            Swal.fire({
+                title: 'Form Validation Error',
+                html: '{{ form_errors|join("<br>")|safe }}',
+                icon: 'error',
+                confirmButtonColor: '#3085d6',
+                confirmButtonText: 'OK'
+            });
+        {% endif %}
+
+        // Handle successful form submission
+        {% if form_success %}
+            Swal.fire({
+                title: 'Success!',
+                text: '{{ form_success }}',
+                icon: 'success',
+                confirmButtonColor: '#3085d6',
+                confirmButtonText: 'OK'
+            });
+        {% endif %}
+    });
+
+    // Function to show a confirmation dialog
+    function confirmAction(message, callback) {
+        Swal.fire({
+            title: 'Are you sure?',
+            text: message,
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#3085d6',
+            cancelButtonColor: '#d33',
+            confirmButtonText: 'Yes',
+            cancelButtonText: 'No'
+        }).then((result) => {
+            if (result.isConfirmed) {
+                callback();
+            }
+        });
+    }
+
+    // Handle notification errors
+    function showNotificationError(error) {
+        Swal.fire({
+            title: 'Error',
+            text: error,
+            icon: 'error',
+            confirmButtonColor: '#3085d6',
+            confirmButtonText: 'OK'
+        });
+    }
+
+    // Update the fetchNotifications function to use SweetAlert for errors
+    function fetchNotifications() {
+        fetch('{{ url_for("student.get_student_notifications") }}')
+            .then(response => response.json())
+            .then(data => {
+                // ... existing notification handling code ...
+            })
+            .catch(error => {
+                showNotificationError('Error fetching notifications: ' + error.message);
+            });
+    }
+</script>
+
+<!-- Add these just before the closing </body> tag, after other script tags -->
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+</body>
+
+</html>

@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>Student Registration Form</title>
+    <!-- Mobile Specific Metas -->
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+    <!-- Font-->
+    <link rel="stylesheet" type="text/css" href="{{ url_for('static', filename='css/montserrat-font.css') }}">
+    <link rel="stylesheet" type="text/css" href="{{ url_for('static', filename='fonts/material-design-iconic-font/css/material-design-iconic-font.min.css') }}">
+    <!-- Main Style Css -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}"/>
+    <style>
+        .error {
+            color: red;
+            font-size: 12px;
+        }
+    </style>
+</head>
+<body class="form-v10">
+    <div class="page-content">
+        <div class="form-v10-content">
+            <form class="form-detail" action="#" method="post" id="myform">
+                <div class="form-left">
+                    <h2>Basic Details</h2>
+                    <div class="form-row">
+                        <input type="text" name="student_id" id="student_id" class="input-text" placeholder="Student ID" disabled required>
+                    </div>
+                    <div class="form-row">
+                        <input type="text" name="first_name" id="first_name" class="input-text" placeholder="First Name" required>
+                        <span id="text1" class="error"></span>
+                    </div>
+                    <div class="form-row">
+                        <input type="text" name="last_name" id="last_name" class="input-text" placeholder="Last Name" required>
+                        <span id="text2" class="error"></span>
+                    </div>
+                    <div class="form-row">
+                        <input type="email" name="email" id="email" class="input-text" placeholder="Email" disabled required>
+                        <span id="text3" class="error"></span>
+                    </div>
+                    <div class="form-row">
+                        <input type="date" name="dob" id="dob" class="input-text" placeholder="Date of Birth" required>
+                        <span id="text4" class="error"></span>
+                    </div>
+                    <div class="form-row">
+                        <input type="text" name="blood_group" id="blood_group" class="input-text" placeholder="Blood Group" required>
+                        <span id="text5" class="error"></span>
+                    </div>
+                </div>
+                <div class="form-right">
+                    <h2>Contact Details</h2>
+                    <div class="form-row">
+                        <input type="text" name="address" class="street" id="address" placeholder="Address" required>
+                        <span id="text6" class="error"></span>
+                    </div>
+                    <div class="form-row">
+                        <input type="text" name="city" class="additional" id="city" placeholder="City" required>
+                        <span id="text7" class="error"></span>
+                    </div>
+                    <div class="form-row">
+                        <input type="text" name="state" class="additional" id="state" placeholder="State" required>
+                        <span id="text8" class="error"></span>
+                    </div>
+                    <div class="form-row">
+                        <input type="text" name="zip" class="zip" id="zip" placeholder="Pincode" required>
+                        <span id="text9" class="error"></span>
+                    </div>
+                    <!-- <div class="form-row">
+                        <input type="text" name="country" class="country" id="country" placeholder="Country" required>
+                        <span id="text10" class="error"></span>
+                    </div> -->
+                    <div class="form-row">
+                        <input type="text" name="phone" class="phone" id="phone" placeholder="Phone Number" maxlength="10" required>
+                        <span id="text11" class="error"></span>
+                    </div>
+                    <div class="form-row">
+                        <input type="text" name="father_occupation" class="input-text" id="father_occupation" placeholder="Father's Occupation" required>
+                        <span id="text12" class="error"></span>
+                    </div>
+                    <div class="form-row">
+                        <input type="text" name="father_phone" class="phone" id="father_phone" placeholder="Father's Phone Number" maxlength="10" required>
+                        <span id="text13" class="error"></span>
+                    </div>
+                    <div class="form-row">
+                        <input type="text" name="mother_occupation" class="input-text" id="mother_occupation" placeholder="Mother's Occupation" required>
+                        <span id="text14" class="error"></span>
+                    </div>
+                    <div class="form-row">
+                        <input type="text" name="mother_phone" class="phone" id="mother_phone" placeholder="Mother's Phone Number" maxlength="10" required>
+                        <span id="text15" class="error"></span>
+                    </div>
+                    <div class="form-checkbox">
+                        <label class="container"><p>I do accept the <a href="#" class="text">Terms and Conditions</a> of ......</p>
+                            <input type="checkbox" name="checkbox" required>
+                            <span class="checkmark"></span>
+                        </label>
+                        <span id="text16" class="error"></span>
+                    </div>
+                    <div class="form-row-last">
+                        <input type="submit" name="register" id="register" class="register" value="Register" disabled>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- jQuery -->
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
+    <script>
+        $(document).ready(function() {
+            // Trigger validation on input change
+            $('#first_name').on('input', function() {
+                validateFirstName();
+            });
+
+            $('#last_name').on('input', function() {
+                validateLastName();
+            });
+
+            $('#email').on('input', function() {
+                validateEmail();
+            });
+
+            $('#dob').on('input', function() {
+                validateDOB();
+            });
+
+            $('#blood_group').on('input', function() {
+                validateBloodGroup();
+            });
+
+            $('#address').on('input', function() {
+                validateAddress();
+            });
+
+            $('#city').on('input', function() {
+                validateCity();
+            });
+
+            $('#state').on('input', function() {
+                validateState();
+            });
+
+            $('#zip').on('input', function() {
+                validateZip();
+            });
+
+            $('#phone').on('input', function() {
+                validatePhone();
+            });
+
+            $('#father_occupation').on('input', function() {
+                validateFatherOccupation();
+            });
+
+            $('#father_phone').on('input', function() {
+                validateFatherPhone();
+            });
+
+            $('#mother_occupation').on('input', function() {
+                validateMotherOccupation();
+            });
+
+            $('#mother_phone').on('input', function() {
+                validateMotherPhone();
+            });
+
+            $('input[name="checkbox"]').change(function() {
+                validateCheckbox();
+            });
+
+            // Function to validate first name
+            function validateFirstName() {
+                var firstName = $('#first_name').val();
+                var nameRegex = /^[a-zA-Z]+(([',. -][a-zA-Z ])?[a-zA-Z])*$/;
+                if (firstName === "") {
+                    $('#text1').html("<span class='error'>Enter your first name</span>");
+                    disableSubmitButton();
+                } else if (!firstName.match(nameRegex)) {
+                    $('#text1').html("<span class='error'>Not a valid name</span>");
+                    disableSubmitButton();
+                } else {
+                    $('#text1').html("<span class='error'></span>");
+                    enableSubmitButton();
+                }
+            }
+
+            // Function to validate last name
+            function validateLastName() {
+                var lastName = $('#last_name').val();
+                var nameRegex = /^[a-zA-Z]+(([',. -][a-zA-Z ])?[a-zA-Z])*$/;
+                if (lastName === "") {
+                    $('#text2').html("<span class='error'>Enter your last name</span>");
+                    disableSubmitButton();
+                } else if (!lastName.match(nameRegex)) {
+                    $('#text2').html("<span class='error'>Not a valid name</span>");
+                    disableSubmitButton();
+                } else {
+                    $('#text2').html("<span class='error'></span>");
+                    enableSubmitButton();
+                }
+            }
+
+            // Function to validate email
+            function validateEmail() {
+                var email = $('#email').val();
+                var emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+                if (email === "") {
+                    $('#text3').html("<span class='error'>Enter your email</span>");
+                    disableSubmitButton();
+                } else if (!email.match(emailRegex)) {
+                    $('#text3').html("<span class='error'>Not a valid email</span>");
+                    disableSubmitButton();
+                } else {
+                    $('#text3').html("<span class='error'></span>");
+                    enableSubmitButton();
+                }
+            }
+
+            // Function to validate date of birth
+            function validateDOB() {
+                var dob = $('#dob').val();
+                if (dob === "") {
+                    $('#text4').html("<span class='error'>Enter your date of birth</span>");
+                    disableSubmitButton();
+                } else {
+                    $('#text4').html("<span class='error'></span>");
+                    enableSubmitButton();
+                }
+            }
+
+            // Function to validate blood group
+            function validateBloodGroup() {
+				var bloodGroup = $('#blood_group').val();
+				var validBloodGroups = ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-']; // List of valid blood groups
+				
+				if (bloodGroup === "") {
+					$('#text5').html("<span class='error'>Enter your blood group</span>");
+					disableSubmitButton();
+				} else if (validBloodGroups.indexOf(bloodGroup.toUpperCase()) === -1) {
+					$('#text5').html("<span class='error'>Not a valid blood group</span>");
+					disableSubmitButton();
+				} else {
+					$('#text5').html("<span class='error'></span>");
+					enableSubmitButton();
+				}
+			}
+
+
+            // Function to validate address
+			function validateAddress() {
+				var address = $('#address').val().trim();
+				var addressRegex = /^[a-zA-Z0-9\s,'-]*$/; // Regex pattern for alphanumeric, space, comma, apostrophe, hyphen
+				
+				if (address === "") {
+					$('#text6').html("<span class='error'>Enter your address</span>");
+					disableSubmitButton();
+				} else if (!addressRegex.test(address)) {
+					$('#text6').html("<span class='error'>Invalid characters in address</span>");
+					disableSubmitButton();
+				} else {
+					$('#text6').html("<span class='error'></span>");
+					enableSubmitButton();
+				}
+			}
+
+
+            // Function to validate city
+            function validateCity() {
+                var city = $('#city').val();
+                if (city === "") {
+                    $('#text7').html("<span class='error'>Enter your city</span>");
+                    disableSubmitButton();
+                } else {
+                    $('#text7').html("<span class='error'></span>");
+                    enableSubmitButton();
+                }
+            }
+
+            // Function to validate state
+            function validateState() {
+                var state = $('#state').val();
+                if (state === "") {
+                    $('#text8').html("<span class='error'>Enter your state</span>");
+                    disableSubmitButton();
+                } else {
+                    $('#text8').html("<span class='error'></span>");
+                    enableSubmitButton();
+                }
+            }
+
+            // Function to validate zip
+            function validateZip() {
+                var zip = $('#zip').val();
+                var zipRegex = /^\d{6}$/;
+                if (zip === "") {
+                    $('#text9').html("<span class='error'>Enter your pincode</span>");
+                    disableSubmitButton();
+                } else if (!zip.match(zipRegex)) {
+                    $('#text9').html("<span class='error'>Not a valid pincode</span>");
+                    disableSubmitButton();
+                } else {
+                    $('#text9').html("<span class='error'></span>");
+                    enableSubmitButton();
+                }
+            }
+
+            // Function to validate phone number
+			function validatePhone() {
+				var phone = $('#phone').val().trim();
+				var phoneRegex = /^[6-9]\d{9}$/; // Regex pattern for 10 digits starting with 6, 7, 8, or 9
+				
+				if (phone === "") {
+					$('#text11').html("<span class='error'>Enter your phone number</span>");
+					disableSubmitButton();
+				} else if (!phoneRegex.test(phone)) {
+					$('#text11').html("<span class='error'>Invalid phone number format</span>");
+					disableSubmitButton();
+				} else {
+					$('#text11').html("<span class='error'></span>");
+					enableSubmitButton();
+				}
+			}
+
+
+            // Function to validate father's occupation
+            function validateFatherOccupation() {
+                var fatherOccupation = $('#father_occupation').val();
+                if (fatherOccupation === "") {
+                    $('#text12').html("<span class='error'>Enter father's occupation</span>");
+                    disableSubmitButton();
+                } else {
+                    $('#text12').html("<span class='error'></span>");
+                    enableSubmitButton();
+                }
+            }
+
+            // Function to validate father's phone number
+            function validateFatherPhone() {
+                var fatherPhone = $('#father_phone').val();
+				var phoneRegex = /^[6-9]\d{9}$/;
+                if (fatherPhone === "") {
+                    $('#text13').html("<span class='error'>Enter father's phone number</span>");
+                    disableSubmitButton();
+                } else if (!fatherPhone.match(phoneRegex)) {
+                    $('#text13').html("<span class='error'>Not a valid phone number</span>");
+                    disableSubmitButton();
+                } else {
+                    $('#text13').html("<span class='error'></span>");
+                    enableSubmitButton();
+                }
+            }
+
+            // Function to validate mother's occupation
+            function validateMotherOccupation() {
+                var motherOccupation = $('#mother_occupation').val();
+                if (motherOccupation === "") {
+                    $('#text14').html("<span class='error'>Enter mother's occupation</span>");
+                    disableSubmitButton();
+                } else {
+                    $('#text14').html("<span class='error'></span>");
+                    enableSubmitButton();
+                }
+            }
+
+            // Function to validate mother's phone number
+            function validateMotherPhone() {
+                var motherPhone = $('#mother_phone').val();
+                var phoneRegex = /^[6-9]\d{9}$/;
+                if (motherPhone === "") {
+                    $('#text15').html("<span class='error'>Enter mother's phone number</span>");
+                    disableSubmitButton();
+                } else if (!motherPhone.match(phoneRegex)) {
+                    $('#text15').html("<span class='error'>Not a valid phone number</span>");
+                    disableSubmitButton();
+                } else {
+                    $('#text15').html("<span class='error'></span>");
+                    enableSubmitButton();
+                }
+            }
+
+            // Function to validate checkbox
+            function validateCheckbox() {
+                if ($('input[name="checkbox"]').is(":checked")) {
+                    $('#text16').html("<span class='error'></span>");
+                    enableSubmitButton();
+                } else {
+                    $('#text16').html("<span class='error'>Please accept terms and conditions</span>");
+                    disableSubmitButton();
+                }
+            }
+
+            // Function to disable submit button
+            function disableSubmitButton() {
+                $('#register').prop('disabled', true);
+            }
+
+            // Function to enable submit button
+            function enableSubmitButton() {
+                $('#register').prop('disabled', false);
+            }
+        });
+    </script>
+</body>
+</html>

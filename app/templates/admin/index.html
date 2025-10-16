@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <link rel="icon" type="image/png" href="{{ url_for('static', filename='images/icon.png') }}">
+    <!-- theme meta -->
+    <meta name="theme-name" content="quixlab" />
+    <link rel="icon" type="image/png" href="{{ url_for('static', filename='images/icon.png') }}">
+  
+    <title>Scholarch</title>
+ <!-- Favicon icon -->
+<link rel="icon" type="image/png" sizes="16x16" href="{{ url_for('static', filename='static/admin/images/favicon.png') }}">
+<!-- Pignose Calendar -->
+<link href="{{ url_for('static', filename='static/admin/plugins/pg-calendar/css/pignose.calendar.min.css') }}" rel="stylesheet">
+<!-- Chartist -->
+<link rel="stylesheet" href="{{ url_for('static', filename='admin/plugins/chartist/css/chartist.min.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='admin/plugins/chartist-plugin-tooltips/css/chartist-plugin-tooltip.css') }}">
+<!-- Custom Stylesheet -->
+<link href="{{ url_for('static', filename='admin/css/style.css') }}" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+
+
+</head>
+
+<body>
+
+    <!--*******************
+        Preloader start
+    ********************-->
+    <div id="preloader">
+        <div class="loader">
+            <svg class="circular" viewBox="25 25 50 50">
+                <circle class="path" cx="50" cy="50" r="20" fill="none" stroke-width="3" stroke-miterlimit="10" />
+            </svg>
+        </div>
+    </div>
+    <!--*******************
+        Preloader end
+    ********************-->
+
+    
+    <!--**********************************
+        Main wrapper start
+    ***********************************-->
+    <div id="main-wrapper">
+
+        
+       {% include 'admin/admin_header.html' %}
+
+        <!--**********************************
+            Content body start
+        ***********************************-->
+        <div class="content-body">
+            <div class="container-fluid p-4">
+                <!-- Header Section -->
+                <div class="row mb-4">
+                    <div class="col-12">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <h1 class="h3 mb-2 text-gray-800">Admin Dashboard</h1>
+                                <p class="mb-4 text-gray-600">Welcome back Admin!</p>
+                            </div>
+                            <div class="date-time">
+                                <h4 id="current-time" class="mb-0"></h4>
+                                <small class="text-muted">{{ current_date }}</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+        
+                <!-- Stats Cards Row -->
+                <div class="row mb-4">
+                    <div class="col-xl-3 col-md-6 mb-4">
+                        <div class="card stat-card border-left-primary h-100">
+                            <div class="card-body">
+                                <div class="d-flex">
+                                    <div class="flex-grow-1">
+                                        <p class="text-xs font-weight-bold text-primary text-uppercase mb-1">Total Students</p>
+                                        <h2 class="h4 mb-0 font-weight-bold text-gray-800">{{ student_count }}</h2>
+                                    </div>
+                                    <div class="stat-icon">
+                                        <i class="fas fa-user-graduate text-primary"></i>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+        
+                    <div class="col-xl-3 col-md-6 mb-4">
+                        <div class="card stat-card border-left-success h-100">
+                            <div class="card-body">
+                                <div class="d-flex">
+                                    <div class="flex-grow-1">
+                                        <p class="text-xs font-weight-bold text-success text-uppercase mb-1">Total Teachers</p>
+                                        <h2 class="h4 mb-0 font-weight-bold text-gray-800">{{ teacher_count }}</h2>
+                                    </div>
+                                    <div class="stat-icon">
+                                        <i class="fas fa-chalkboard-teacher text-success"></i>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+        
+                    <div class="col-xl-3 col-md-6 mb-4">
+                        <div class="card stat-card border-left-warning h-100">
+                            <div class="card-body">
+                                <div class="d-flex">
+                                    <div class="flex-grow-1">
+                                        <p class="text-xs font-weight-bold text-warning text-uppercase mb-1">Total Classes</p>
+                                        <h2 class="h4 mb-0 font-weight-bold text-gray-800">{{ class_count }}</h2>
+                                    </div>
+                                    <div class="stat-icon">
+                                        <i class="fas fa-school text-warning"></i>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+        
+                    <div class="col-xl-3 col-md-6 mb-4">
+                        <div class="card stat-card border-left-info h-100">
+                            <div class="card-body">
+                                <div class="d-flex">
+                                    <div class="flex-grow-1">
+                                        <p class="text-xs font-weight-bold text-info text-uppercase mb-1">Fee Collected</p>
+                                        <h2 class="h4 mb-0 font-weight-bold text-gray-800">₹{{ fee_collected }}</h2>
+                                    </div>
+                                    <div class="stat-icon">
+                                        <i class="fas fa-rupee-sign text-info"></i>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+        
+                <!-- Charts Row -->
+                <div class="row mb-4">
+                    <div class="col-xl-8">
+                        <div class="card shadow">
+                            <div class="card-header py-3">
+                                <h6 class="m-0 font-weight-bold text-primary">Student Enrollment Trends</h6>
+                            </div>
+                            <div class="card-body">
+                                <canvas id="enrollmentChart" height="300"></canvas>
+                            </div>
+                        </div>
+                    </div>
+        
+                    <div class="col-xl-4">
+                        <div class="card shadow">
+                            <div class="card-header py-3">
+                                <h6 class="m-0 font-weight-bold text-primary">Class Distribution</h6>
+                            </div>
+                            <div class="card-body">
+                                <canvas id="classDistributionChart" height="300"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+        
+                <!-- Quick Actions & Events Row -->
+                <div class="row">
+                    <div class="col-xl-8 mb-4">
+                        <div class="card shadow">
+                            <div class="card-header py-3">
+                                <h6 class="m-0 font-weight-bold text-primary">Recent Fee Payments</h6>
+                            </div>
+                            <div class="card-body">
+                                <div class="table-responsive">
+                                    <table class="table table-bordered">
+                                        <thead>
+                                            <tr>
+                                                <th>Date</th>
+                                                <th>Student</th>
+                                                <th>Amount</th>
+                                                <th>Status</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            {% for payment in recent_payments %}
+                                            <tr>
+                                                <td>{{ payment.date.strftime('%Y-%m-%d') }}</td>
+                                                <td>{{ payment.username }}</td>
+                                                <td>₹{{ payment.amount }}</td>
+                                                <td>
+                                                    <span class="badge bg-{{ 'success' if payment.status == 'paid' else 'warning' }}">
+                                                        {{ payment.status }}
+                                                    </span>
+                                                </td>
+                                            </tr>
+                                            {% endfor %}
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+        
+                    <div class="col-xl-4 mb-4">
+                        <div class="card shadow">
+                            <div class="card-header py-3">
+                                <h6 class="m-0 font-weight-bold text-primary">Upcoming Events</h6>
+                            </div>
+                            <div class="card-body">
+                                <div class="timeline">
+                                    {% for event in upcoming_events %}
+                                    <div class="timeline-item">
+                                        <div class="timeline-marker bg-primary"></div>
+                                        <div class="timeline-content">
+                                            <h6 class="mb-1">{{ event.name }}</h6>
+                                            <small class="text-muted">{{ event.date }}</small>
+                                        </div>
+                                    </div>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Add required CSS -->
+        <style>
+            /* Add your custom styles here */
+            .stat-card {
+                border-radius: 0.75rem;
+                transition: transform 0.2s;
+            }
+            .stat-card:hover {
+                transform: translateY(-5px);
+            }
+            .stat-icon {
+                font-size: 2rem;
+                opacity: 0.3;
+            }
+            .quick-action-card {
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                padding: 1.5rem;
+                border-radius: 0.75rem;
+                background: #fff;
+                transition: all 0.3s;
+                text-decoration: none;
+                color: inherit;
+            }
+            .quick-action-card:hover {
+                transform: translateY(-5px);
+                box-shadow: 0 0.5rem 1rem rgba(0,0,0,0.15);
+            }
+            .icon-wrapper {
+                width: 48px;
+                height: 48px;
+                border-radius: 50%;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                margin-bottom: 1rem;
+            }
+            .timeline {
+                position: relative;
+                padding-left: 1.5rem;
+            }
+            .timeline-item {
+                position: relative;
+                padding-bottom: 1.5rem;
+                border-left: 2px solid #e3e6f0;
+                padding-left: 1.5rem;
+            }
+            .timeline-marker {
+                position: absolute;
+                left: -0.5rem;
+                width: 1rem;
+                height: 1rem;
+                border-radius: 50%;
+            }
+        </style>
+        
+        <!-- Add required JavaScript -->
+        <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+        <script>
+            // Initialize Charts with Real Data
+            document.addEventListener('DOMContentLoaded', function() {
+                // Enrollment Trends Chart
+                const enrollmentCtx = document.getElementById('enrollmentChart').getContext('2d');
+                new Chart(enrollmentCtx, {
+                    type: 'line',
+                    data: {
+                        labels: {{ months|tojson }},
+                        datasets: [{
+                            label: 'Student Enrollment',
+                            data: {{ enrollment_counts|tojson }},
+                            borderColor: '#4e73df',
+                            tension: 0.3,
+                            fill: true,
+                            backgroundColor: 'rgba(78, 115, 223, 0.05)'
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                display: false
+                            }
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                grid: {
+                                    drawBorder: false
+                                }
+                            },
+                            x: {
+                                grid: {
+                                    display: false
+                                }
+                            }
+                        }
+                    }
+                });
+        
+                // Class Distribution Chart
+                const distributionCtx = document.getElementById('classDistributionChart').getContext('2d');
+                new Chart(distributionCtx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: Object.keys({{ class_distribution|tojson }}),
+                        datasets: [{
+                            data: Object.values({{ class_distribution|tojson }}),
+                            backgroundColor: [
+                                '#4e73df',  // Blue for Lower Primary
+                                '#1cc88a',  // Green for Upper Primary
+                                '#f6c23e'   // Yellow for High School
+                            ]
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                position: 'bottom',
+                                labels: {
+                                    padding: 20,
+                                    boxWidth: 12
+                                }
+                            }
+                        },
+                        cutout: '70%'
+                    }
+                });
+        
+                // Update current time
+                function updateTime() {
+                    const now = new Date();
+                    document.getElementById('current-time').textContent = now.toLocaleTimeString();
+                }
+                updateTime();
+                setInterval(updateTime, 1000);
+            });
+        </script>
+        <!--**********************************
+            Content body end
+        ***********************************-->
+        
+        <!--**********************************
+            Footer start
+        ***********************************-->
+        <div class="footer">
+            <div class="copyright">
+                <p></p>
+            </div>
+        </div>
+        <!--**********************************
+            Footer end
+        ***********************************-->
+        </div>
+        <!--**********************************
+            Main wrapper end
+        ***********************************-->
+        
+        <!--**********************************
+            Scripts
+        ***********************************-->
+        <script src="{{ url_for('static', filename='admin/plugins/common/common.min.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/js/custom.min.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/js/settings.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/js/gleek.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/js/styleSwitcher.js') }}"></script>
+        
+        <!-- Chartjs -->
+        <script src="{{ url_for('static', filename='admin/plugins/chart.js/Chart.bundle.min.js') }}"></script>
+        <!-- Circle progress -->
+        <script src="{{ url_for('static', filename='admin/plugins/circle-progress/circle-progress.min.js') }}"></script>
+        <!-- Datamap -->
+        <script src="{{ url_for('static', filename='admin/plugins/d3v3/index.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/plugins/topojson/topojson.min.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/plugins/datamaps/datamaps.world.min.js') }}"></script>
+        <!-- Morrisjs -->
+        <script src="{{ url_for('static', filename='admin/plugins/raphael/raphael.min.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/plugins/morris/morris.min.js') }}"></script>
+        <!-- Pignose Calendar -->
+        <script src="{{ url_for('static', filename='admin/plugins/moment/moment.min.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/plugins/pg-calendar/js/pignose.calendar.min.js') }}"></script>
+        <!-- ChartistJS -->
+        <script src="{{ url_for('static', filename='admin/plugins/chartist/js/chartist.min.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/plugins/chartist-plugin-tooltips/js/chartist-plugin-tooltip.min.js') }}"></script>
+        
+        <script src="{{ url_for('static', filename='admin/js/dashboard/dashboard-1.js') }}"></script>
+        
+
+</body>
+
+</html>

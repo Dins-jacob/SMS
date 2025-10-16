@@ -1,0 +1,1180 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <link rel="icon" type="image/png" href="{{ url_for('static', filename='images/icon.png') }}">
+    <!-- theme meta -->
+    <meta name="theme-name" content="quixlab" />
+  
+    <title>Scholarch</title>
+ <!-- Favicon icon -->
+<link rel="icon" type="image/png" sizes="16x16" href="{{ url_for('static', filename='static/admin/images/favicon.png') }}">
+<!-- Pignose Calendar -->
+<link href="{{ url_for('static', filename='static/admin/plugins/pg-calendar/css/pignose.calendar.min.css') }}" rel="stylesheet">
+<!-- Chartist -->
+<link rel="stylesheet" href="{{ url_for('static', filename='admin/plugins/chartist/css/chartist.min.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='admin/plugins/chartist-plugin-tooltips/css/chartist-plugin-tooltip.css') }}">
+<!-- Custom Stylesheet -->
+<link href="{{ url_for('static', filename='admin/css/style.css') }}" rel="stylesheet">
+
+<!-- Add SweetAlert2 CSS and JS in the head section -->
+<link href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+<!-- Update the style section -->
+<style>
+    .error-message {
+        color: #dc3545;
+        font-size: 12px;
+        margin-top: 5px;
+    }
+    
+    .form-control.is-invalid {
+        border-color: #dc3545;
+    }
+
+    .question-group {
+        position: relative;
+        margin-bottom: 1.5rem;
+    }
+
+    .options-container {
+        margin-top: 0.5rem;
+    }
+
+    /* Status badge styles */
+    .badge {
+        padding: 5px 10px;
+        border-radius: 4px;
+        font-weight: 500;
+    }
+
+    .badge-success {
+        background-color: #28a745;
+        color: white;
+    }
+
+    .badge-danger {
+        background-color: #dc3545;
+        color: white;
+    }
+
+    .btn-link {
+        padding: 0;
+        margin-left: 8px;
+        text-decoration: none;
+    }
+
+    .btn-link:hover {
+        text-decoration: underline;
+    }
+
+    /* Add these styles for section buttons */
+    .section-btn {
+        margin: 5px;
+    }
+
+    .section-btn.active {
+        background-color: #007bff;
+        color: white;
+    }
+
+    /* Optional: Add hover effect */
+    .section-btn:hover {
+        opacity: 0.9;
+    }
+</style>
+
+</head>
+
+<body>
+
+    <!--*******************
+        Preloader start
+    ********************-->
+    <div id="preloader">
+        <div class="loader">
+            <svg class="circular" viewBox="25 25 50 50">
+                <circle class="path" cx="50" cy="50" r="20" fill="none" stroke-width="3" stroke-miterlimit="10" />
+            </svg>
+        </div>
+    </div>
+    <!--*******************
+        Preloader end
+    ********************-->
+
+    
+    <!--**********************************
+        Main wrapper start
+    ***********************************-->
+    <div id="main-wrapper">
+
+      
+        {% include 'admin/admin_header.html' %}
+            <!--**********************************
+            Content body start
+        ***********************************-->
+        <div class="content-body">
+            <div class="container-fluid">
+                <div class="row">
+                    <div class="col-12">
+                        <div class="card">
+                            <div class="card-body">
+                                <h4 class="card-title">Manage Feedback</h4>
+                                <button type="button" class="btn btn-primary mb-3" data-toggle="modal" data-target="#newFeedbackModal">
+                                    Create New Feedback
+                                </button>
+                                <div class="table-responsive">
+                                    <table class="table table-striped table-bordered zero-configuration">
+                                        <thead>
+                                            <tr>
+                                                <th>Title</th>
+                                                <th>Applicability</th>
+                                                <th>Due Date</th>
+                                                <th>Created At</th>
+                                                <th>Status</th>
+                                                <th>Actions</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="feedbackTableBody">
+                                            <!-- Feedback entries will be populated here -->
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- New Feedback Modal -->
+            <div class="modal fade" id="newFeedbackModal" tabindex="-1" role="dialog" aria-labelledby="newFeedbackModalLabel" aria-hidden="true">
+                <div class="modal-dialog modal-lg" role="document">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h5 class="modal-title" id="newFeedbackModalLabel">Create New Feedback</h5>
+                            <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                                <span aria-hidden="true">&times;</span>
+                            </button>
+                        </div>
+                        <div class="modal-body">
+                            <form id="newFeedbackForm" novalidate>
+                                <div class="form-group">
+                                    <label for="applicability">Applicability*</label>
+                                    <select class="form-control" id="applicability" name="applicability" required>
+                                        <option value="">Select Applicability</option>
+                                        <option value="all_students">All Students</option>
+                                        <option value="class_specific">Class Specific</option>
+                                        <option value="section_specific">Section Specific</option>
+                                    </select>
+                                    <span class="error-message"></span>
+                                </div>
+                                <div class="form-group" id="classSelectGroup" style="display: none;">
+                                    <label>Select Classes</label>
+                                    <div id="classButtons">
+                                        <!-- Class buttons will be populated here -->
+                                    </div>
+                                </div>
+                                <div class="form-group" id="sectionSelectGroup" style="display: none;">
+                                    <label>Select Section</label>
+                                    <div id="sectionButtons">
+                                        <button type="button" class="btn btn-outline-primary m-1 section-btn" data-section="LP">LP</button>
+                                        <button type="button" class="btn btn-outline-primary m-1 section-btn" data-section="UP">UP</button>
+                                        <button type="button" class="btn btn-outline-primary m-1 section-btn" data-section="HS">HS</button>
+                                    </div>
+                                </div>
+                               
+                                <div class="form-group">
+                                    <label for="title">Title*</label>
+                                    <input type="text" class="form-control" id="title" name="title" required minlength="3">
+                                    <span class="error-message"></span>
+                                </div>
+                                <div class="form-group">
+                                    <label for="dueDate">Due Date*</label>
+                                    <input type="date" class="form-control" id="dueDate" name="dueDate" required>
+                                    <span class="error-message"></span>
+                                </div>
+                                <div id="questionsContainer">
+                                    <!-- Questions will be added here dynamically -->
+                                </div>
+                                <button type="button" class="btn btn-secondary" id="addQuestion">+ Add Question</button>
+                                <span class="error-message" id="questions-error"></span>
+                            </form>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+                            <button type="button" class="btn btn-primary" id="saveFeedback">Save Feedback</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Add this template for question types -->
+            <template id="questionTemplate">
+                <div class="form-group question-group">
+                    <label for="question{number}">Question {number}</label>
+                    <div class="input-group">
+                        <input type="text" class="form-control question-text" name="questions[]" required>
+                        <select class="form-control question-type" name="question_types[]">
+                            <option value="short_answer">Short Answer</option>
+                            <option value="dropdown">Dropdown</option>
+                            <option value="radio">Radio Button</option>
+                        </select>
+                        <div class="input-group-append">
+                            <button class="btn btn-danger remove-question" type="button">-</button>
+                        </div>
+                    </div>
+                    <div class="options-container" style="display: none;">
+                        <input type="text" class="form-control mt-2 options-input" placeholder="Enter options (comma-separated)">
+                    </div>
+                </div>
+            </template>
+
+            <!-- Add this after the New Feedback Modal -->
+            <div class="modal fade" id="editFeedbackModal" tabindex="-1" role="dialog" aria-labelledby="editFeedbackModalLabel" aria-hidden="true">
+                <div class="modal-dialog modal-lg" role="document">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h5 class="modal-title" id="editFeedbackModalLabel">Edit Feedback</h5>
+                            <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                                <span aria-hidden="true">&times;</span>
+                            </button>
+                        </div>
+                        <div class="modal-body">
+                            <form id="editFeedbackForm" novalidate>
+                                <input type="hidden" id="editFeedbackId" name="id">
+                                <div class="form-group">
+                                    <label for="editApplicability">Applicability</label>
+                                    <select class="form-control" id="editApplicability" name="applicability" required>
+                                        <option value="all_students">All Students</option>
+                                        <option value="class_specific">Class Specific</option>
+                                        <option value="section_specific">Section Specific</option>
+                                    </select>
+                                </div>
+                                <div class="form-group" id="editClassSelectGroup" style="display: none;">
+                                    <label>Select Classes</label>
+                                    <div id="editClassButtons">
+                                        <!-- Class buttons will be populated here -->
+                                    </div>
+                                </div>
+                                <div class="form-group" id="editSectionSelectGroup" style="display: none;">
+                                    <label>Select Section</label>
+                                    <div id="editSectionButtons">
+                                        <button type="button" class="btn btn-outline-primary m-1 section-btn" data-section="LP">LP</button>
+                                        <button type="button" class="btn btn-outline-primary m-1 section-btn" data-section="UP">UP</button>
+                                        <button type="button" class="btn btn-outline-primary m-1 section-btn" data-section="HS">HS</button>
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label for="editTitle">Title</label>
+                                    <input type="text" class="form-control" id="editTitle" name="title" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="editDueDate">Due Date</label>
+                                    <input type="date" class="form-control" id="editDueDate" name="dueDate" required>
+                                </div>
+                                <div id="editQuestionsContainer">
+                                    <!-- Questions will be populated here -->
+                                </div>
+                                <button type="button" class="btn btn-secondary" id="editAddQuestion">+ Add Question</button>
+                                <span class="error-message" id="edit-questions-error"></span>
+                            </form>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+                            <button type="button" class="btn btn-primary" id="updateFeedback">Update Feedback</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+        <script>
+            $(document).ready(function() {
+                // Set minimum date for date inputs
+                function setMinDate() {
+                    const today = new Date();
+                    const yyyy = today.getFullYear();
+                    const mm = String(today.getMonth() + 1).padStart(2, '0');
+                    const dd = String(today.getDate()).padStart(2, '0');
+                    const minDate = `${yyyy}-${mm}-${dd}`;
+                    
+                    $('input[type="date"]').attr('min', minDate);
+                }
+                setMinDate();
+
+                loadFeedback();
+                loadClasses('#classButtons');
+                loadClasses('#editClassButtons');
+
+                // Add this event delegation for edit button
+                $(document).on('click', '.edit-feedback', function() {
+                    var feedbackId = $(this).data('id');
+                    editFeedback(feedbackId);
+                });
+
+                function editFeedback(feedbackId) {
+                    $.ajax({
+                        url: '{{ url_for("admin.get_feedback_by_id") }}',
+                        type: 'GET',
+                        data: { id: feedbackId },
+                        success: function(feedback) {
+                            console.log("Feedback data for editing:", feedback);
+                            $('#editFeedbackId').val(feedback._id);
+                            $('#editTitle').val(feedback.title);
+                            $('#editDueDate').val(feedback.due_date);
+                            $('#editApplicability').val(feedback.applicability);
+
+                            // Handle applicability
+                            handleEditApplicability(feedback.applicability, feedback);
+
+                            // Populate questions
+                            $('#editQuestionsContainer').empty();
+                            feedback.questions.forEach(function(question, index) {
+                                addQuestionToEdit(question, index + 1);
+                            });
+
+                            $('#editFeedbackModal').modal('show');
+                            
+                            // Initialize section buttons after modal is shown
+                            initializeSectionButtons();
+                        },
+                        error: function(jqXHR, textStatus, errorThrown) {
+                            console.error("Error fetching feedback for editing:", textStatus, errorThrown);
+                            alert('An error occurred while fetching feedback details.');
+                        }
+                    });
+                }
+
+                function handleEditApplicability(applicability, feedback) {
+                    $('#editClassSelectGroup').hide();
+                    $('#editSectionSelectGroup').hide();
+
+                    if (applicability === 'class_specific') {
+                        $('#editClassSelectGroup').show();
+                        if (feedback && feedback.class_ids) {
+                            loadClasses('#editClassButtons', feedback.class_ids);
+                        } else {
+                            loadClasses('#editClassButtons');
+                        }
+                    } else if (applicability === 'section_specific') {
+                        $('#editSectionSelectGroup').show();
+                        // Reset all section buttons first
+                        $('#editSectionButtons .section-btn').removeClass('active');
+                        // Then activate the selected sections
+                        if (feedback && feedback.sections) {
+                            feedback.sections.forEach(function(section) {
+                                $(`#editSectionButtons .section-btn[data-section="${section}"]`).addClass('active');
+                            });
+                        }
+                    }
+                }
+
+                function selectSection(selectedSection) {
+                    $('#editSectionButtons .section-btn').removeClass('active');
+                    if (selectedSection) {
+                        $(`#editSectionButtons .section-btn[data-section="${selectedSection}"]`).addClass('active');
+                    }
+                }
+
+                $('#applicability').change(function() {
+                    if ($(this).val() === 'class_specific') {
+                        $('#classSelectGroup').show();
+                        $('#sectionSelectGroup').hide();
+                    } else if ($(this).val() === 'section_specific') {
+                        $('#classSelectGroup').hide();
+                        $('#sectionSelectGroup').show();
+                    } else {
+                        $('#classSelectGroup').hide();
+                        $('#sectionSelectGroup').hide();
+                    }
+                });
+
+                function loadClasses(containerSelector, selectedClasses = []) {
+                    var classButtons = '';
+                    for (let i = 1; i <= 10; i++) {
+                        var isActive = selectedClasses.includes(i) ? 'active' : '';
+                        classButtons += `<button type="button" class="btn btn-outline-primary m-1 class-btn ${isActive}" data-id="${i}">${i}</button>`;
+                    }
+                    $(containerSelector).html(classButtons);
+                    
+                    $(`${containerSelector} .class-btn`).click(function() {
+                        $(this).toggleClass('active');
+                    });
+                }
+
+                let questionCount = 0;
+
+                $('#addQuestion').click(function() {
+                    questionCount++;
+                    const template = document.getElementById('questionTemplate').content.cloneNode(true);
+                    template.querySelector('.question-group').id = `question${questionCount}`;
+                    template.querySelector('label').setAttribute('for', `question${questionCount}`);
+                    template.querySelector('label').textContent = `Question ${questionCount}`;
+                    $('#questionsContainer').append(template);
+                });
+
+                $(document).on('click', '.remove-question', function() {
+                    $(this).closest('.question-group').remove();
+                    updateQuestionNumbers();
+                });
+
+                $(document).on('change', '.question-type', function() {
+                    const optionsContainer = $(this).closest('.question-group').find('.options-container');
+                    if (['dropdown', 'radio'].includes($(this).val())) {
+                        optionsContainer.show();
+                    } else {
+                        optionsContainer.hide();
+                    }
+                });
+
+                function updateQuestionNumbers() {
+                    $('.question-group').each(function(index) {
+                        $(this).find('label').text(`Question ${index + 1}`);
+                    });
+                    questionCount = $('.question-group').length;
+                }
+
+                // Update the delete confirmation
+                function deleteFeedback() {
+                    var feedbackId = $(this).data('id');
+                    Swal.fire({
+                        title: 'Are you sure?',
+                        text: "You won't be able to revert this!",
+                        icon: 'warning',
+                        showCancelButton: true,
+                        confirmButtonColor: '#3085d6',
+                        cancelButtonColor: '#d33',
+                        confirmButtonText: 'Yes, delete it!'
+                    }).then((result) => {
+                        if (result.isConfirmed) {
+                            $.ajax({
+                                url: "{{ url_for('admin.delete_feedback') }}",
+                                type: 'POST',
+                                data: { id: feedbackId },
+                                success: function(response) {
+                                    if (response.success) {
+                                        Swal.fire(
+                                            'Deleted!',
+                                            'Feedback has been deleted.',
+                                            'success'
+                                        );
+                                        loadFeedback();
+                                    } else {
+                                        Swal.fire(
+                                            'Error!',
+                                            response.message,
+                                            'error'
+                                        );
+                                    }
+                                },
+                                error: function() {
+                                    Swal.fire(
+                                        'Error!',
+                                        'An error occurred while deleting feedback.',
+                                        'error'
+                                    );
+                                }
+                            });
+                        }
+                    });
+                }
+
+                // Update the save feedback function
+                $('#saveFeedback').click(function(e) {
+                    e.preventDefault();
+                    if (validateForm('newFeedbackForm')) {
+                        var formData = new FormData($('#newFeedbackForm')[0]);
+                        
+                        if (formData.get('applicability') === 'class_specific') {
+                            var selectedClasses = $('#classButtons .class-btn.active').map(function() {
+                                return $(this).data('id');
+                            }).get();
+                            formData.set('class_ids', JSON.stringify(selectedClasses));
+                        } else if (formData.get('applicability') === 'section_specific') {
+                            var selectedSections = $('#sectionButtons .section-btn.active').map(function() {
+                                return $(this).data('section');
+                            }).get();
+                            formData.set('sections', JSON.stringify(selectedSections));
+                        }
+
+                        // Collect question data
+                        var questions = [];
+                        $('.question-group').each(function() {
+                            var question = {
+                                text: $(this).find('.question-text').val(),
+                                type: $(this).find('.question-type').val(),
+                                options: $(this).find('.options-input').val().split(',').map(item => item.trim())
+                            };
+                            questions.push(question);
+                        });
+                        formData.set('questions', JSON.stringify(questions));
+
+                        $.ajax({
+                            url: "{{ url_for('admin.create_feedback') }}",
+                            type: 'POST',
+                            data: formData,
+                            processData: false,
+                            contentType: false,
+                            success: function(response) {
+                                if (response.success) {
+                                    Swal.fire({
+                                        icon: 'success',
+                                        title: 'Success!',
+                                        text: 'Feedback created successfully'
+                                    }).then(() => {
+                                        $('#newFeedbackModal').modal('hide');
+                                        loadFeedback();
+                                    });
+                                } else {
+                                    Swal.fire({
+                                        icon: 'error',
+                                        title: 'Error!',
+                                        text: response.message
+                                    });
+                                }
+                            },
+                            error: function() {
+                                Swal.fire({
+                                    icon: 'error',
+                                    title: 'Error!',
+                                    text: 'An error occurred while creating the feedback.'
+                                });
+                            }
+                        });
+                    }
+                });
+
+                function loadFeedback() {
+                    $.ajax({
+                        url: '{{ url_for("admin.get_feedback") }}',
+                        type: 'GET',
+                        success: function(feedback) {
+                            var tableBody = $('#feedbackTableBody');
+                            tableBody.empty();
+                            if (Array.isArray(feedback) && feedback.length > 0) {
+                                feedback.forEach(function(item) {
+                                    var applicabilityText = item.applicability;
+                                    if (item.applicability === 'class_specific' && item.class_names) {
+                                        applicabilityText += '<br>Classes: ' + item.class_names;
+                                    } else if (item.applicability === 'section_specific' && item.sections) {
+                                        applicabilityText += '<br>Sections: ' + item.sections.join(', ');
+                                    }
+
+                                    var row = '<tr>' +
+                                        '<td>' + item.title + '</td>' +
+                                        '<td>' + applicabilityText + '</td>' +
+                                        '<td>' + item.due_date + '</td>' +
+                                        '<td>' + item.created_at + '</td>' +
+                                        '<td>' + 
+                                            '<button class="btn btn-sm ' + 
+                                            (item.status ? 'btn-success' : 'btn-warning') + 
+                                            ' toggle-status" data-id="' + item._id + '" data-status="' + item.status + '">' +
+                                            (item.status ? 'Active' : 'Inactive') + '</button>' +
+                                        '</td>' +
+                                        '<td>' +
+                                            '<button class="btn btn-sm btn-info edit-feedback" data-id="' + item._id + '">Edit</button> ' +
+                                            '<button class="btn btn-sm btn-danger delete-feedback" data-id="' + item._id + '">Delete</button>' +
+                                        '</td>' +
+                                        '</tr>';
+                                    tableBody.append(row);
+                                });
+                            } else {
+                                tableBody.append('<tr><td colspan="6">No feedback data available</td></tr>');
+                            }
+                        },
+                        error: function(xhr, status, error) {
+                            console.error("Error loading feedback:", error);
+                            $('#feedbackTableBody').html('<tr><td colspan="6">Error loading feedback. Please try again.</td></tr>');
+                        }
+                    });
+                }
+
+                // Update the section buttons click handlers
+                function initializeSectionButtons() {
+                    // For both new and edit forms
+                    $('.section-btn').off('click').on('click', function(e) {
+                        e.preventDefault();
+                        $(this).toggleClass('active');
+                    });
+                }
+
+                // Update the edit applicability change handler
+                $('#editApplicability').change(function() {
+                    const applicability = $(this).val();
+                    handleEditApplicability(applicability, {});
+                    initializeSectionButtons();
+                });
+
+                // Initialize when document is ready
+                $(document).ready(function() {
+                    initializeSectionButtons();
+                    
+                    // When edit modal is shown
+                    $('#editFeedbackModal').on('shown.bs.modal', function () {
+                        initializeSectionButtons();
+                    });
+                });
+
+                // Replace the toggle-status click handler
+                $(document).on('click', '.toggle-status', function() {
+                    var button = $(this);
+                    var feedbackId = button.data('id');
+                    var currentStatus = button.text() === 'Active';
+                    
+                    // Immediately update the button appearance
+                    button.text(currentStatus ? 'Inactive' : 'Active')
+                          .removeClass(currentStatus ? 'btn-success' : 'btn-warning')
+                          .addClass(currentStatus ? 'btn-warning' : 'btn-success');
+                    
+                    // Make the AJAX request
+                    $.ajax({
+                        url: "{{ url_for('admin.toggle_feedback_status') }}",
+                        type: 'POST',
+                        data: {
+                            id: feedbackId,
+                            status: !currentStatus
+                        },
+                        success: function(response) {
+                            if (response.success) {
+                                const Toast = Swal.mixin({
+                                    toast: true,
+                                    position: 'top-end',
+                                    showConfirmButton: false,
+                                    timer: 3000,
+                                    timerProgressBar: true,
+                                    didOpen: (toast) => {
+                                        toast.addEventListener('mouseenter', Swal.stopTimer)
+                                        toast.addEventListener('mouseleave', Swal.resumeTimer)
+                                    }
+                                });
+
+                                Toast.fire({
+                                    icon: 'success',
+                                    title: `Status ${currentStatus ? 'deactivated' : 'activated'} successfully`
+                                });
+                            } else {
+                                // Revert the button state if there's an error
+                                button.text(currentStatus ? 'Active' : 'Inactive')
+                                      .removeClass(currentStatus ? 'btn-warning' : 'btn-success')
+                                      .addClass(currentStatus ? 'btn-success' : 'btn-warning');
+                                
+                                const Toast = Swal.mixin({
+                                    toast: true,
+                                    position: 'top-end',
+                                    showConfirmButton: false,
+                                    timer: 3000,
+                                    timerProgressBar: true
+                                });
+
+                                Toast.fire({
+                                    icon: 'error',
+                                    title: response.message || 'Failed to update status'
+                                });
+                            }
+                        },
+                        error: function() {
+                            // Revert the button state
+                            button.text(currentStatus ? 'Active' : 'Inactive')
+                                  .removeClass(currentStatus ? 'btn-warning' : 'btn-success')
+                                  .addClass(currentStatus ? 'btn-success' : 'btn-warning');
+                            
+                            const Toast = Swal.mixin({
+                                toast: true,
+                                position: 'top-end',
+                                showConfirmButton: false,
+                                timer: 3000,
+                                timerProgressBar: true
+                            });
+
+                            Toast.fire({
+                                icon: 'error',
+                                title: 'An error occurred while updating status'
+                            });
+                        }
+                    });
+                });
+
+                function addQuestionToEdit(question, number) {
+                    const newQuestion = `
+                        <div class="form-group question-group">
+                            <label for="editQuestion${number}">Question ${number}</label>
+                            <div class="input-group">
+                                <input type="text" class="form-control question-text" name="questions[]" value="${question.text}" required>
+                                <select class="form-control question-type" name="question_types[]">
+                                    <option value="short_answer" ${question.type === 'short_answer' ? 'selected' : ''}>Short Answer</option>
+                                    <option value="dropdown" ${question.type === 'dropdown' ? 'selected' : ''}>Dropdown</option>
+                                    <option value="radio" ${question.type === 'radio' ? 'selected' : ''}>Radio Button</option>
+                                </select>
+                                <div class="input-group-append">
+                                    <button class="btn btn-danger remove-question" type="button">-</button>
+                                </div>
+                            </div>
+                            <div class="options-container" style="${['dropdown', 'radio'].includes(question.type) ? '' : 'display: none;'}">
+                                <input type="text" class="form-control mt-2 options-input" placeholder="Enter options (comma-separated)" value="${question.options ? question.options.join(', ') : ''}">
+                            </div>
+                        </div>
+                    `;
+                    $('#editQuestionsContainer').append(newQuestion);
+                }
+
+                $('#editAddQuestion').click(function() {
+                    const questionCount = $('#editQuestionsContainer .question-group').length + 1;
+                    addQuestionToEdit('', questionCount);
+                });
+
+                // Update the update feedback function
+                $('#updateFeedback').click(function(e) {
+                    e.preventDefault();
+                    if (validateForm('editFeedbackForm')) {
+                        var formData = new FormData($('#editFeedbackForm')[0]);
+                        
+                        if (formData.get('applicability') === 'class_specific') {
+                            var selectedClasses = $('#editClassButtons .class-btn.active').map(function() {
+                                return $(this).data('id');
+                            }).get();
+                            formData.set('class_ids', JSON.stringify(selectedClasses));
+                        } else if (formData.get('applicability') === 'section_specific') {
+                            var selectedSections = $('#editSectionButtons .section-btn.active').map(function() {
+                                return $(this).data('section');
+                            }).get();
+                            formData.set('sections', JSON.stringify(selectedSections));
+                        }
+
+                        // Collect question data
+                        var questions = [];
+                        $('.question-group').each(function() {
+                            var question = {
+                                text: $(this).find('.question-text').val(),
+                                type: $(this).find('.question-type').val(),
+                                options: $(this).find('.options-input').val().split(',').map(item => item.trim())
+                            };
+                            questions.push(question);
+                        });
+                        formData.set('questions', JSON.stringify(questions));
+
+                        $.ajax({
+                            url: "{{ url_for('admin.update_feedback') }}",
+                            type: 'POST',
+                            data: formData,
+                            processData: false,
+                            contentType: false,
+                            success: function(response) {
+                                if (response.success) {
+                                    Swal.fire({
+                                        icon: 'success',
+                                        title: 'Success!',
+                                        text: 'Feedback updated successfully'
+                                    }).then(() => {
+                                        $('#editFeedbackModal').modal('hide');
+                                        loadFeedback();
+                                    });
+                                } else {
+                                    Swal.fire({
+                                        icon: 'error',
+                                        title: 'Error!',
+                                        text: response.message
+                                    });
+                                }
+                            },
+                            error: function() {
+                                Swal.fire({
+                                    icon: 'error',
+                                    title: 'Error!',
+                                    text: 'An error occurred while updating the feedback.'
+                                });
+                            }
+                        });
+                    }
+                });
+
+                // Update validation error display
+                function showValidationError(element, message) {
+                    const errorSpan = element.next('.error-message');
+                    if (errorSpan.length) {
+                        errorSpan.text(message);
+                    } else {
+                        element.after(`<span class="error-message">${message}</span>`);
+                    }
+                    element.addClass('is-invalid');
+                }
+
+                // Update the validateForm function to use the new error display
+                function validateForm(formId) {
+                    let isValid = true;
+                    const form = $(`#${formId}`);
+                    
+                    // Clear previous errors
+                    $('.error-message').text('');
+                    $('.form-control').removeClass('is-invalid');
+
+                    // Validate applicability
+                    const applicability = form.find('[name="applicability"]').val();
+                    if (!applicability) {
+                        $('#applicability-error').text('Please select applicability');
+                        isValid = false;
+                    }
+
+                    // Validate class/section selection based on applicability
+                    if (applicability === 'class_specific') {
+                        const selectedClasses = form.find('.class-btn.active').length;
+                        if (selectedClasses === 0) {
+                            $(`#${formId === 'editFeedbackForm' ? 'edit' : ''}classSelectGroup .error-message`).text('Please select at least one class');
+                            isValid = false;
+                        }
+                    } else if (applicability === 'section_specific') {
+                        const selectedSections = form.find('.section-btn.active').length;
+                        if (selectedSections === 0) {
+                            $(`#${formId === 'editFeedbackForm' ? 'edit' : ''}sectionSelectGroup .error-message`).text('Please select at least one section');
+                            isValid = false;
+                        }
+                    }
+
+                    // Validate title
+                    const title = form.find('[name="title"]').val();
+                    if (!title || title.length < 3) {
+                        showValidationError($('#title'), 'Title must be at least 3 characters long');
+                        isValid = false;
+                    }
+
+                    // Validate due date
+                    const dueDate = form.find('[name="dueDate"]').val();
+                    if (!dueDate) {
+                        $('#dueDate-error').text('Please select a due date');
+                        isValid = false;
+                    } else {
+                        const selectedDate = new Date(dueDate);
+                        const today = new Date();
+                        if (selectedDate < today) {
+                            $('#dueDate-error').text('Due date cannot be in the past');
+                            isValid = false;
+                        }
+                    }
+
+                    // Validate questions
+                    const questions = form.find('.question-group');
+                    const questionsErrorId = formId === 'editFeedbackForm' ? 'edit-questions-error' : 'questions-error';
+                    
+                    if (questions.length === 0) {
+                        $(`#${questionsErrorId}`).text('Please add at least one question');
+                        isValid = false;
+                    }
+
+                    questions.each(function() {
+                        const questionText = $(this).find('.question-text').val();
+                        const questionType = $(this).find('.question-type').val();
+                        
+                        if (!questionText || questionText.trim().length < 3) {
+                            $(this).find('.question-text').addClass('question-error');
+                            $(this).append('<span class="error-message">Question text must be at least 3 characters long</span>');
+                            isValid = false;
+                        }
+
+                        if (['dropdown', 'radio'].includes(questionType)) {
+                            const options = $(this).find('.options-input').val();
+                            if (!options || options.split(',').length < 2) {
+                                $(this).find('.options-input').addClass('question-error');
+                                $(this).append('<span class="error-message">Please provide at least 2 options</span>');
+                                isValid = false;
+                            }
+                        }
+                    });
+
+                    return isValid;
+                }
+
+                // Real-time validation functions for each field type
+                function validateTitle(input) {
+                    const title = $(input).val().trim();
+                    if (!title) {
+                        showValidationError($(input), 'Title is required');
+                        return false;
+                    } else if (title.length < 3) {
+                        showValidationError($(input), 'Title must be at least 3 characters long');
+                        return false;
+                    } else {
+                        clearValidationError($(input));
+                        return true;
+                    }
+                }
+
+                function validateApplicability(select) {
+                    const applicability = $(select).val();
+                    if (!applicability) {
+                        showValidationError($(select), 'Please select applicability');
+                        return false;
+                    } else {
+                        clearValidationError($(select));
+                        return true;
+                    }
+                }
+
+                function validateDueDate(input) {
+                    const dueDate = $(input).val();
+                    const today = new Date();
+                    today.setHours(0, 0, 0, 0);
+                    const selectedDate = new Date(dueDate);
+                    
+                    if (!dueDate) {
+                        showValidationError($(input), 'Due date is required');
+                        return false;
+                    } else if (selectedDate < today) {
+                        showValidationError($(input), 'Due date cannot be in the past');
+                        return false;
+                    } else {
+                        clearValidationError($(input));
+                        return true;
+                    }
+                }
+
+                function validateQuestion(questionGroup) {
+                    let isValid = true;
+                    const questionText = $(questionGroup).find('.question-text').val().trim();
+                    const questionType = $(questionGroup).find('.question-type').val();
+                    
+                    if (!questionText || questionText.length < 3) {
+                        showValidationError($(questionGroup).find('.question-text'), 'Question text must be at least 3 characters long');
+                        isValid = false;
+                    } else {
+                        clearValidationError($(questionGroup).find('.question-text'));
+                    }
+
+                    if (['dropdown', 'radio'].includes(questionType)) {
+                        const options = $(questionGroup).find('.options-input').val();
+                        if (!options || options.split(',').length < 2) {
+                            showValidationError($(questionGroup).find('.options-input'), 'Please provide at least 2 options');
+                            isValid = false;
+                        } else {
+                            clearValidationError($(questionGroup).find('.options-input'));
+                        }
+                    }
+
+                    return isValid;
+                }
+
+                // Helper functions for showing/clearing errors
+                function showValidationError(element, message) {
+                    const errorSpan = element.next('.error-message');
+                    element.addClass('is-invalid');
+                    if (errorSpan.length) {
+                        errorSpan.text(message);
+                    } else {
+                        element.after(`<span class="error-message">${message}</span>`);
+                    }
+                }
+
+                function clearValidationError(element) {
+                    element.removeClass('is-invalid');
+                    const errorSpan = element.next('.error-message');
+                    if (errorSpan.length) {
+                        errorSpan.remove();
+                    }
+                }
+
+                // Attach real-time validation to form inputs
+                function attachValidationEvents(formId) {
+                    const form = $(`#${formId}`);
+                    
+                    // Title validation
+                    form.find('[name="title"]').on('input', function() {
+                        validateTitle(this);
+                        updateSubmitButton(formId);
+                    });
+
+                    // Applicability validation
+                    form.find('[name="applicability"]').on('change', function() {
+                        validateApplicability(this);
+                        updateSubmitButton(formId);
+                    });
+
+                    // Due date validation
+                    form.find('[name="dueDate"]').on('change', function() {
+                        validateDueDate(this);
+                        updateSubmitButton(formId);
+                    });
+
+                    // Question validation
+                    $(document).on('input', `#${formId} .question-text`, function() {
+                        validateQuestion($(this).closest('.question-group'));
+                        updateSubmitButton(formId);
+                    });
+
+                    $(document).on('input', `#${formId} .options-input`, function() {
+                        validateQuestion($(this).closest('.question-group'));
+                        updateSubmitButton(formId);
+                    });
+
+                    $(document).on('change', `#${formId} .question-type`, function() {
+                        validateQuestion($(this).closest('.question-group'));
+                        updateSubmitButton(formId);
+                    });
+                }
+
+                // Function to validate questions container
+                function validateQuestionsContainer(formId) {
+                    const questionsContainer = $(`#${formId === 'editFeedbackForm' ? 'editQuestionsContainer' : 'questionsContainer'}`);
+                    const questions = questionsContainer.find('.question-group');
+                    const errorSpan = $(`#${formId === 'editFeedbackForm' ? 'edit-questions-error' : 'questions-error'}`);
+                    
+                    if (questions.length === 0) {
+                        errorSpan.text('Please add at least one question');
+                        return false;
+                    } else {
+                        errorSpan.text('');
+                        return true;
+                    }
+                }
+
+                // Function to update submit button state
+                function updateSubmitButton(formId) {
+                    const form = $(`#${formId}`);
+                    const submitButton = formId === 'newFeedbackForm' ? $('#saveFeedback') : $('#updateFeedback');
+                    
+                    const isTitleValid = validateTitle(form.find('[name="title"]'));
+                    const isApplicabilityValid = validateApplicability(form.find('[name="applicability"]'));
+                    const isDueDateValid = validateDueDate(form.find('[name="dueDate"]'));
+                    const isQuestionsValid = validateQuestionsContainer(formId);
+                    
+                    let isQuestionsContentValid = true;
+                    form.find('.question-group').each(function() {
+                        if (!validateQuestion($(this))) {
+                            isQuestionsContentValid = false;
+                        }
+                    });
+
+                    const isFormValid = isTitleValid && 
+                                      isApplicabilityValid && 
+                                      isDueDateValid && 
+                                      isQuestionsValid && 
+                                      isQuestionsContentValid;
+
+                    submitButton.prop('disabled', !isFormValid);
+                }
+
+                // Initialize validation for both forms
+                attachValidationEvents('newFeedbackForm');
+                attachValidationEvents('editFeedbackForm');
+
+                // Handle adding/removing questions
+                $('#addQuestion, #editAddQuestion').click(function() {
+                    const formId = $(this).closest('form').attr('id');
+                    setTimeout(() => {
+                        validateQuestionsContainer(formId);
+                        updateSubmitButton(formId);
+                    }, 100);
+                });
+
+                $(document).on('click', '.remove-question', function() {
+                    const formId = $(this).closest('form').attr('id');
+                    setTimeout(() => {
+                        validateQuestionsContainer(formId);
+                        updateSubmitButton(formId);
+                    }, 100);
+                });
+
+                // Event handler for delete button
+                $(document).on('click', '.delete-feedback', function() {
+                    var feedbackId = $(this).data('id');
+                    
+                    Swal.fire({
+                        title: 'Are you sure?',
+                        text: "You won't be able to revert this!",
+                        icon: 'warning',
+                        showCancelButton: true,
+                        confirmButtonColor: '#3085d6',
+                        cancelButtonColor: '#d33',
+                        confirmButtonText: 'Yes, delete it!'
+                    }).then((result) => {
+                        if (result.isConfirmed) {
+                            $.ajax({
+                                url: "{{ url_for('admin.delete_feedback') }}",
+                                type: 'POST',
+                                data: { id: feedbackId },
+                                success: function(response) {
+                                    if (response.success) {
+                                        Swal.fire(
+                                            'Deleted!',
+                                            'Feedback has been deleted.',
+                                            'success'
+                                        ).then(() => {
+                                            loadFeedback(); // Reload the table
+                                        });
+                                    } else {
+                                        Swal.fire(
+                                            'Error!',
+                                            response.message || 'Failed to delete feedback',
+                                            'error'
+                                        );
+                                    }
+                                },
+                                error: function() {
+                                    Swal.fire(
+                                        'Error!',
+                                        'An error occurred while deleting the feedback.',
+                                        'error'
+                                    );
+                                }
+                            });
+                        }
+                    });
+                });
+            });
+        </script>
+        <!--**********************************
+            Content body end
+        ***********************************-->
+        
+        
+        <!--**********************************
+            Footer start
+        ***********************************-->
+        <div class="footer">
+            <div class="copyright">
+                <p></p>
+            </div>
+        </div>
+        <!--**********************************
+            Footer end
+        ***********************************-->
+        </div>
+        <!--**********************************
+            Main wrapper end
+        ***********************************-->
+        
+        <!--**********************************
+            Scripts
+        ***********************************-->
+        <script src="{{ url_for('static', filename='admin/plugins/common/common.min.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/js/custom.min.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/js/settings.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/js/gleek.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/js/styleSwitcher.js') }}"></script>
+        
+        <!-- Chartjs -->
+        <script src="{{ url_for('static', filename='admin/plugins/chart.js/Chart.bundle.min.js') }}"></script>
+        <!-- Circle progress -->
+        <script src="{{ url_for('static', filename='admin/plugins/circle-progress/circle-progress.min.js') }}"></script>
+        <!-- Datamap -->
+        <script src="{{ url_for('static', filename='admin/plugins/d3v3/index.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/plugins/topojson/topojson.min.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/plugins/datamaps/datamaps.world.min.js') }}"></script>
+        <!-- Morrisjs -->
+        <script src="{{ url_for('static', filename='admin/plugins/raphael/raphael.min.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/plugins/morris/morris.min.js') }}"></script>
+        <!-- Pignose Calendar -->
+        <script src="{{ url_for('static', filename='admin/plugins/moment/moment.min.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/plugins/pg-calendar/js/pignose.calendar.min.js') }}"></script>
+        <!-- ChartistJS -->
+        <script src="{{ url_for('static', filename='admin/plugins/chartist/js/chartist.min.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/plugins/chartist-plugin-tooltips/js/chartist-plugin-tooltip.min.js') }}"></script>
+        
+        <script src="{{ url_for('static', filename='admin/js/dashboard/dashboard-1.js') }}"></script>
+        
+
+</body>
+
+</html>

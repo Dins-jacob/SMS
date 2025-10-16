@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <link rel="icon" type="image/png" href="{{ url_for('static', filename='images/icon.png') }}">
+    <!-- theme meta -->
+    <meta name="theme-name" content="quixlab" />
+  
+    <title>Scholarch</title>
+ <!-- Favicon icon -->
+<link rel="icon" type="image/png" sizes="16x16" href="{{ url_for('static', filename='static/admin/images/favicon.png') }}">
+<!-- Pignose Calendar -->
+<link href="{{ url_for('static', filename='static/admin/plugins/pg-calendar/css/pignose.calendar.min.css') }}" rel="stylesheet">
+<!-- Chartist -->
+<link rel="stylesheet" href="{{ url_for('static', filename='admin/plugins/chartist/css/chartist.min.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='admin/plugins/chartist-plugin-tooltips/css/chartist-plugin-tooltip.css') }}">
+<!-- Custom Stylesheet -->
+<link href="{{ url_for('static', filename='admin/css/style.css') }}" rel="stylesheet">
+
+<!-- Add SweetAlert2 CDN in the head section -->
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+</head>
+
+<body>
+
+    <!--*******************
+        Preloader start
+    ********************-->
+    <div id="preloader">
+        <div class="loader">
+            <svg class="circular" viewBox="25 25 50 50">
+                <circle class="path" cx="50" cy="50" r="20" fill="none" stroke-width="3" stroke-miterlimit="10" />
+            </svg>
+        </div>
+    </div>
+    <!--*******************
+        Preloader end
+    ********************-->
+
+    
+    <!--**********************************
+        Main wrapper start
+    ***********************************-->
+    <div id="main-wrapper">
+
+        
+       {% include 'admin/admin_header.html' %}
+            <!--**********************************
+            Content body start
+        ***********************************-->
+        <div class="content-body">
+            <div class="container-fluid mt-3">
+                <div class="row">
+                    <div class="col-12">
+                        <div class="card">
+                            <div class="card-body">
+                                <h4 class="card-title mb-4">Assign Exam</h4>
+                                <div id="flash-messages"></div>
+                                <form id="assignExamForm">
+                                    <div class="form-group row">
+                                        <label class="col-sm-2 col-form-label" for="examApplicability">Exam Applicability</label>
+                                        <div class="col-sm-10">
+                                            <select class="form-control" id="examApplicability" required>
+                                                <option value="">Select Applicability</option>
+                                                <option value="all_classes">All Classes</option>
+                                                <option value="selected_sections">Selected Sections</option>
+                                                <option value="selected_classes">Selected Classes</option>
+                                            </select>
+                                            <div class="invalid-feedback">Please select exam applicability.</div>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="form-group row" id="sectionSelectGroup" style="display: none;">
+                                        <label class="col-sm-2 col-form-label">Select Sections</label>
+                                        <div class="col-sm-10">
+                                            <div class="form-check form-check-inline">
+                                                <input class="form-check-input section-checkbox" type="checkbox" id="lpsta" value="LPSTA">
+                                                <label class="form-check-label" for="lpsta">LPSTA</label>
+                                            </div>
+                                            <div class="form-check form-check-inline">
+                                                <input class="form-check-input section-checkbox" type="checkbox" id="upsta" value="UPSTA">
+                                                <label class="form-check-label" for="upsta">UPSTA</label>
+                                            </div>
+                                            <div class="form-check form-check-inline">
+                                                <input class="form-check-input section-checkbox" type="checkbox" id="hsta" value="HSTA">
+                                                <label class="form-check-label" for="hsta">HSTA</label>
+                                            </div>
+                                            <div class="invalid-feedback">Please select at least one section.</div>
+                                        </div>
+                                    </div>
+        
+                                    <div class="form-group row" id="classSelectGroup" style="display: none;">
+                                        <label class="col-sm-2 col-form-label">Select Classes</label>
+                                        <div class="col-sm-10">
+                                            <div id="classButtons">
+                                                <!-- Class buttons will be populated here -->
+                                            </div>
+                                            <div class="invalid-feedback">Please select at least one class.</div>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="form-group row">
+                                        <label class="col-sm-2 col-form-label" for="examCategory">Exam Category</label>
+                                        <div class="col-sm-10">
+                                            <select class="form-control" id="examCategory" required>
+                                                <!-- Exam categories will be populated here -->
+                                            </select>
+                                            <div class="invalid-feedback">Please select an exam category.</div>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="form-group row">
+                                        <label class="col-sm-2 col-form-label" for="totalMarks">Total Marks</label>
+                                        <div class="col-sm-10">
+                                            <input type="number" class="form-control" id="totalMarks" required min="1">
+                                            <div class="invalid-feedback">Please enter a valid number of total marks (minimum 1).</div>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="form-group row">
+                                        <label class="col-sm-2 col-form-label" for="lastDateForMarks">Last Date for Marks Entry</label>
+                                        <div class="col-sm-10">
+                                            <input type="date" class="form-control" id="lastDateForMarks" required>
+                                            <div class="invalid-feedback">Please select a valid date for last marks entry.</div>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="form-group row">
+                                        <div class="col-sm-10 offset-sm-2">
+                                            <button type="submit" class="btn btn-primary" id="assignExamBtn" disabled>Assign Exam</button>
+                                        </div>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+        <script>
+            $(document).ready(function() {
+                function loadExamCategories() {
+                    $.ajax({
+                        url: "{{ url_for('admin.get_exam_categoriess') }}",
+                        method: "GET",
+                        success: function(response) {
+                            if (response.success) {
+                                var categoryOptions = '<option value="">Select Exam Category</option>';
+                                response.categories.forEach(function(category) {
+                                    categoryOptions += '<option value="' + category._id + '">' + category.name + '</option>';
+                                });
+                                $('#examCategory').html(categoryOptions);
+                            } else {
+                                showFlashMessage("Error loading exam categories: " + response.message, "error");
+                            }
+                        },
+                        error: function(xhr, status, error) {
+                            console.error("Error loading exam categories:", error);
+                            showFlashMessage("Error loading exam categories. Please try again.", "error");
+                        }
+                    });
+                }
+                function validateForm() {
+            var isValid = true;
+            var applicability = $('#examApplicability').val();
+            var currentDate = new Date().toISOString().split('T')[0]; // Get current date in YYYY-MM-DD format
+
+            // Validate exam applicability
+            if (!applicability) {
+                $('#examApplicability').addClass('is-invalid');
+                isValid = false;
+            } else {
+                $('#examApplicability').removeClass('is-invalid');
+            }
+
+            // Validate sections or classes based on applicability
+            if (applicability === 'selected_sections') {
+                if ($('.section-checkbox:checked').length === 0) {
+                    $('#sectionSelectGroup .invalid-feedback').show();
+                    isValid = false;
+                } else {
+                    $('#sectionSelectGroup .invalid-feedback').hide();
+                }
+            } else if (applicability === 'selected_classes') {
+                if ($('.class-btn.active').length === 0) {
+                    $('#classSelectGroup .invalid-feedback').show();
+                    isValid = false;
+                } else {
+                    $('#classSelectGroup .invalid-feedback').hide();
+                }
+            }
+
+            // Validate exam category
+            if (!$('#examCategory').val()) {
+                $('#examCategory').addClass('is-invalid');
+                isValid = false;
+            } else {
+                $('#examCategory').removeClass('is-invalid');
+            }
+
+            // Validate total marks
+            var totalMarks = $('#totalMarks').val();
+            if (!totalMarks || totalMarks < 1) {
+                $('#totalMarks').addClass('is-invalid');
+                isValid = false;
+            } else {
+                $('#totalMarks').removeClass('is-invalid');
+            }
+
+            // Validate last date for marks
+            var lastDate = $('#lastDateForMarks').val();
+            if (!lastDate) {
+                $('#lastDateForMarks').addClass('is-invalid');
+                $('#lastDateForMarks').siblings('.invalid-feedback').text('Please select a valid date for last marks entry.');
+                isValid = false;
+            } else if (lastDate <= currentDate) {
+                $('#lastDateForMarks').addClass('is-invalid');
+                $('#lastDateForMarks').siblings('.invalid-feedback').text('Last date for marks entry must be greater than the current date.');
+                isValid = false;
+            } else {
+                $('#lastDateForMarks').removeClass('is-invalid');
+            }
+
+            // Enable or disable the submit button based on form validity
+            $('#assignExamBtn').prop('disabled', !isValid);
+
+            return isValid;
+        }
+
+        // Add event listeners for form inputs
+        $('#assignExamForm input, #assignExamForm select').on('input change', validateForm);
+        $('.section-checkbox, .class-btn').on('click', validateForm);
+
+        // Set minimum date for lastDateForMarks input
+        var tomorrow = new Date();
+        tomorrow.setDate(tomorrow.getDate() + 1);
+        $('#lastDateForMarks').attr('min', tomorrow.toISOString().split('T')[0]);
+
+        $('#examApplicability').change(function() {
+            if ($(this).val() === 'selected_sections') {
+                $('#sectionSelectGroup').show();
+                $('#classSelectGroup').hide();
+            } else if ($(this).val() === 'selected_classes') {
+                $('#classSelectGroup').show();
+                $('#sectionSelectGroup').hide();
+            } else {
+                $('#sectionSelectGroup').hide();
+                $('#classSelectGroup').hide();
+            }
+            validateForm();
+        });
+        $('#assignExamForm').submit(function(e) {
+            e.preventDefault();
+            if (validateForm()) {
+                // ... existing AJAX call ...
+            }
+        });
+                function loadClasses() {
+                    $.ajax({
+                        url: "{{ url_for('admin.get_classess3') }}",
+                        method: "GET",
+                        success: function(classes) {
+                            var classButtons = '';
+                            classes.forEach(function(cls) {
+                                classButtons += '<button type="button" class="btn btn-outline-primary m-1 class-btn" data-id="' + cls.id + '">' + cls.name + '</button>';
+                            });
+                            $('#classButtons').html(classButtons);
+                            
+                            // Add click event for class buttons
+                            $('.class-btn').click(function() {
+                                $(this).toggleClass('active');
+                            });
+                        },
+                        error: function(xhr, status, error) {
+                            console.error("Error loading classes:", error);
+                            showFlashMessage("Error loading classes. Please try again.", "error");
+                        }
+                    });
+                }
+
+                loadExamCategories();
+                loadClasses();
+
+                $('#examApplicability').change(function() {
+                    if ($(this).val() === 'selected_sections') {
+                        $('#sectionSelectGroup').show();
+                        $('#classSelectGroup').hide();
+                    } else if ($(this).val() === 'selected_classes') {
+                        $('#classSelectGroup').show();
+                        $('#sectionSelectGroup').hide();
+                    } else {
+                        $('#sectionSelectGroup').hide();
+                        $('#classSelectGroup').hide();
+                    }
+                });
+
+                $('#assignExamForm').submit(function(e) {
+    e.preventDefault();
+    var applicability = $('#examApplicability').val();
+    var sections = [];
+    var classes = [];
+
+    if (applicability === 'selected_sections') {
+        $('input[type=checkbox]:checked').each(function() {
+            sections.push($(this).val());
+        });
+    } else if (applicability === 'selected_classes') {
+        $('.class-btn.active').each(function() {
+            classes.push($(this).text());  // Change this to get the text content instead of data-id
+        });
+    }
+
+    var examData = {
+        applicability: applicability,
+        sections: sections,
+        classes: classes,
+        exam_category_id: $('#examCategory').val(),
+        total_marks: $('#totalMarks').val(),
+        last_date_for_marks: $('#lastDateForMarks').val()
+    };
+
+    console.log('Sending data:', examData);  // Log the data being sent
+
+    $.ajax({
+        url: "{{ url_for('admin.assign_exam_post') }}",
+        method: "POST",
+        data: JSON.stringify(examData),
+        contentType: "application/json",
+        success: function(response) {
+            if (response.success) {
+                showFlashMessage(response.message, "success");
+                $('#assignExamForm')[0].reset();
+                $('.class-btn').removeClass('active');
+            } else {
+                showFlashMessage(response.message, "error");
+            }
+        },
+        error: function(xhr, status, error) {
+            console.error("Error assigning exam:", error);
+            console.error("Response:", xhr.responseText);
+            
+            let errorMessage;
+            try {
+                const response = JSON.parse(xhr.responseText);
+                errorMessage = response.message || "Error assigning exam. Please try again.";
+            } catch (e) {
+                errorMessage = "Error assigning exam. Please try again.";
+            }
+            
+            showFlashMessage(errorMessage, "error");
+        }
+    });
+});
+
+                function showFlashMessage(message, type) {
+                    Swal.fire({
+                        title: type === 'success' ? 'Success!' : 'Error!',
+                        text: message,
+                        icon: type,
+                        confirmButtonText: 'OK',
+                        confirmButtonColor: type === 'success' ? '#28a745' : '#dc3545'
+                    });
+                }
+            });
+        </script>
+        <!--**********************************
+            Content body end
+        ***********************************-->
+        
+        
+        <!--**********************************
+            Footer start
+        ***********************************-->
+        <div class="footer">
+            <div class="copyright">
+                <p></p>
+            </div>
+        </div>
+        <!--**********************************
+            Footer end
+        ***********************************-->
+        </div>
+        <!--**********************************
+            Main wrapper end
+        ***********************************-->
+        
+        <!--**********************************
+            Scripts
+        ***********************************-->
+        <script src="{{ url_for('static', filename='admin/plugins/common/common.min.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/js/custom.min.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/js/settings.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/js/gleek.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/js/styleSwitcher.js') }}"></script>
+        
+        <!-- Chartjs -->
+        <script src="{{ url_for('static', filename='admin/plugins/chart.js/Chart.bundle.min.js') }}"></script>
+        <!-- Circle progress -->
+        <script src="{{ url_for('static', filename='admin/plugins/circle-progress/circle-progress.min.js') }}"></script>
+        <!-- Datamap -->
+        <script src="{{ url_for('static', filename='admin/plugins/d3v3/index.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/plugins/topojson/topojson.min.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/plugins/datamaps/datamaps.world.min.js') }}"></script>
+        <!-- Morrisjs -->
+        <script src="{{ url_for('static', filename='admin/plugins/raphael/raphael.min.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/plugins/morris/morris.min.js') }}"></script>
+        <!-- Pignose Calendar -->
+        <script src="{{ url_for('static', filename='admin/plugins/moment/moment.min.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/plugins/pg-calendar/js/pignose.calendar.min.js') }}"></script>
+        <!-- ChartistJS -->
+        <script src="{{ url_for('static', filename='admin/plugins/chartist/js/chartist.min.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/plugins/chartist-plugin-tooltips/js/chartist-plugin-tooltip.min.js') }}"></script>
+        
+        <script src="{{ url_for('static', filename='admin/js/dashboard/dashboard-1.js') }}"></script>
+        
+
+</body>
+
+</html>

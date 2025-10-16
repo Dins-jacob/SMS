@@ -1,0 +1,1307 @@
+<!DOCTYPE html>
+<html lang="en">
+
+
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    
+    <!-- theme meta -->
+    <meta name="theme-name" content="quixlab" />
+  
+    <title>Scholarch - Community</title>
+ <!-- Favicon icon -->
+<link rel="icon" type="image/png" sizes="16x16" href="{{ url_for('static', filename='static/admin/images/favicon.png') }}">
+<!-- Pignose Calendar -->
+<link href="{{ url_for('static', filename='static/admin/plugins/pg-calendar/css/pignose.calendar.min.css') }}" rel="stylesheet">
+<!-- Chartist -->
+<link rel="stylesheet" href="{{ url_for('static', filename='admin/plugins/chartist/css/chartist.min.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='admin/plugins/chartist-plugin-tooltips/css/chartist-plugin-tooltip.css') }}">
+<!-- Custom Stylesheet -->
+<link href="{{ url_for('static', filename='admin/css/style.css') }}" rel="stylesheet">
+
+<!-- Add this in the <head> section -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.0.1/socket.io.js"></script>
+
+<!-- Add these in the <head> section, after other CSS links -->
+<link href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@sweetalert2/theme-minimal@5/minimal.css">
+
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+<style>
+    /* Modern Community Page Design */
+    .content-body {
+        background-color: #F3F4F6;
+        min-height: 100vh;
+        padding: 30px 0;
+    }
+
+    .community-container {
+        max-width: 800px;
+        margin: 0 auto;
+        padding: 0 20px;
+    }
+
+    /* Welcome Banner */
+    .welcome-banner {
+        background: linear-gradient(135deg, #8B5CF6 0%, #6366F1 100%);
+        border-radius: 16px;
+        padding: 40px;
+        margin-bottom: 30px;
+        position: relative;
+        overflow: hidden;
+        box-shadow: 0 4px 20px rgba(139, 92, 246, 0.2);
+    }
+
+    .welcome-banner h2 {
+        color: white;
+        font-size: 32px;
+        font-weight: 700;
+        margin-bottom: 12px;
+        position: relative;
+        z-index: 1;
+    }
+
+    .welcome-banner p {
+        color: rgba(255, 255, 255, 0.9);
+        font-size: 16px;
+        position: relative;
+        z-index: 1;
+    }
+
+    .welcome-banner::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        right: 0;
+        width: 300px;
+        height: 300px;
+        background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, rgba(255,255,255,0) 70%);
+        transform: translate(30%, -30%);
+    }
+
+    /* Create Post Card */
+    .post-creation-card {
+        background: white;
+        border-radius: 16px;
+        padding: 24px;
+        margin-bottom: 24px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        transition: all 0.3s ease;
+    }
+
+    .post-input {
+        width: 100%;
+        min-height: 120px;
+        padding: 16px;
+        border: 1px solid #E5E7EB;
+        border-radius: 12px;
+        font-size: 15px;
+        resize: none;
+        margin-bottom: 20px;
+        transition: all 0.3s ease;
+    }
+
+    .post-input:focus {
+        outline: none;
+        border-color: #8B5CF6;
+        box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.1);
+    }
+
+    .post-actions-wrapper {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding-top: 16px;
+        border-top: 1px solid #E5E7EB;
+    }
+
+    .media-upload {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .image-upload-btn {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 16px;
+        border-radius: 8px;
+        border: none;
+        background: #F3F4F6;
+        color: #4B5563;
+        font-size: 14px;
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+
+    .image-upload-btn:hover {
+        background: #E5E7EB;
+        color: #374151;
+    }
+
+    .share-post-btn {
+        padding: 10px 24px;
+        background: #8B5CF6;
+        color: white;
+        border: none;
+        border-radius: 8px;
+        font-weight: 500;
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+
+    .share-post-btn:hover {
+        background: #7C3AED;
+        transform: translateY(-1px);
+    }
+
+    .share-post-btn:disabled {
+        background: #E5E7EB;
+        color: #9CA3AF;
+        cursor: not-allowed;
+        transform: none;
+    }
+
+    /* Post Card */
+    .post-card {
+        background: white;
+        border-radius: 16px;
+        padding: 24px;
+        margin-bottom: 24px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        transition: all 0.3s ease;
+    }
+
+    .post-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        margin-bottom: 16px;
+    }
+
+    .post-author-info {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .post-avatar {
+        width: 48px;
+        height: 48px;
+        border-radius: 50%;
+        object-fit: cover;
+    }
+
+    .post-meta {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .post-author {
+        font-size: 16px;
+        font-weight: 600;
+        color: #1F2937;
+        margin: 0;
+    }
+
+    .post-time {
+        font-size: 14px;
+        color: #6B7280;
+        margin-top: 2px;
+    }
+
+    .post-content {
+        font-size: 15px;
+        color: #374151;
+        line-height: 1.6;
+        margin-bottom: 20px;
+    }
+
+    .post-image {
+        width: 100%;
+        border-radius: 12px;
+        margin-bottom: 20px;
+    }
+
+    .post-actions {
+        display: flex;
+        gap: 16px;
+        padding-top: 16px;
+        border-top: 1px solid #E5E7EB;
+    }
+
+    .action-button {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        padding: 8px 16px;
+        border: none;
+        background: #F3F4F6;
+        border-radius: 8px;
+        color: #4B5563;
+        font-size: 14px;
+        font-weight: 500;
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+
+    .action-button:hover {
+        background: #E5E7EB;
+        color: #374151;
+    }
+
+    .action-button.liked {
+        background: #EEF2FF;
+        color: #4F46E5;
+    }
+
+    .action-button i {
+        font-size: 18px;
+    }
+
+    /* Comments Section */
+    .comments-section {
+        margin-top: 16px;
+        padding: 16px;
+        background: #F9FAFB;
+        border-radius: 12px;
+    }
+
+    .comment-input {
+        width: 100%;
+        padding: 12px 16px;
+        border: 1px solid #E5E7EB;
+        border-radius: 8px;
+        font-size: 14px;
+        margin-bottom: 16px;
+        transition: all 0.2s ease;
+    }
+
+    .comment-input:focus {
+        outline: none;
+        border-color: #8B5CF6;
+        box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.1);
+    }
+
+    .comment {
+        display: flex;
+        gap: 12px;
+        margin-bottom: 16px;
+    }
+
+    .comment-avatar {
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        object-fit: cover;
+    }
+
+    .comment-content {
+        padding: 8px 0;
+    }
+
+    .comment-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+    }
+
+    .comment-text {
+        flex: 1;
+        font-size: 14px;
+        color: #4B5563;
+        line-height: 1.5;
+        word-break: break-word;
+    }
+
+    .comment-actions {
+        display: flex;
+        gap: 4px;
+    }
+
+    /* Menu Dropdown */
+    .post-menu {
+        position: relative;
+    }
+
+    .menu-dots {
+        padding: 8px;
+        background: none;
+        border: none;
+        color: #6B7280;
+        cursor: pointer;
+        border-radius: 6px;
+        transition: all 0.2s ease;
+    }
+
+    .menu-dots:hover {
+        background: #F3F4F6;
+        color: #374151;
+    }
+
+    .menu-dropdown {
+        position: absolute;
+        right: 0;
+        top: 100%;
+        background: white;
+        border-radius: 8px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        min-width: 160px;
+        z-index: 10;
+        opacity: 0;
+        transform: translateY(-10px);
+        visibility: hidden;
+        transition: all 0.2s ease;
+    }
+
+    .menu-dropdown.show {
+        opacity: 1;
+        transform: translateY(0);
+        visibility: visible;
+    }
+
+    .menu-option {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 10px 16px;
+        color: #4B5563;
+        font-size: 14px;
+        width: 100%;
+        border: none;
+        background: none;
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+
+    .menu-option:hover {
+        background: #F3F4F6;
+        color: #1F2937;
+    }
+
+    .menu-option.delete {
+        color: #DC2626;
+    }
+
+    .menu-option.delete:hover {
+        background: #FEE2E2;
+    }
+
+    /* Animations */
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(-10px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    .post-card {
+        animation: fadeIn 0.3s ease;
+    }
+
+    /* Responsive Design */
+    @media (max-width: 768px) {
+        .community-container {
+            padding: 0 16px;
+        }
+
+        .welcome-banner {
+            padding: 30px;
+        }
+
+        .welcome-banner h2 {
+            font-size: 24px;
+        }
+
+        .post-card, .post-creation-card {
+            padding: 16px;
+        }
+
+        .post-actions {
+            flex-wrap: wrap;
+        }
+
+        .action-button {
+            flex: 1;
+            justify-content: center;
+        }
+    }
+
+    /* Add these video-specific styles in your existing <style> section */
+    .video-container {
+        position: relative;
+        width: 100%;
+        max-width: 800px;
+        margin: 0 auto;
+        background: #000;
+        border-radius: 12px;
+        overflow: hidden;
+        aspect-ratio: 16 / 9;
+    }
+
+    .post-video {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        background: #000;
+    }
+
+    /* Adjust post card for video content */
+    .post-card {
+        max-width: 800px;
+        margin: 0 auto 24px;
+    }
+
+    /* Media queries for responsive video */
+    @media (max-width: 768px) {
+        .video-container {
+            max-width: 100%;
+            margin: 0;
+        }
+    }
+
+    /* Icon button for comment actions */
+    .icon-btn {
+        width: 24px;
+        height: 24px;
+        font-size: 12px;
+        margin: 0;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border: none;
+        border-radius: 50%;
+        background: #F3F4F6;
+        color: #6B7280;
+        transition: background 0.2s, color 0.2s, box-shadow 0.2s;
+        cursor: pointer;
+        box-shadow: 0 1px 2px rgba(0,0,0,0.03);
+    }
+
+    .icon-btn.edit {
+        color: #6366F1;
+        background: #EEF2FF;
+    }
+    .icon-btn.edit:hover {
+        background: #6366F1;
+        color: #fff;
+    }
+
+    .icon-btn.delete {
+        color: #DC2626;
+        background: #FEE2E2;
+    }
+    .icon-btn.delete:hover {
+        background: #DC2626;
+        color: #fff;
+    }
+</style>
+
+<body>
+
+    <!--*******************
+        Preloader start
+    ********************-->
+    <div id="preloader">
+        <div class="loader">
+            <svg class="circular" viewBox="25 25 50 50">
+                <circle class="path" cx="50" cy="50" r="20" fill="none" stroke-width="3" stroke-miterlimit="10" />
+            </svg>
+        </div>
+    </div>
+    <!--*******************
+        Preloader end
+    ********************-->
+
+    
+    <!--**********************************
+        Main wrapper start
+    ***********************************-->
+    <div id="main-wrapper">
+
+        
+        {% include 'student/student_header.html' %}
+
+
+        <!--**********************************
+            Content body start
+        ***********************************-->
+        <div class="content-body">
+            <div class="community-container">
+                <div class="welcome-banner">
+                    <h2>Welcome to the Community</h2>
+                    <p>Share your thoughts and connect with your peers</p>
+                </div>
+
+                <div class="post-creation-card">
+                    <textarea id="postContent" class="post-input" placeholder="What's on your mind?"></textarea>
+                    <div class="post-actions-wrapper">
+                        <div class="media-upload">
+                            <input type="file" id="mediaUpload" accept="image/*,video/*" style="display: none;">
+                            <button onclick="document.getElementById('mediaUpload').click()" class="image-upload-btn">
+                                Add Image/Video
+                            </button>
+                            <span id="selectedFileName"></span>
+                            <span id="fileSize"></span>
+                        </div>
+                        <button id="shareButton" onclick="createPost(event)" class="share-post-btn">Share Post</button>
+                    </div>
+                </div>
+
+                <div id="posts-container">
+                    {% for post in posts %}
+                    <div class="post-card" data-post-id="{{ post._id }}">
+                        <div class="post-header">
+                            <div class="post-author-info">
+                                <img src="{{ url_for('static', filename='uploads/' + post.get('author_image', 'default.png')) }}" 
+                                     alt="Profile" class="post-avatar">
+                                <div>
+                                    <div class="post-author">{{ post.get('author_name', 'Unknown User') }}</div>
+                                    <div class="post-time">{{ post.get('created_at', '') }}</div>
+                                </div>
+                            </div>
+                            {% if post.get('author_id')|string == student._id|string %}
+                            <div class="post-menu">
+                                <button class="menu-dots" onclick="togglePostMenu('{{ post._id }}')">
+                                    <i class="fas fa-ellipsis-v"></i>
+                                </button>
+                                <div class="menu-dropdown" id="menu-{{ post._id }}">
+                                    <button onclick="editPost('{{ post._id }}')" class="menu-option">
+                                        <i class="fas fa-edit"></i> Edit Post
+                                    </button>
+                                    <button onclick="deletePost('{{ post._id }}')" class="menu-option">
+                                        <i class="fas fa-trash"></i> Delete Post
+                                    </button>
+                                </div>
+                            </div>
+                            {% endif %}
+                        </div>
+                        <div class="post-content">
+                            <p>{{ post.content }}</p>
+                            {% if post.get('media') %}
+                                {% if post.get('media').get('type') == 'video' %}
+                                    <div class="video-container">
+                                        <video class="post-video" controls>
+                                            <source src="{{ url_for('static', filename='uploads/' + post.get('media').get('filename')) }}" type="video/mp4">
+                                            Your browser does not support the video tag.
+                                        </video>
+                                    </div>
+                                {% else %}
+                                    <img src="{{ url_for('static', filename='uploads/' + post.get('media').get('filename')) }}" 
+                                         alt="Post image" class="post-image">
+                                {% endif %}
+                            {% endif %}
+                        </div>
+                        <div class="post-actions">
+                            <button class="action-button like-btn" data-post-id="{{ post._id }}" onclick="likePost('{{ post._id }}')">
+                                <i class="{% if student._id|string in post.likes %}fas{% else %}far{% endif %} fa-heart"></i>
+                                <span>{{ post.likes|length }} Likes</span>
+                            </button>
+                            <button class="action-button comment-btn" onclick="toggleComments('{{ post._id }}')">
+                                <i class="far fa-comment"></i>
+                                <span>{{ post.comments|length }} Comments</span>
+                            </button>
+                        </div>
+                        <div class="comments-section" data-post-id="{{ post._id }}" style="display: none;">
+                            <input type="text" class="comment-input" placeholder="Write a comment..." 
+                                   onkeypress="handleCommentKeypress(event, '{{ post._id }}', this)">
+                            <div class="comment-list" data-post-id="{{ post._id }}">
+                                {% for comment in post.comments %}
+                                <div class="comment" data-comment-id="{{ comment._id }}">
+                                    <img src="{{ url_for('static', filename='uploads/' + comment.author_image) }}" class="comment-avatar" alt="Profile">
+                                    <div class="comment-content">
+                                        <div class="comment-author">{{ comment.author_name }}</div>
+                                        <div class="comment-row">
+                                            <div class="comment-text">{{ comment.content }}</div>
+                                            <div class="comment-actions">
+                                                <button class="comment-edit-btn icon-btn edit" title="Edit" onclick="editComment('{{ post._id }}', '{{ comment._id }}')">
+                                                    <i class="fas fa-pen"></i>
+                                                </button>
+                                                <button class="comment-delete-btn icon-btn delete" title="Delete" onclick="deleteComment('{{ post._id }}', '{{ comment._id }}')">
+                                                    <i class="fas fa-trash"></i>
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            
+            <!-- #/ container -->
+        </div>
+
+        <script>
+            let selectedImage = null;
+
+            document.getElementById('mediaUpload').addEventListener('change', async function(e) {
+                const file = e.target.files[0];
+                if (!file) return;
+                
+                const sizeMB = file.size / (1024 * 1024);
+                
+                if (file.type.startsWith('video/')) {
+                    if (sizeMB > 25) {
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'File Too Large',
+                            text: 'Video size must be under 25MB. Please choose a smaller video file.'
+                        });
+                        this.value = ''; // Clear the file input
+                        return;
+                    }
+                    // Directly create post if video is under 25MB
+                    await createPost(event, file);
+                } else if (file.type.startsWith('image/')) {
+                    if (sizeMB > 5) {
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'File Too Large',
+                            text: 'Images must be under 5MB'
+                        });
+                        this.value = '';
+                        return;
+                    }
+                    await createPost(event, file);
+                }
+            });
+
+            function showFileInfo(file) {
+                const sizeMB = file.size / (1024 * 1024);
+                document.getElementById('selectedFileName').textContent = file.name;
+                document.getElementById('fileSize').textContent = `(${sizeMB.toFixed(2)} MB)`;
+            }
+
+            async function createPost(event, mediaFile = null) {
+                event.preventDefault();
+                
+                const content = document.querySelector('#postContent').value.trim();
+                
+                if (!content && !mediaFile) {
+                    Swal.fire({
+                        title: 'Error!',
+                        text: 'Please enter some content or upload a file',
+                        icon: 'error'
+                    });
+                    return;
+                }
+                
+                const formData = new FormData();
+                formData.append('content', content);
+                if (mediaFile) {
+                    formData.append('media', mediaFile);
+                }
+                
+                const shareButton = document.querySelector('#shareButton');
+                shareButton.disabled = true;
+                shareButton.textContent = 'Posting...';
+                
+                try {
+                    const response = await fetch('/community/create_post', {
+                        method: 'POST',
+                        body: formData
+                    });
+
+                    const result = await response.json();
+                    
+                    if (result.success) {
+                        Swal.fire({
+                            icon: 'success',
+                            title: 'Success!',
+                            text: 'Post created successfully',
+                            timer: 1500
+                        }).then(() => {
+                            location.reload();
+                        });
+                    } else {
+                        throw new Error(result.message);
+                    }
+                } catch (error) {
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Error',
+                        text: error.message || 'Failed to create post'
+                    });
+                } finally {
+                    shareButton.disabled = false;
+                    shareButton.textContent = 'Share Post';
+                }
+            }
+
+            async function likePost(postId) {
+                const likeBtn = document.querySelector(`.like-btn[data-post-id="${postId}"]`);
+                if (likeBtn.disabled) return;
+                
+                likeBtn.disabled = true;
+                
+                try {
+                    const response = await fetch(`/community/like_post/${postId}`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' }
+                    });
+                    
+                    const data = await response.json();
+                    if (data.success) {
+                        const likeCount = likeBtn.querySelector('span');
+                        const icon = likeBtn.querySelector('i');
+                        
+                        if (data.action === 'liked') {
+                            likeBtn.classList.add('liked');
+                            icon.classList.replace('far', 'fas');
+                            likeCount.textContent = `${data.likes_count} Likes`;
+                        } else {
+                            likeBtn.classList.remove('liked');
+                            icon.classList.replace('fas', 'far');
+                            likeCount.textContent = `${data.likes_count} Likes`;
+                        }
+                    }
+                } catch (error) {
+                    console.error('Error:', error);
+                } finally {
+                    likeBtn.disabled = false;
+                }
+            }
+
+            async function addComment(postId, input) {
+                const comment = input.value.trim();
+                if (!comment) return;
+
+                try {
+                    const response = await fetch(`/community/add_comment/${postId}`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify({ comment: comment })
+                    });
+
+                    const data = await response.json();
+                    
+                    if (data.success) {
+                        // Clear input
+                        input.value = '';
+                        
+                        // Create new comment element
+                        const commentElement = document.createElement('div');
+                        commentElement.className = 'comment';
+                        commentElement.setAttribute('data-comment-id', data.comment._id);
+                        commentElement.innerHTML = `
+                            <img src="/static/uploads/${data.comment.author_image}" class="comment-avatar" alt="Profile">
+                            <div class="comment-content">
+                                <div class="comment-author">${data.comment.author_name}</div>
+                                <div class="comment-row">
+                                    <div class="comment-text">${data.comment.content}</div>
+                                    <div class="comment-actions">
+                                        <button class="comment-edit-btn icon-btn edit" title="Edit" onclick="editComment('${postId}', '${data.comment._id}')">
+                                            <i class="fas fa-pen"></i>
+                                        </button>
+                                        <button class="comment-delete-btn icon-btn delete" title="Delete" onclick="deleteComment('${postId}', '${data.comment._id}')">
+                                            <i class="fas fa-trash"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        `;
+                        
+                        // Add the new comment
+                        const commentsList = document.querySelector(`.comment-list[data-post-id="${postId}"]`);
+                        commentsList.insertBefore(commentElement, commentsList.firstChild);
+                        
+                        // Update comment count
+                        const commentBtn = document.querySelector(`.comment-btn[onclick="toggleComments('${postId}')"] span`);
+                        const currentCount = parseInt(commentBtn.textContent);
+                        commentBtn.textContent = `${currentCount + 1} Comments`;
+                    } else {
+                        throw new Error(data.message || 'Failed to add comment');
+                    }
+                } catch (error) {
+                    console.error('Error:', error);
+                    Swal.fire({
+                        title: 'Error!',
+                        text: error.message || 'Failed to add comment',
+                        icon: 'error'
+                    });
+                }
+            }
+
+            function handleCommentKeypress(event, postId, input) {
+                if (event.key === 'Enter') {
+                    event.preventDefault();
+                    addComment(postId, input);
+                }
+            }
+
+            function toggleComments(postId) {
+                const commentsSection = document.querySelector(`.comments-section[data-post-id="${postId}"]`);
+                if (commentsSection) {
+                    const isHidden = commentsSection.style.display === 'none';
+                    commentsSection.style.display = isHidden ? 'block' : 'none';
+                }
+            }
+
+            function toggleMenu(postId) {
+                const menu = document.getElementById(`menu-${postId}`);
+                const allMenus = document.querySelectorAll('.menu-dropdown');
+                
+                // Close all other menus
+                allMenus.forEach(m => {
+                    if (m.id !== `menu-${postId}`) {
+                        m.classList.remove('show');
+                    }
+                });
+                
+                menu.classList.toggle('show');
+            }
+
+            function deletePost(postId) {
+                Swal.fire({
+                    title: 'Delete Post?',
+                    text: 'Are you sure you want to delete this post?',
+                    icon: 'warning',
+                    showCancelButton: true,
+                    confirmButtonColor: '#d33',
+                    cancelButtonColor: '#3085d6',
+                    confirmButtonText: 'Yes, delete it!'
+                }).then(async (result) => {
+                    if (result.isConfirmed) {
+                        try {
+                            const response = await fetch(`/community/delete_post/${postId}`, {
+                                method: 'DELETE'
+                            });
+                            
+                            const data = await response.json();
+                            
+                            if (data.success) {
+                                const postElement = document.querySelector(`.post-card[data-post-id="${postId}"]`);
+                                postElement.style.animation = 'fadeOut 0.3s ease';
+                                setTimeout(() => {
+                                    postElement.remove();
+                                }, 300);
+                                
+                                Swal.fire({
+                                    title: 'Deleted!',
+                                    text: 'Your post has been deleted.',
+                                    icon: 'success',
+                                    timer: 1500,
+                                    showConfirmButton: false
+                                });
+                            } else {
+                                throw new Error(data.message || 'Failed to delete post');
+                            }
+                        } catch (error) {
+                            console.error('Error:', error);
+                            Swal.fire({
+                                title: 'Error!',
+                                text: error.message || 'Failed to delete post',
+                                icon: 'error'
+                            });
+                        }
+                    }
+                });
+            }
+
+            // Close menu when clicking outside
+            $(document).on('click', function(e) {
+                if (!$(e.target).closest('.post-menu').length) {
+                    $('.post-menu-dropdown').removeClass('show');
+                }
+            });
+
+            // Add fadeOut animation
+            const style = document.createElement('style');
+            style.textContent = `
+                @keyframes fadeOut {
+                    from { opacity: 1; transform: translateY(0); }
+                    to { opacity: 0; transform: translateY(-20px); }
+                }
+            `;
+            document.head.appendChild(style);
+
+            // Function to confirm and delete comment
+            function confirmDeleteComment(postId, commentId) {
+                Swal.fire({
+                    title: 'Delete Comment?',
+                    text: 'Are you sure you want to delete this comment?',
+                    icon: 'warning',
+                    showCancelButton: true,
+                    confirmButtonColor: '#DC2626',
+                    cancelButtonColor: '#6B7280',
+                    confirmButtonText: 'Delete',
+                    cancelButtonText: 'Cancel'
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        deleteComment(postId, commentId);
+                    }
+                });
+            }
+
+            // Function to delete comment
+            async function deleteComment(postId, commentId) {
+                try {
+                    const response = await fetch(`/community/delete_comment/${postId}/${commentId}`, {
+                        method: 'DELETE'
+                    });
+
+                    const data = await response.json();
+                    
+                    if (data.success) {
+                        // Find and remove the comment element
+                        const commentElement = document.querySelector(`.comment[data-comment-id="${commentId}"]`);
+                        if (commentElement) {
+                            commentElement.style.animation = 'fadeOut 0.3s ease';
+                            setTimeout(() => {
+                                commentElement.remove();
+                                
+                                // Update comment count
+                                const commentBtn = document.querySelector(`.comment-btn[data-post-id="${postId}"] span`);
+                                const currentText = commentBtn.textContent;
+                                const currentCount = parseInt(currentText);
+                                const newCount = Math.max(0, currentCount - 1);
+                                commentBtn.textContent = `${newCount} Comments`;
+
+                                // Show success message
+                                Swal.fire({
+                                    title: 'Deleted!',
+                                    text: 'Comment has been deleted.',
+                                    icon: 'success',
+                                    timer: 1500,
+                                    showConfirmButton: false
+                                });
+                            }, 300);
+                        }
+                    } else {
+                        throw new Error(data.message || 'Failed to delete comment');
+                    }
+                } catch (error) {
+                    console.error('Error:', error);
+                    Swal.fire({
+                        title: 'Error!',
+                        text: 'Failed to delete the comment.',
+                        icon: 'error'
+                    });
+                }
+            }
+
+            function togglePostMenu(postId) {
+                event.preventDefault();
+                event.stopPropagation();
+                const currentMenu = document.getElementById(`menu-${postId}`);
+                const allMenus = document.querySelectorAll('.menu-dropdown');
+                
+                allMenus.forEach(menu => {
+                    if (menu !== currentMenu) {
+                        menu.classList.remove('show');
+                    }
+                });
+                
+                currentMenu.classList.toggle('show');
+            }
+
+            // Close menus when clicking outside
+            document.addEventListener('click', function(e) {
+                if (!e.target.closest('.post-menu')) {
+                    document.querySelectorAll('.menu-dropdown').forEach(menu => {
+                        menu.classList.remove('show');
+                    });
+                }
+            });
+
+            async function editPost(postId) {
+                try {
+                    const postCard = document.querySelector(`.post-card[data-post-id="${postId}"]`);
+                    const contentElement = postCard.querySelector('.post-content p');
+                    const currentContent = contentElement.textContent.trim();
+                    
+                    const { value: newContent } = await Swal.fire({
+                        title: 'Edit Post',
+                        input: 'textarea',
+                        inputValue: currentContent,
+                        showCancelButton: true,
+                        inputValidator: (value) => {
+                            if (!value.trim()) {
+                                return 'Post content cannot be empty!';
+                            }
+                        }
+                    });
+                    
+                    if (newContent && newContent !== currentContent) {
+                        const response = await fetch(`/community/edit_post/${postId}`, {
+                            method: 'PUT',
+                            headers: {
+                                'Content-Type': 'application/json'
+                            },
+                            body: JSON.stringify({ content: newContent.trim() })
+                        });
+                        
+                        const data = await response.json();
+                        
+                        if (data.success) {
+                            contentElement.textContent = newContent;
+                            // Close any open menus
+                            document.querySelectorAll('.menu-dropdown').forEach(menu => {
+                                menu.classList.remove('show');
+                            });
+                            
+                            Swal.fire({
+                                title: 'Success!',
+                                text: 'Post updated successfully',
+                                icon: 'success',
+                                timer: 1500,
+                                showConfirmButton: false
+                            });
+                        } else {
+                            throw new Error(data.message || 'Failed to update post');
+                        }
+                    }
+                } catch (error) {
+                    console.error('Error:', error);
+                    Swal.fire({
+                        title: 'Error!',
+                        text: error.message || 'Failed to update post',
+                        icon: 'error'
+                    });
+                }
+            }
+
+            async function editComment(postId, commentId) {
+                try {
+                    const commentElement = document.querySelector(`.comment[data-comment-id="${commentId}"]`);
+                    const commentTextElement = commentElement.querySelector('.comment-text');
+                    const currentContent = commentTextElement.textContent.trim();
+                    
+                    const { value: newContent } = await Swal.fire({
+                        title: 'Edit Comment',
+                        input: 'textarea',
+                        inputValue: currentContent,
+                        showCancelButton: true,
+                        inputValidator: (value) => {
+                            if (!value.trim()) {
+                                return 'Comment cannot be empty!';
+                            }
+                        }
+                    });
+                    
+                    if (newContent && newContent !== currentContent) {
+                        const response = await fetch(`/community/edit_comment/${postId}/${commentId}`, {
+                            method: 'PUT',
+                            headers: {
+                                'Content-Type': 'application/json'
+                            },
+                            body: JSON.stringify({ content: newContent.trim() })
+                        });
+                        
+                        const data = await response.json();
+                        
+                        if (data.success) {
+                            commentTextElement.textContent = newContent;
+                            
+                            Swal.fire({
+                                title: 'Success!',
+                                text: 'Comment updated successfully',
+                                icon: 'success',
+                                timer: 1500,
+                                showConfirmButton: false
+                            });
+                        } else {
+                            throw new Error(data.message || 'Failed to update comment');
+                        }
+                    }
+                } catch (error) {
+                    console.error('Error:', error);
+                    Swal.fire({
+                        title: 'Error!',
+                        text: error.message || 'Failed to update comment',
+                        icon: 'error'
+                    });
+                }
+            }
+
+            document.addEventListener('DOMContentLoaded', function() {
+                // Close menus when clicking outside
+                document.addEventListener('click', function(e) {
+                    if (!e.target.closest('.post-menu')) {
+                        document.querySelectorAll('.menu-dropdown').forEach(menu => {
+                            menu.classList.remove('show');
+                        });
+                    }
+                });
+
+                // Initialize like buttons state
+                document.querySelectorAll('.like-btn').forEach(button => {
+                    const postId = button.dataset.postId;
+                    const icon = button.querySelector('i');
+                    if (icon.classList.contains('fas')) {
+                        button.classList.add('liked');
+                    }
+                });
+            });
+        </script>
+        <!--**********************************
+            Content body end
+        ***********************************-->
+        
+        
+        <!--**********************************
+            Footer start
+        ***********************************-->
+        <div class="footer">
+            <div class="copyright">
+                <p></p>
+            </div>
+        </div>
+        <!--**********************************
+            Footer end
+        ***********************************-->
+        </div>
+        <!--**********************************
+            Main wrapper end
+        ***********************************-->
+        
+        <!--**********************************
+            Scripts
+        ***********************************-->
+        <script src="{{ url_for('static', filename='admin/plugins/common/common.min.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/js/custom.min.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/js/settings.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/js/gleek.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/js/styleSwitcher.js') }}"></script>
+        
+        <!-- Chartjs -->
+        <script src="{{ url_for('static', filename='admin/plugins/chart.js/Chart.bundle.min.js') }}"></script>
+        <!-- Circle progress -->
+        <script src="{{ url_for('static', filename='admin/plugins/circle-progress/circle-progress.min.js') }}"></script>
+        <!-- Datamap -->
+        <script src="{{ url_for('static', filename='admin/plugins/d3v3/index.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/plugins/topojson/topojson.min.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/plugins/datamaps/datamaps.world.min.js') }}"></script>
+        <!-- Morrisjs -->
+        <script src="{{ url_for('static', filename='admin/plugins/raphael/raphael.min.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/plugins/morris/morris.min.js') }}"></script>
+        <!-- Pignose Calendar -->
+        <script src="{{ url_for('static', filename='admin/plugins/moment/moment.min.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/plugins/pg-calendar/js/pignose.calendar.min.js') }}"></script>
+        <!-- ChartistJS -->
+        <script src="{{ url_for('static', filename='admin/plugins/chartist/js/chartist.min.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/plugins/chartist-plugin-tooltips/js/chartist-plugin-tooltip.min.js') }}"></script>
+        
+        <script src="{{ url_for('static', filename='admin/js/dashboard/dashboard-1.js') }}"></script>
+        
+
+<!-- Add this at the end of the <body> section -->
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const socket = io();
+        const studentId = '{{ student._id }}';
+
+        socket.on('connect', function() {
+            console.log('Connected to WebSocket');
+            socket.emit('join', {room: studentId});
+        });
+
+        socket.on('new_notification', function(data) {
+            // Update the notification count and list
+            updateNotifications(data.notification);
+        });
+
+        function updateNotifications(newNotification) {
+            const notificationList = document.getElementById('notification-list');
+            const notificationCount = document.getElementById('notification-count');
+            const newNotificationsCount = document.getElementById('new-notifications-count');
+            const totalNotificationsCount = document.getElementById('total-notifications-count');
+
+            // Add the new notification to the list
+            const li = document.createElement('li');
+            li.className = 'notification-item';
+            li.innerHTML = `
+                <a href="${window.location.origin}/student/notifications">
+                    <div class="d-flex align-items-center">
+                        <div class="avatar">
+                            <i class="icon-bell"></i>
+                        </div>
+                        <div class="notification-content">
+                            <h6 class="notification-heading">${newNotification.title}</h6>
+                            <span class="notification-text">${newNotification.description.substring(0, 30)}...</span>
+                        </div>
+                    </div>
+                </a>
+            `;
+
+            // Insert the new notification at the top of the list
+            if (notificationList) {
+                notificationList.insertBefore(li, notificationList.firstChild);
+            }
+
+            // Update notification counts
+            if (notificationCount) {
+                const currentCount = parseInt(notificationCount.textContent) || 0;
+                notificationCount.textContent = currentCount + 1;
+            }
+
+            if (newNotificationsCount) {
+                const currentNewCount = parseInt(newNotificationsCount.textContent) || 0;
+                newNotificationsCount.textContent = currentNewCount + 1;
+            }
+
+            if (totalNotificationsCount) {
+                const currentTotalCount = parseInt(totalNotificationsCount.textContent) || 0;
+                totalNotificationsCount.textContent = currentTotalCount + 1;
+            }
+
+            // Show notification toast
+            Swal.fire({
+                toast: true,
+                position: 'top-end',
+                icon: 'info',
+                title: newNotification.title,
+                text: newNotification.description,
+                showConfirmButton: false,
+                timer: 3000
+            });
+        }
+    });
+</script>
+
+<!-- Add this modal HTML at the bottom of your body tag -->
+<div id="imageModal" class="modal">
+    <span class="modal-close">&times;</span>
+    <img class="modal-content" id="modalImage">
+</div>
+
+<div class="modal fade" id="compressionModal" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Processing Video</h5>
+            </div>
+            <div class="modal-body">
+                <div class="compression-info mb-3">
+                    <p>Original Size: <span id="originalSize">Calculating...</span></p>
+                    <p>Status: <span id="compressionStatus">Starting...</span></p>
+                </div>
+                <div class="compression-progress">
+                    <div class="progress mb-2" style="height: 20px;">
+                        <div class="progress-bar progress-bar-striped progress-bar-animated bg-primary" 
+                             role="progressbar" style="width: 0%" 
+                             aria-valuenow="0" aria-valuemin="0" aria-valuemax="100">
+                            <span class="progress-text">0%</span>
+                        </div>
+                    </div>
+                    <div class="progress-label text-center">Preparing video...</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

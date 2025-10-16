@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    
+    <!-- theme meta -->
+    <meta name="theme-name" content="quixlab" />
+  
+    <title>Scholarch</title>
+ <!-- Favicon icon -->
+<link rel="icon" type="image/png" sizes="16x16" href="{{ url_for('static', filename='static/admin/images/favicon.png') }}">
+<!-- Pignose Calendar -->
+<link href="{{ url_for('static', filename='static/admin/plugins/pg-calendar/css/pignose.calendar.min.css') }}" rel="stylesheet">
+<!-- Chartist -->
+<link rel="stylesheet" href="{{ url_for('static', filename='admin/plugins/chartist/css/chartist.min.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='admin/plugins/chartist-plugin-tooltips/css/chartist-plugin-tooltip.css') }}">
+<!-- Custom Stylesheet -->
+<link href="{{ url_for('static', filename='admin/css/style.css') }}" rel="stylesheet">
+
+<!-- Add this in the <head> section -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.0.1/socket.io.js"></script>
+
+<!-- Add this line for Font Awesome -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+
+</head>
+
+<style>
+    .error {
+        color: red;
+        font-size: 0.875em;
+    }
+    /* Container for profile picture and edit icon */
+.profile-pic-container {
+    position: relative; /* Relative positioning for absolute positioning of the icon */
+    display: inline-block; /* Ensures the container fits around the profile picture */
+}
+
+/* Profile picture styling */
+.profile-pic {
+    display: block; /* Ensures the image takes up space in its container */
+    width: 80px; /* Fixed width */
+    height: 80px; /* Fixed height */
+    object-fit: cover; /* Ensures the image covers the container without stretching */
+    border-radius: 50%; /* Makes the image circular */
+}
+
+/* Edit icon styling */
+.edit-icon {
+    position: absolute; /* Position the icon absolutely within the container */
+    top: 50%; /* Center vertically */
+    left: 50%; /* Center horizontally */
+    transform: translate(-50%, -50%); /* Center the icon */
+    opacity: 0; /* Hide the icon by default */
+    transition: opacity 0.3s ease; /* Smooth transition for visibility */
+    width: 30px; /* Fixed width for the icon container */
+    height: 30px; /* Fixed height for the icon container */
+    display: flex; /* Flexbox to center the icon inside the container */
+    align-items: center; /* Center the icon vertically */
+    justify-content: center; /* Center the icon horizontally */
+}
+
+/* Show the edit icon when hovering over the profile picture container */
+.profile-pic-container:hover .edit-icon {
+    opacity: 1; /* Show the icon on hover */
+}
+
+.edit-icon button {
+    background-color: rgba(255, 255, 255, 0.8); /* Semi-transparent background */
+    border: none; /* Remove border */
+    border-radius: 50%; /* Round button */
+    padding: 0; /* Remove padding */
+    width: 100%; /* Fill container width */
+    height: 100%; /* Fill container height */
+}
+
+.edit-icon i {
+    font-size: 16px; /* Adjust icon size */
+    color: #000; /* Set icon color */
+}
+
+.notification-list {
+    max-height: 300px;
+    overflow-y: auto;
+}
+.notification-item {
+    padding: 10px;
+    border-bottom: 1px solid #e9ecef;
+}
+.notification-item:last-child {
+    border-bottom: none;
+}
+.notification-item:hover {
+    background-color: #f8f9fa;
+}
+.avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: #e9ecef;
+    margin-right: 15px;
+}
+.avatar i {
+    font-size: 20px;
+    color: #6c757d;
+}
+.dropdown-content-footer {
+    padding: 10px;
+    text-align: center;
+}
+.view-all-link {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+    color: #333;
+    font-weight: bold;
+}
+.view-all-text {
+    margin-right: 10px;
+}
+.view-all-arrow {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background-color: #007bff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.view-all-arrow i {
+    color: white;
+    font-size: 14px;
+}
+.view-all-link:hover .view-all-arrow {
+    background-color: #0056b3;
+}
+
+.card {
+    border: none;
+    box-shadow: 0 0 20px rgba(0,0,0,0.08);
+    border-radius: 15px;
+}
+
+.card-body {
+    padding: 2rem;
+}
+
+.badge {
+    font-weight: 500;
+    letter-spacing: 0.5px;
+}
+
+.bg-light {
+    background-color: #f8f9fa !important;
+}
+
+.rounded-pill {
+    border-radius: 50rem !important;
+}
+
+.fw-bold {
+    font-weight: 600 !important;
+}
+
+.me-2 {
+    margin-right: 0.5rem !important;
+}
+
+.me-3 {
+    margin-right: 1rem !important;
+}
+
+.btn-lg {
+    padding: 0.75rem 1.5rem;
+    font-size: 1rem;
+}
+
+.btn-primary {
+    transition: all 0.3s ease;
+}
+
+.btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(78, 115, 223, 0.25);
+}
+
+.bg-gradient-primary {
+    background: linear-gradient(45deg, #4e73df, #224abe);
+}
+
+.bg-gradient-success {
+    background: linear-gradient(45deg, #1cc88a, #13855c);
+}
+
+.bg-gradient-info {
+    background: linear-gradient(45deg, #36b9cc, #258391);
+}
+
+.card {
+    transition: transform 0.2s;
+}
+
+.card:hover {
+    transform: translateY(-5px);
+}
+
+.list-group-item {
+    transition: background-color 0.2s;
+}
+
+.list-group-item:hover {
+    background-color: #f8f9fa !important;
+}
+
+.rounded-circle {
+    width: 40px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* Parent Header Styles */
+.parent-header {
+    background-color: #f8f9fa;
+    padding: 1rem 0;
+    border-bottom: 1px solid #dee2e6;
+    margin-bottom: 2rem;
+}
+
+.parent-info {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.parent-icon {
+    font-size: 1.5rem;
+    color: #0d6efd;
+}
+
+.logout-btn {
+    margin-left: auto;
+}
+
+.parent-details {
+    display: flex;
+    flex-direction: column;
+}
+
+.parent-name {
+    font-weight: 600;
+    color: #2c3e50;
+    margin-bottom: 0.25rem;
+}
+
+.parent-email {
+    color: #6c757d;
+    font-size: 0.875rem;
+}
+
+</style>
+
+<body>
+
+    <!--*******************
+        Preloader start
+    ********************-->
+    <div id="preloader">
+        <div class="loader">
+            <svg class="circular" viewBox="25 25 50 50">
+                <circle class="path" cx="50" cy="50" r="20" fill="none" stroke-width="3" stroke-miterlimit="10" />
+            </svg>
+        </div>
+    </div>
+    <!--*******************
+        Preloader end
+    ********************-->
+
+
+
+    <!--**********************************
+        Main wrapper start
+    ***********************************-->
+    <div id="main-wrapper">
+<!-- 
+        {% include 'parent/parent_header.html' %} -->
+
+        <!--**********************************
+            Content body start
+        ***********************************-->
+       <div class="content-body">
+            <div class="container-fluid mt-3">
+                {% if selected_student and analysis_result and not analysis_result.get('error') %}
+                    <div class="row">
+                        <!-- Student Profile Card -->
+                        <div class="col-lg-4">
+                            <div class="card">
+                                <div class="card-body">
+                                    <div class="text-center position-relative">
+                                        <!-- Profile Picture with Border -->
+                                        <div class="position-relative d-inline-block mb-3">
+                                            <img src="{{ url_for('static', filename='uploads/' + (selected_student.profile_picture if selected_student.profile_picture else 'default.jpg')) }}" 
+                                                 class="rounded-circle profile-pic" 
+                                                 alt="Profile Picture"
+                                                 style="width: 150px; height: 150px; object-fit: cover; border: 4px solid #4e73df; box-shadow: 0 4px 8px rgba(0,0,0,0.1);">
+                                            <div class="position-absolute bottom-0 end-0 bg-success rounded-circle p-1" 
+                                                 style="width: 20px; height: 20px; right: 10px; bottom: 10px;"></div>
+                                        </div>
+
+                                        <!-- Student Name and Info -->
+                                        <h3 class="text-dark mb-2" style="font-weight: 600;">{{ selected_student.name }}</h3>
+                                        <div class="mb-3">
+                                            <span class="badge bg-primary px-3 py-2 rounded-pill text-white">
+                                                Class {{ selected_student.class }} - {{ selected_student.division }}
+                                            </span>
+                                        </div>
+                                        <p class="text-muted mb-3">
+                                            <i class="fas fa-id-card me-2"></i> Admission No: {{ selected_student.adm_no }}
+                                        </p>
+
+                                        <!-- Divider -->
+                                        <hr class="my-4">
+
+                                        <!-- Student Details -->
+                                        <div class="text-start px-3">
+                                            <div class="d-flex align-items-center mb-3">
+                                                <div class="bg-light rounded-circle p-2 me-3">
+                                                    <i class="fas fa-user text-primary"></i>
+                                                </div>
+                                                <div>
+                                                    <small class="text-muted d-block">Roll Number</small>
+                                                    <span class="fw-bold">{{ selected_student.roll_no }}</span>
+                                                </div>
+                                            </div>
+                                            <div class="d-flex align-items-center mb-3">
+                                                <div class="bg-light rounded-circle p-2 me-3">
+                                                    <i class="fas fa-calendar text-primary"></i>
+                                                </div>
+                                                <div>
+                                                    <small class="text-muted d-block">Academic Year</small>
+                                                    <span class="fw-bold">2023-24</span>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <!-- Switch Student Button -->
+                                        <div class="mt-4">
+                                            <a href="{{ url_for('parent.select_child') }}" 
+                                               class="btn btn-primary btn-lg rounded-pill px-4 d-flex align-items-center justify-content-center mx-auto" 
+                                               style="max-width: 200px;">
+                                                <i class="fas fa-exchange-alt me-2"></i>
+                                                Switch Student
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Performance Overview Card -->
+                        <div class="col-lg-8">
+                            <div class="card">
+                                <div class="card-body">
+                                    <h4 class="card-title mb-4">
+                                        <i class="fas fa-chart-line text-primary me-2"></i>
+                                        Academic Performance Overview
+                                    </h4>
+                                    
+                                    <!-- Performance Metrics -->
+                                    <div class="row g-4 mb-4">
+                                        <div class="col-md-4">
+                                            <div class="card border-0 bg-gradient-primary h-100">
+                                                <div class="card-body p-4">
+                                                    <div class="d-flex align-items-center mb-3">
+                                                        <div class="rounded-circle bg-white p-2 me-3">
+                                                            <i class="fas fa-calendar-check text-primary"></i>
+                                                        </div>
+                                                        <h6 class="text-white mb-0">Attendance</h6>
+                                                    </div>
+                                                    <h2 class="text-white mb-2">{{ analysis_result.attendance_rate }}%</h2>
+                                                    <div class="d-flex align-items-center text-white-50">
+                                                        <i class="fas fa-clock me-1"></i>
+                                                        <small>Total Days: {{ analysis_result.total_days }}</small>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        
+                                        <div class="col-md-4">
+                                            <div class="card border-0 bg-gradient-success h-100">
+                                                <div class="card-body p-4">
+                                                    <div class="d-flex align-items-center mb-3">
+                                                        <div class="rounded-circle bg-white p-2 me-3">
+                                                            <i class="fas fa-tasks text-success"></i>
+                                                        </div>
+                                                        <h6 class="text-white mb-0">Assignments</h6>
+                                                    </div>
+                                                    <h2 class="text-white mb-2">{{ analysis_result.avg_assignment_score }}%</h2>
+                                                    <div class="d-flex align-items-center text-white-50">
+                                                        <i class="fas fa-file-alt me-1"></i>
+                                                        <small>Total: {{ analysis_result.total_assignments }}</small>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        
+                                        <div class="col-md-4">
+                                            <div class="card border-0 bg-gradient-info h-100">
+                                                <div class="card-body p-4">
+                                                    <div class="d-flex align-items-center mb-3">
+                                                        <div class="rounded-circle bg-white p-2 me-3">
+                                                            <i class="fas fa-graduation-cap text-info"></i>
+                                                        </div>
+                                                        <h6 class="text-white mb-0">Exams</h6>
+                                                    </div>
+                                                    <h2 class="text-white mb-2">{{ analysis_result.avg_exam_score }}%</h2>
+                                                    <div class="d-flex align-items-center text-white-50">
+                                                        <i class="fas fa-pen me-1"></i>
+                                                        <small>Total: {{ analysis_result.total_exams }}</small>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Performance Status -->
+                                    <div class="mb-4">
+                                        <h5 class="d-flex align-items-center">
+                                            <i class="fas fa-chart-bar text-primary me-2"></i>
+                                            Overall Performance Status
+                                        </h5>
+                                        <div class="p-4 rounded-3 bg-light border">
+                                            <div class="d-flex align-items-center">
+                                                <div class="rounded-circle bg-{{ analysis_result.performance_status.color }} p-3 me-3">
+                                                    <i class="fas fa-star text-white"></i>
+                                                </div>
+                                                <div>
+                                                    <h6 class="mb-1">{{ analysis_result.performance_status.level }}</h6>
+                                                    <p class="text-muted mb-0 small">Based on overall academic performance</p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Suggestions -->
+                                    <div>
+                                        <h5 class="d-flex align-items-center">
+                                            <i class="fas fa-lightbulb text-warning me-2"></i>
+                                            Suggestions for Improvement
+                                        </h5>
+                                        <div class="list-group">
+                                            {% for suggestion in analysis_result.suggestions %}
+                                            <div class="list-group-item border-0 bg-light mb-2 rounded-3">
+                                                <div class="d-flex">
+                                                    <div class="me-3">
+                                                        <div class="rounded-circle bg-white p-2">
+                                                            <i class="fas fa-check text-success"></i>
+                                                        </div>
+                                                    </div>
+                                                    <div>
+                                                        {{ suggestion }}
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            {% endfor %}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Pending Fees Section -->
+                    {% if fees %}
+                    <div class="row mt-4">
+                        <div class="col-12">
+                            <div class="card">
+                                <div class="card-body">
+                                    <h4 class="card-title">Pending Fees</h4>
+                                    <div class="table-responsive">
+                                        <table class="table table-striped">
+                                            <thead>
+                                                <tr>
+                                                    <th>Fee Type</th>
+                                                    <th>Amount</th>
+                                                    <th>Due Date</th>
+                                                    <th>Status</th>
+                                                    <th>Action</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                {% for fee in fees %}
+                                                <tr>
+                                                    <td>{{ fee.fee_type }}</td>
+                                                    <td>₹{{ fee.amount }}</td>
+                                                    <td>{{ fee.due_date.strftime('%d-%m-%Y') if fee.due_date else 'N/A' }}</td>
+                                                    <td>
+                                                        <span class="badge badge-{{ 'warning' if fee.days_until_due <= 7 else 'info' }}">
+                                                            {{ fee.days_until_due }} days left
+                                                        </span>
+                                                    </td>
+                                                    <td>
+                                                        <a href="{{ url_for('parent.pay_fees', fee_id=fee._id) }}" class="btn btn-primary btn-sm">
+                                                            Pay Now
+                                                        </a>
+                                                    </td>
+                                                </tr>
+                                                {% endfor %}
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+                {% else %}
+                    <div class="row">
+                        <div class="col-12">
+                            <div class="card">
+                                <div class="card-body text-center">
+                                    <h3>Please select a student to view their dashboard</h3>
+                                    <a href="{{ url_for('parent.select_child') }}" class="btn btn-primary mt-3">
+                                        <i class="fas fa-exchange-alt mr-2"></i> Switch Student
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                {% endif %}
+
+                <!-- Quick Actions Grid -->
+                <div class="row mt-4">
+                    <div class="col-lg-3 col-md-6">
+                        <div class="card">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <h4 class="card-title text-primary">Attendance</h4>
+                                        <p class="text-muted mb-0">View Attendance</p>
+                                    </div>
+                                    <div class="text-primary">
+                                        <i class="fas fa-calendar fa-3x opacity-50"></i>
+                                    </div>
+                                </div>
+                                <a href="{{ url_for('parent.parent_attendance', student_id=selected_student._id if selected_student else '') }}" class="btn btn-primary btn-sm mt-3">
+                                    Check Attendance
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-lg-3 col-md-6">
+                        <div class="card">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <h4 class="card-title text-success">Leave Requests</h4>
+                                        <p class="text-muted mb-0">Submit Leave Request</p>
+                                    </div>
+                                    <div class="text-success">
+                                        <i class="fas fa-calendar-minus fa-3x opacity-50"></i>
+                                    </div>
+                                </div>
+                                <a href="{{ url_for('parent.parent_leave', student_id=selected_student._id if selected_student else '') }}" class="btn btn-success btn-sm mt-3">
+                                    Request Leave
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-lg-3 col-md-6">
+                        <div class="card">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <h4 class="card-title text-info">Exam Results</h4>
+                                        <p class="text-muted mb-0">View Results</p>
+                                    </div>
+                                    <div class="text-info">
+                                        <i class="fas fa-graduation-cap fa-3x opacity-50"></i>
+                                    </div>
+                                </div>
+                                <a href="{{ url_for('parent.parent_exam_results', student_id=selected_student._id if selected_student else '') }}" class="btn btn-info btn-sm mt-3">
+                                    View Results
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-lg-3 col-md-6">
+                        <div class="card">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <h4 class="card-title text-warning">Events</h4>
+                                        <p class="text-muted mb-0">School Events</p>
+                                    </div>
+                                    <div class="text-warning">
+                                        <i class="fa fa-calendar fa-3x opacity-50"></i>
+                                    </div>
+                                </div>
+                                <a href="{{ url_for('parent.parent_events', student_id=selected_student._id if selected_student else '') }}" class="btn btn-warning btn-sm mt-3">
+                                    View Events
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- #/ container -->
+        </div>
+
+        <!-- Add this script before the closing body tag -->
+        <script>
+        // Update current time
+        function updateTime() {
+            const now = new Date();
+            const timeString = now.toLocaleTimeString();
+            document.getElementById('current-time').textContent = timeString;
+        }
+
+        // Update time every second
+        setInterval(updateTime, 1000);
+        updateTime(); // Initial call
+        </script> 
+        <!--**********************************
+            Content body end
+        ***********************************-->
+        
+        
+         <!-- Footer start -->
+         <div class="footer">
+            <div class="copyright">
+                <p>&copy; Scholarch</p>
+            </div>
+        </div>
+        <!-- Footer end -->
+        </div>
+        <!--**********************************
+            Main wrapper end
+        ***********************************-->
+        
+        <!--**********************************
+            Scripts
+        ***********************************-->
+        <script src="{{ url_for('static', filename='admin/plugins/common/common.min.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/js/custom.min.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/js/settings.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/js/gleek.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/js/styleSwitcher.js') }}"></script>
+        
+        <!-- Chartjs -->
+        <script src="{{ url_for('static', filename='admin/plugins/chart.js/Chart.bundle.min.js') }}"></script>
+        <!-- Circle progress -->
+        <script src="{{ url_for('static', filename='admin/plugins/circle-progress/circle-progress.min.js') }}"></script>
+        <!-- Datamap -->
+        <script src="{{ url_for('static', filename='admin/plugins/d3v3/index.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/plugins/topojson/topojson.min.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/plugins/datamaps/datamaps.world.min.js') }}"></script>
+        <!-- Morrisjs -->
+        <script src="{{ url_for('static', filename='admin/plugins/raphael/raphael.min.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/plugins/morris/morris.min.js') }}"></script>
+        <!-- Pignose Calendar -->
+        <script src="{{ url_for('static', filename='admin/plugins/moment/moment.min.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/plugins/pg-calendar/js/pignose.calendar.min.js') }}"></script>
+        <!-- ChartistJS -->
+        <script src="{{ url_for('static', filename='admin/plugins/chartist/js/chartist.min.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/plugins/chartist-plugin-tooltips/js/chartist-plugin-tooltip.min.js') }}"></script>
+        
+        <script src="{{ url_for('static', filename='admin/js/dashboard/dashboard-1.js') }}"></script>
+
+        
+
+
+
+
+
+
+
+
+
+

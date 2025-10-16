@@ -1,0 +1,93 @@
+@startuml
+skinparam sequenceMessageAlign center
+
+' Define actors and participants
+actor Student
+actor Teacher
+actor Parent
+actor Admin
+participant Scholarch
+participant MongoDB
+participant PaymentGateway
+participant EmailService
+participant MLModel
+
+' Sequence diagram
+== Authentication ==
+Student -> Scholarch: Login
+activate Scholarch
+Scholarch -> MongoDB: Validate credentials
+MongoDB --> Scholarch: Credentials valid
+Scholarch --> Student: Login success
+deactivate Scholarch
+note right of Scholarch: State: Logged In
+
+== Attendance Management ==
+Student -> Scholarch: View attendance
+activate Scholarch
+Scholarch -> MongoDB: Fetch attendance
+MongoDB --> Scholarch: Attendance data
+Scholarch --> Student: Display attendance
+deactivate Scholarch
+note right of Scholarch: State: Viewing Data
+
+== Assignment Management ==
+Student -> Scholarch: Submit assignment
+activate Scholarch
+Scholarch -> MongoDB: Save assignment
+deactivate Scholarch
+
+Teacher -> Scholarch: Upload resource
+activate Scholarch
+Scholarch -> MongoDB: Save resource
+deactivate Scholarch
+
+Teacher -> Scholarch: Mark attendance
+activate Scholarch
+Scholarch -> MongoDB: Update attendance
+deactivate Scholarch
+
+Teacher -> Scholarch: Evaluate assignment
+activate Scholarch
+Scholarch -> MongoDB: Save evaluation
+deactivate Scholarch
+
+== Teacher Operations ==
+Teacher -> Scholarch: Login
+activate Scholarch
+Scholarch -> MongoDB: Validate credentials
+MongoDB --> Scholarch: Credentials valid
+Scholarch --> Teacher: Login success
+deactivate Scholarch
+
+Teacher -> Scholarch: View student performance
+activate Scholarch
+Scholarch -> MongoDB: Fetch performance
+MongoDB --> Scholarch: Performance data
+Scholarch --> Teacher: Display performance
+deactivate Scholarch
+
+== Payment Processing ==
+Parent -> Scholarch: Pay fees
+activate Scholarch
+Scholarch -> PaymentGateway: Process payment
+PaymentGateway --> Scholarch: Payment status
+Scholarch -> MongoDB: Update payment status
+deactivate Scholarch
+note right of Scholarch: State: Processing
+
+== Admin Operations ==
+Admin -> Scholarch: Manage users
+activate Scholarch
+Scholarch -> MongoDB: Update user data
+deactivate Scholarch
+
+Admin -> Scholarch: View reports
+activate Scholarch
+Scholarch -> MLModel: Generate analytics
+MLModel --> Scholarch: Analytics data
+Scholarch -> EmailService: Send notification
+EmailService --> Scholarch: Notification sent
+deactivate Scholarch
+
+@enduml 

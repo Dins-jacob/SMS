@@ -1,0 +1,790 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <link rel="icon" type="image/png" href="{{ url_for('static', filename='images/icon.png') }}">
+    <!-- theme meta -->
+    <meta name="theme-name" content="quixlab" />
+  
+    <title>Scholarch</title>
+ <!-- Favicon icon -->
+<link rel="icon" type="image/png" sizes="16x16" href="{{ url_for('static', filename='static/admin/images/favicon.png') }}">
+<!-- Pignose Calendar -->
+<link href="{{ url_for('static', filename='static/admin/plugins/pg-calendar/css/pignose.calendar.min.css') }}" rel="stylesheet">
+<!-- Chartist -->
+<link rel="stylesheet" href="{{ url_for('static', filename='admin/plugins/chartist/css/chartist.min.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='admin/plugins/chartist-plugin-tooltips/css/chartist-plugin-tooltip.css') }}">
+<!-- Custom Stylesheet -->
+<link href="{{ url_for('static', filename='admin/css/style.css') }}" rel="stylesheet">
+
+<!-- Add this in the head section -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11.0.19/dist/sweetalert2.min.css">
+
+<!-- Add DataTables CSS in head section -->
+<link rel="stylesheet" type="text/css" href="https://cdn.datatables.net/1.11.5/css/dataTables.bootstrap4.min.css">
+<link rel="stylesheet" type="text/css" href="https://cdn.datatables.net/buttons/2.2.2/css/buttons.bootstrap4.min.css">
+
+<!-- Add these styles in the existing <style> section or create one if it doesn't exist -->
+<style>
+    /* ... existing styles ... */
+    
+    /* Add these new styles */
+    .table td.description-cell {
+        max-width: 300px;
+        white-space: normal;
+        word-wrap: break-word;
+    }
+    
+    .action-buttons {
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+    }
+    
+    .action-buttons .btn {
+        width: 100%;
+    }
+</style>
+
+</head>
+
+<body>
+
+    <!--*******************
+        Preloader start
+    ********************-->
+    <div id="preloader">
+        <div class="loader">
+            <svg class="circular" viewBox="25 25 50 50">
+                <circle class="path" cx="50" cy="50" r="20" fill="none" stroke-width="3" stroke-miterlimit="10" />
+            </svg>
+        </div>
+    </div>
+    <!--*******************
+        Preloader end
+    ********************-->
+
+    
+    <!--**********************************
+        Main wrapper start
+    ***********************************-->
+    <div id="main-wrapper">
+
+       
+        {% include 'admin/admin_header.html' %}
+            <!--**********************************
+            Content body start
+        ***********************************-->
+        <div class="content-body">
+            <div class="container-fluid">
+                <div class="row">
+                    <div class="col-12">
+                        <div class="card">
+                            <div class="card-body">
+                                <h4 class="card-title">Manage Notifications</h4>
+                                <button type="button" class="btn btn-primary mb-3" data-toggle="modal" data-target="#newNotificationModal">
+                                    New Notification
+                                </button>
+                                <div class="table-responsive">
+                                    <table class="table table-striped table-bordered" id="notificationsTable">
+                                        <thead>
+                                            <tr>
+                                                <th>Title</th>
+                                                <th>Description</th>
+                                                <th>Applicability</th>
+                                                <th>Created At</th>
+                                                <th>Status</th>
+                                                <th>Actions</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="notificationsTableBody">
+                                            <!-- Notifications will be populated here -->
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- New Notification Modal -->
+            <div class="modal fade" id="newNotificationModal" tabindex="-1" role="dialog" aria-labelledby="newNotificationModalLabel" aria-hidden="true">
+                <div class="modal-dialog" role="document">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h5 class="modal-title" id="newNotificationModalLabel">New Notification</h5>
+                            <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                                <span aria-hidden="true">&times;</span>
+                            </button>
+                        </div>
+                        <div class="modal-body">
+                            <form id="newNotificationForm" enctype="multipart/form-data">
+                                <div class="form-group">
+                                    <label for="applicability">Applicability*</label>
+                                    <select class="form-control validate-field" id="applicability" name="applicability" required>
+                                        <option value="">Select Applicability</option>
+                                        <option value="all">All</option>
+                                        <option value="all_students">All Students</option>
+                                        <option value="class_specific">Class Specific</option>
+                                        <option value="teachers">Teachers</option>
+                                    </select>
+                                    <span class="text-danger validation-message" id="applicability-error"></span>
+                                </div>
+                                <div class="form-group" id="classSelectGroup" style="display: none;">
+                                    <label>Select Classes</label>
+                                    <div id="classButtons">
+                                        <!-- Class buttons will be populated here -->
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label for="title">Title*</label>
+                                    <input type="text" class="form-control validate-field" id="title" name="title" required minlength="3">
+                                    <span class="text-danger validation-message" id="title-error"></span>
+                                </div>
+                                <div class="form-group">
+                                    <label for="description">Description*</label>
+                                    <textarea class="form-control validate-field" id="description" name="description" rows="3" required minlength="10"></textarea>
+                                    <span class="text-danger validation-message" id="description-error"></span>
+                                </div>
+                                <div class="form-group">
+                                    <label for="file">Attachment (optional)</label>
+                                    <input type="file" class="form-control-file" id="file" name="file">
+                                </div>
+                            </form>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+                            <button type="button" class="btn btn-primary" id="saveNotification">Save Notification</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            
+            <!-- Edit Notification Modal -->
+            <div class="modal fade" id="editNotificationModal" tabindex="-1" role="dialog" aria-labelledby="editNotificationModalLabel" aria-hidden="true">
+                <div class="modal-dialog" role="document">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h5 class="modal-title" id="editNotificationModalLabel">Edit Notification</h5>
+                            <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                                <span aria-hidden="true">&times;</span>
+                            </button>
+                        </div>
+                        <div class="modal-body">
+                            <form id="editNotificationForm" enctype="multipart/form-data">
+                                <input type="hidden" id="editNotificationId" name="id">
+                                <div class="form-group">
+                                    <label for="editApplicability">Applicability*</label>
+                                    <select class="form-control validate-field" id="editApplicability" name="applicability" required>
+                                        <option value="">Select Applicability</option>
+                                        <option value="all">All</option>
+                                        <option value="all_students">All Students</option>
+                                        <option value="class_specific">Class Specific</option>
+                                        <option value="teachers">Teachers</option>
+                                    </select>
+                                    <span class="text-danger validation-message" id="editApplicability-error"></span>
+                                </div>
+                                <div class="form-group">
+                                    <label for="editTitle">Title*</label>
+                                    <input type="text" class="form-control validate-field" id="editTitle" name="title" required minlength="3">
+                                    <span class="text-danger validation-message" id="editTitle-error"></span>
+                                </div>
+                                <div class="form-group">
+                                    <label for="editDescription">Description*</label>
+                                    <textarea class="form-control validate-field" id="editDescription" name="description" rows="3" required minlength="10"></textarea>
+                                    <span class="text-danger validation-message" id="editDescription-error"></span>
+                                </div>
+                                <div class="form-group">
+                                    <label for="editFile">Attachment (optional)</label>
+                                    <input type="file" class="form-control-file" id="editFile" name="file">
+                                </div>
+                                <div class="form-group" id="editClassSelectGroup" style="display: none;">
+                                    <label>Select Classes</label>
+                                    <div id="editClassButtons">
+                                        <!-- Class buttons will be populated here -->
+                                    </div>
+                                    <span class="text-danger validation-message"></span>
+                                </div>
+                            </form>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+                            <button type="button" class="btn btn-primary" id="updateNotification">Update Notification</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        
+        <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+        <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.0.19/dist/sweetalert2.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.js"></script>
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.css">
+        <script>
+            $(document).ready(function() {
+                // Validation functions
+                function validateForm(formId) {
+                    let isValid = true;
+                    $(`#${formId} .validate-field`).each(function() {
+                        const field = $(this);
+                        const errorSpan = $(`#${field.attr('id')}-error`);
+                        
+                        if (!field.val()) {
+                            errorSpan.text('This field is required');
+                            isValid = false;
+                        } else if (field.attr('minlength') && field.val().length < parseInt(field.attr('minlength'))) {
+                            errorSpan.text(`Minimum ${field.attr('minlength')} characters required`);
+                            isValid = false;
+                        } else {
+                            errorSpan.text('');
+                        }
+                    });
+                    
+                    if (formId === 'newNotificationForm' || formId === 'editNotificationForm') {
+                        const applicability = $(`#${formId}`).find('[name="applicability"]').val();
+                        if (applicability === 'class_specific') {
+                            const selectedClasses = $(`.${formId === 'newNotificationForm' ? 'class-btn' : 'edit-class-btn'}.active`).length;
+                            if (selectedClasses === 0) {
+                                $(`#${formId === 'newNotificationForm' ? 'classButtons' : 'editClassButtons'}`).next('.validation-message').text('Please select at least one class');
+                                isValid = false;
+                            }
+                        }
+                    }
+                    
+                    return isValid;
+                }
+
+                // Enable/disable submit buttons based on validation
+                $('.validate-field').on('input change', function() {
+                    const formId = $(this).closest('form').attr('id');
+                    const submitButton = formId === 'newNotificationForm' ? '#saveNotification' : '#updateNotification';
+                    $(submitButton).prop('disabled', !validateForm(formId));
+                });
+
+                loadNotifications();
+            
+                function loadClasses() {
+        $.ajax({
+            url: "{{ url_for('admin.get_classess3') }}",
+            method: "GET",
+            success: function(classes) {
+                var classButtons = '';
+                classes.forEach(function(cls) {
+                    classButtons += '<button type="button" class="btn btn-outline-primary m-1 class-btn" data-id="' + cls.id + '">' + cls.name + '</button>';
+                });
+                $('#classButtons').html(classButtons);
+                
+                // Add click event for class buttons
+                $('.class-btn').click(function() {
+                    $(this).toggleClass('active');
+                });
+            },
+            error: function(xhr, status, error) {
+                console.error("Error loading classes:", error);
+                alert("Error loading classes. Please try again.");
+            }
+        });
+    }
+
+    loadClasses();
+
+    $('#applicability').change(function() {
+        if ($(this).val() === 'class_specific') {
+            $('#classSelectGroup').show();
+        } else {
+            $('#classSelectGroup').hide();
+        }
+    });
+
+    // Update the save notification handler with SweetAlert
+    $('#saveNotification').click(function() {
+        if (!validateForm('newNotificationForm')) return;
+        
+        var formData = new FormData($('#newNotificationForm')[0]);
+        
+        if (formData.get('applicability') === 'class_specific') {
+            var selectedClasses = $('.class-btn.active').map(function() {
+                return $(this).data('id');
+            }).get();
+            formData.set('class_ids', JSON.stringify(selectedClasses));
+        }
+
+        Swal.fire({
+            title: 'Creating Notification',
+            text: 'Please wait...',
+            allowOutsideClick: false,
+            showConfirmButton: false,
+            willOpen: () => {
+                Swal.showLoading();
+            }
+        });
+
+        $.ajax({
+            url: "{{ url_for('admin.create_notification') }}",
+            type: 'POST',
+            data: formData,
+            processData: false,
+            contentType: false,
+            success: function(response) {
+                if (response.success) {
+                    Swal.fire({
+                        icon: 'success',
+                        title: 'Success!',
+                        text: 'Notification created successfully'
+                    }).then(() => {
+                        $('#newNotificationModal').modal('hide');
+                        loadNotifications();
+                    });
+                } else {
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Error',
+                        text: response.message
+                    });
+                }
+            },
+            error: function() {
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Error',
+                    text: 'An error occurred while creating the notification.'
+                });
+            }
+        });
+    });
+
+    function loadNotifications() {
+        $.ajax({
+            url: '{{ url_for("admin.get_notifications") }}',
+            type: 'GET',
+            success: function(notifications) {
+                var tableBody = $('#notificationsTableBody');
+                tableBody.empty();
+                notifications.forEach(function(notification) {
+                    var applicabilityText = notification.applicability;
+                    if (notification.applicability === 'class_specific' && notification.class_names) {
+                        applicabilityText += '<br>Classes: ' + notification.class_names;
+                    }
+                    var viewButton = notification.has_file ? 
+                        '<button class="btn btn-sm btn-primary view-file" data-id="' + notification._id + '">View File</button>' : '';
+                    var row = '<tr>' +
+                        '<td>' + notification.title + '</td>' +
+                        '<td class="description-cell">' + notification.description + '</td>' +
+                        '<td>' + applicabilityText + '</td>' +
+                        '<td>' + notification.created_at + '</td>' +
+                        '<td>' + '<button class="btn btn-sm ' + 
+                        (notification.status ? 'btn-success' : 'btn-warning') + 
+                        ' toggle-status" data-id="' + notification._id + '">' +
+                        (notification.status ? 'Active' : 'Inactive') + '</button>'  + '</td>' +
+                        '<td>' +
+                        '<div class="action-buttons">' +
+                        (viewButton ? viewButton : '') +
+                        '<button class="btn btn-sm btn-info edit-notification" data-id="' + notification._id + '">Edit</button>' +
+                        '<button class="btn btn-sm btn-danger delete-notification" data-id="' + notification._id + '">Delete</button>' +
+                        '</div>' +
+                        '</td>' +
+                        '</tr>';
+                    tableBody.append(row);
+                });
+            },
+            error: function() {
+                alert('An error occurred while loading notifications.');
+            }
+        });
+    }
+
+                function loadClassesForEdit() {
+                    return new Promise((resolve, reject) => {
+                        $.ajax({
+                            url: "{{ url_for('admin.get_classess3') }}",
+                            method: "GET",
+                            success: function(classes) {
+                                var classButtons = '';
+                                classes.forEach(function(cls) {
+                                    classButtons += '<button type="button" class="btn btn-outline-primary m-1 edit-class-btn" data-id="' + cls.id + '">' + cls.name + '</button>';
+                                });
+                                $('#editClassButtons').html(classButtons);
+                                
+                                // Add click event for class buttons
+                                $('.edit-class-btn').click(function() {
+                                    $(this).toggleClass('active');
+                                    validateEditForm();
+                                });
+                                resolve();
+                            },
+                            error: function(xhr, status, error) {
+                                console.error("Error loading classes:", error);
+                                Swal.fire({
+                                    icon: 'error',
+                                    title: 'Error',
+                                    text: 'Error loading classes. Please try again.'
+                                });
+                                reject(error);
+                            }
+                        });
+                    });
+                }
+
+                $('#editApplicability').change(function() {
+                    if ($(this).val() === 'class_specific') {
+                        $('#editClassSelectGroup').show();
+                        if ($('#editClassButtons').children().length === 0) {
+                            loadClassesForEdit();
+                        }
+                    } else {
+                        $('#editClassSelectGroup').hide();
+                    }
+                    validateEditForm();
+                });
+
+                $(document).on('click', '.edit-notification', function() {
+                    var notificationId = $(this).data('id');
+                    
+                    // First load the classes
+                    loadClassesForEdit().then(() => {
+                        // Then fetch notification details
+                        $.ajax({
+                            url: "{{ url_for('admin.get_notification', notification_id='') }}" + notificationId,
+                            type: 'GET',
+                            success: function(notification) {
+                                $('#editNotificationId').val(notification._id);
+                                $('#editTitle').val(notification.title);
+                                $('#editDescription').val(notification.description);
+                                $('#editApplicability').val(notification.applicability);
+                                
+                                // Show/hide class selection based on applicability
+                                if (notification.applicability === 'class_specific') {
+                                    $('#editClassSelectGroup').show();
+                                    // Clear previous selections
+                                    $('.edit-class-btn').removeClass('active');
+                                    
+                                    // Set selected classes
+                                    if (notification.class_ids && notification.class_ids.length > 0) {
+                                        notification.class_ids.forEach(function(classId) {
+                                            $(`.edit-class-btn[data-id="${classId}"]`).addClass('active');
+                                        });
+                                    }
+                                } else {
+                                    $('#editClassSelectGroup').hide();
+                                }
+                                
+                                $('#editNotificationModal').modal('show');
+                                validateEditForm();
+                                originalValues = getFormValues($('#editNotificationForm'));
+                            },
+                            error: function() {
+                                Swal.fire({
+                                    icon: 'error',
+                                    title: 'Error',
+                                    text: 'An error occurred while fetching the notification details.'
+                                });
+                            }
+                        });
+                    }).catch(error => {
+                        console.error("Error in edit process:", error);
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'Error',
+                            text: 'An error occurred while preparing the edit form.'
+                        });
+                    });
+                });
+
+                // Disable update button initially
+                $('#updateNotification').prop('disabled', true);
+
+                // Add validation listeners for edit form
+                $('#editNotificationForm .validate-field').on('input change', function() {
+                    validateEditForm();
+                });
+
+                function validateEditForm() {
+                    let isValid = true;
+                    $('#editNotificationForm .validate-field').each(function() {
+                        const field = $(this);
+                        const errorSpan = $(`#${field.attr('id')}-error`);
+                        
+                        if (!field.val()) {
+                            errorSpan.text('This field is required');
+                            isValid = false;
+                        } else if (field.attr('minlength') && field.val().length < parseInt(field.attr('minlength'))) {
+                            errorSpan.text(`Minimum ${field.attr('minlength')} characters required`);
+                            isValid = false;
+                        } else {
+                            errorSpan.text('');
+                        }
+                    });
+
+                    // Validate class selection if applicable
+        if ($('#editApplicability').val() === 'class_specific') {
+                        const selectedClasses = $('.edit-class-btn.active').length;
+                        if (selectedClasses === 0) {
+                            $('#editClassButtons').next('.validation-message').text('Please select at least one class');
+                            isValid = false;
+                        } else {
+                            $('#editClassButtons').next('.validation-message').text('');
+                        }
+                    }
+
+                    $('#updateNotification').prop('disabled', !isValid);
+                    return isValid;
+    }
+
+    // Update the update notification handler with SweetAlert
+    $('#updateNotification').click(function() {
+        if (!validateEditForm()) return;
+
+        var formData = new FormData($('#editNotificationForm')[0]);
+        
+        // Add class IDs to formData if applicable
+        if (formData.get('applicability') === 'class_specific') {
+            var selectedClasses = $('.edit-class-btn.active').map(function() {
+                return $(this).data('id');
+            }).get();
+            
+            if (selectedClasses.length === 0) {
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Validation Error',
+                    text: 'Please select at least one class.'
+                });
+                return;
+            }
+            
+            formData.set('class_ids', JSON.stringify(selectedClasses));
+        }
+
+        // Check if any changes were made
+        const currentValues = getFormValues($('#editNotificationForm'));
+        const hasChanges = JSON.stringify(currentValues) !== JSON.stringify(originalValues);
+
+        if (!hasChanges) {
+            Swal.fire({
+                icon: 'info',
+                title: 'No Changes',
+                text: 'No changes were made to the notification.'
+            });
+            return;
+        }
+
+        Swal.fire({
+            title: 'Updating Notification',
+            text: 'Please wait...',
+            allowOutsideClick: false,
+            showConfirmButton: false,
+            willOpen: () => {
+                Swal.showLoading();
+            }
+        });
+
+        $.ajax({
+            url: "{{ url_for('admin.update_notification') }}",
+            type: 'POST',
+            data: formData,
+            processData: false,
+            contentType: false,
+            success: function(response) {
+                if (response.success) {
+                    Swal.fire({
+                        icon: 'success',
+                        title: 'Success!',
+                        text: 'Notification updated successfully'
+                    }).then(() => {
+                        $('#editNotificationModal').modal('hide');
+                        loadNotifications();
+                    });
+                } else {
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Error',
+                        text: response.message || 'Failed to update notification'
+                    });
+                }
+            },
+            error: function() {
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Error',
+                    text: 'An error occurred while updating the notification.'
+                });
+            }
+        });
+    });
+
+    // Update delete notification handler with SweetAlert
+    $(document).on('click', '.delete-notification', function() {
+        var notificationId = $(this).data('id');
+        
+        Swal.fire({
+            title: 'Are you sure?',
+            text: "You won't be able to revert this!",
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#3085d6',
+            cancelButtonColor: '#d33',
+            confirmButtonText: 'Yes, delete it!'
+        }).then((result) => {
+            if (result.isConfirmed) {
+                Swal.fire({
+                    title: 'Deleting...',
+                    text: 'Please wait',
+                    allowOutsideClick: false,
+                    showConfirmButton: false,
+                    willOpen: () => {
+                        Swal.showLoading();
+                    }
+                });
+
+                $.ajax({
+                    url: '{{ url_for("admin.delete_notification") }}',
+                    type: 'POST',
+                    data: { id: notificationId },
+                    success: function(response) {
+                        if (response.success) {
+                            Swal.fire(
+                                'Deleted!',
+                                'Notification has been deleted.',
+                                'success'
+                            ).then(() => {
+                                loadNotifications();
+                            });
+                        } else {
+                            Swal.fire(
+                                'Error!',
+                                response.message,
+                                'error'
+                            );
+                        }
+                    },
+                    error: function() {
+                        Swal.fire(
+                            'Error!',
+                            'An error occurred while deleting the notification.',
+                            'error'
+                        );
+                    }
+                });
+            }
+        });
+    });
+
+    // Keep status toggle with toastr only
+    $(document).on('click', '.toggle-status', function() {
+        var notificationId = $(this).data('id');
+        var currentStatus = $(this).text() === 'Active';
+        
+        $.ajax({
+            url: '{{ url_for("admin.toggle_notification_status") }}',
+            type: 'POST',
+            data: { id: notificationId, status: !currentStatus },
+            success: function(response) {
+                if (response.success) {
+                    toastr.success(`Notification ${currentStatus ? 'deactivated' : 'activated'} successfully`);
+                    loadNotifications();
+                } else {
+                    toastr.error(response.message);
+                }
+            },
+            error: function() {
+                toastr.error('An error occurred while updating status');
+            }
+        });
+    });
+
+    // Initialize toastr options
+    toastr.options = {
+        "closeButton": true,
+        "progressBar": true,
+        "positionClass": "toast-top-right",
+        "timeOut": "3000"
+    };
+
+                // Add event listener for the "View File" button
+                $(document).on('click', '.view-file', function() {
+                    var notificationId = $(this).data('id');
+                    window.open('{{ url_for("admin.view_notification_file", notification_id="") }}' + notificationId, '_blank');
+                });
+
+    // Clear validation messages when modal is closed
+    $('#editNotificationModal').on('hidden.bs.modal', function() {
+        $('#editNotificationForm .validation-message').text('');
+        $('#editNotificationForm')[0].reset();
+        $('#editClassButtons').empty();
+        $('#editClassSelectGroup').hide();
+        originalValues = {};
+    });
+
+    // Update the getFormValues function to properly handle class selections
+    function getFormValues(form) {
+        const values = {};
+        form.find('input, textarea, select').each(function() {
+            values[this.name] = $(this).val();
+        });
+        
+        if ($('#editApplicability').val() === 'class_specific') {
+            values.selectedClasses = $('.edit-class-btn.active').map(function() {
+                return $(this).data('id');
+            }).get().sort().join(',');
+        }
+        return values;
+    }
+            });
+            </script>
+        <!--**********************************
+            Content body end
+        ***********************************-->
+        
+        
+        <!--**********************************
+            Footer start
+        ***********************************-->
+        <div class="footer">
+            <div class="copyright">
+                <p></p>
+            </div>
+        </div>
+        <!--**********************************
+            Footer end
+        ***********************************-->
+        </div>
+        <!--**********************************
+            Main wrapper end
+        ***********************************-->
+        
+        <!--**********************************
+            Scripts
+        ***********************************-->
+        <script src="{{ url_for('static', filename='admin/plugins/common/common.min.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/js/custom.min.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/js/settings.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/js/gleek.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/js/styleSwitcher.js') }}"></script>
+        
+        <!-- Chartjs -->
+        <script src="{{ url_for('static', filename='admin/plugins/chart.js/Chart.bundle.min.js') }}"></script>
+        <!-- Circle progress -->
+        <script src="{{ url_for('static', filename='admin/plugins/circle-progress/circle-progress.min.js') }}"></script>
+        <!-- Datamap -->
+        <script src="{{ url_for('static', filename='admin/plugins/d3v3/index.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/plugins/topojson/topojson.min.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/plugins/datamaps/datamaps.world.min.js') }}"></script>
+        <!-- Morrisjs -->
+        <script src="{{ url_for('static', filename='admin/plugins/raphael/raphael.min.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/plugins/morris/morris.min.js') }}"></script>
+        <!-- Pignose Calendar -->
+        <script src="{{ url_for('static', filename='admin/plugins/moment/moment.min.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/plugins/pg-calendar/js/pignose.calendar.min.js') }}"></script>
+        <!-- ChartistJS -->
+        <script src="{{ url_for('static', filename='admin/plugins/chartist/js/chartist.min.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/plugins/chartist-plugin-tooltips/js/chartist-plugin-tooltip.min.js') }}"></script>
+        
+        <script src="{{ url_for('static', filename='admin/js/dashboard/dashboard-1.js') }}"></script>
+        
+
+</body>
+
+</html>

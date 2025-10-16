@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <link rel="icon" type="image/png" href="{{ url_for('static', filename='images/icon.png') }}">
+    <!-- theme meta -->
+    <meta name="theme-name" content="quixlab" />
+  
+    <title>Scholarch</title>
+ <!-- Favicon icon -->
+<link rel="icon" type="image/png" sizes="16x16" href="{{ url_for('static', filename='static/admin/images/favicon.png') }}">
+<!-- Pignose Calendar -->
+<link href="{{ url_for('static', filename='static/admin/plugins/pg-calendar/css/pignose.calendar.min.css') }}" rel="stylesheet">
+<!-- Chartist -->
+<link rel="stylesheet" href="{{ url_for('static', filename='admin/plugins/chartist/css/chartist.min.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='admin/plugins/chartist-plugin-tooltips/css/chartist-plugin-tooltip.css') }}">
+<!-- Custom Stylesheet -->
+<link href="{{ url_for('static', filename='admin/css/style.css') }}" rel="stylesheet">
+<link href="{{ url_for('static', filename='admin/plugins/tables/css/datatable/dataTables.bootstrap4.min.css') }}" rel="stylesheet">
+
+<script src="https://code.jquery.com/jquery-3.6.3.js" integrity="sha256-nQLuAZGRRcILA+6dMBOvcRh5Pe310sBpanc6+QBmyVM="crossorigin="anonymous"></script>
+
+<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+</head>
+<style>
+        .card {
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+        }
+        .card-body {
+            flex: 1;
+        }
+</style>
+
+<body>
+
+    <!--*******************
+        Preloader start
+    ********************-->
+    <div id="preloader">
+        <div class="loader">
+            <svg class="circular" viewBox="25 25 50 50">
+                <circle class="path" cx="50" cy="50" r="20" fill="none" stroke-width="3" stroke-miterlimit="10" />
+            </svg>
+        </div>
+    </div>
+    <!--*******************
+        Preloader end
+    ********************-->
+
+    
+    <!--**********************************
+        Main wrapper start
+    ***********************************-->
+    <div id="main-wrapper">
+
+        
+       {% include 'admin/admin_header.html' %}
+
+     <!--**********************************
+    Content body start
+***********************************-->
+<div class="content-body">
+
+    <div class="container">
+        <div class="row mt-2">
+            <!-- Upload Students List Card -->
+            <div class="col-lg-4">
+                <div class="card">
+                    <div class="card-body">
+                        <h4 class="card-title">Upload New Students List</h4>
+                        <div class="basic-form">
+                            <form action="/upload" method="post" enctype="multipart/form-data">
+                                <div class="form-group">
+                                    <input type="file" id="file" name="file" class="form-control-file" accept=".xls,.xlsx,.csv" required>
+                                </div>
+                                <div class="d-flex justify-content-between">
+                                    <button type="submit" class="btn btn-primary">Upload</button>
+                                    <a href="{{ url_for('admin.download_student_template') }}" class="btn btn-secondary">
+                                        <i class="fa fa-file-excel-o"></i> Download Template
+                                    </a>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+    
+            <!-- Add New Student Card -->
+            <div class="col-lg-4">
+                <div class="card">
+                    <div class="card-body">
+                        <h4 class="card-title">Add New Student</h4>
+                        <div class="basic-form">
+                            <button class="btn btn-secondary" onclick="document.getElementById('addStudentModal').style.display='block'">Add Student</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+    
+            <!-- Send Bulk Email Card -->
+            <div class="col-lg-4">
+                <div class="card">
+                    <div class="card-body">
+                        <h4 class="card-title">Send Bulk Email</h4>
+                        <div class="basic-form">
+                            <form id="sendBulkMailForm" method="POST" action="{{ url_for('utils.send_bulk_mail') }}">
+                                <button type="submit" class="btn btn-primary">Send Bulk Email</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+
+    <div class="container-fluid mt-4">
+        <div class="row">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-body">
+                        <h4 class="card-title">Student Data Table</h4>
+                        <div class="table-responsive">
+                            <table id="studentTable" class="table table-striped table-bordered zero-configuration">
+                                <thead>
+                                    <tr>
+                                        <th>Sl No.</th>
+                                        <th>Admission No.</th>
+                                        <th>Name</th>
+                                        <th>Email</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for student in students %}
+                                    <tr>
+                                        <td>{{ loop.index }}</td> <!-- Serial Number -->
+                                        <td>{{ student.adm_no }}</td>
+                                        <td>{{ student.name }}</td>
+                                        <td>{{ student.email }}</td>
+                                        <td>
+                                            <button class="btn btn-sm {% if student.status == 'Active' %}btn-success{% else %}btn-danger{% endif %}">
+                                                {{ student.status }}
+                                            </button>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                                <tfoot>
+                                    <tr>
+                                        <th>Roll No.</th>
+                                        <th>Admission No.</th>
+                                        <th>Name</th>
+                                        <th>Email</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </tfoot>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+    <!-- #/ container -->
+</div>
+<div id="addStudentModal" class="modal">
+    <div class="modal-content">
+        <span class="close" onclick="document.getElementById('addStudentModal').style.display='none'">&times;</span>
+        <h4>Add New Student</h4>
+        <form id="addStudentForm" action="{{ url_for('admin.new_student_byform') }}" method="post">  
+            <div class="form-group">
+                <label for="adm_no">Admission No.:</label>
+                <input type="text" id="adm_no" name="adm_no" class="form-control">
+                <span id="admNoError" class="error"></span>
+            </div>
+            <div class="form-group">
+                <label for="roll_no">Roll No.:</label>
+                <input type="text" id="roll_no" name="roll_no" class="form-control">
+                <span id="rollNoError" class="error"></span>
+            </div>
+            <div class="form-group">
+                <label for="name">Name:</label>
+                <input type="text" id="name" name="name" class="form-control">
+                <span id="nameError" class="error"></span>
+            </div>
+            <div class="form-group">
+                <label for="class">Class:</label>
+                <input type="text" id="class" name="class" class="form-control">
+                <span id="classError" class="error"></span>
+            </div>
+            <div class="form-group">
+                <label for="division">Division:</label>
+                <input type="text" id="division" name="division" class="form-control">
+                <span id="divisionError" class="error"></span>
+            </div>
+            <div class="form-group">
+                <label for="email">Email:</label>
+                <input type="email" id="email" name="email" class="form-control">
+                <span id="emailError" class="error"></span>
+            </div>
+            <input type="hidden" id="status" name="status" value="Inactive">
+            <button type="submit" id="submitButton" class="btn btn-primary" disabled>Add Student</button>
+        </form>
+    </div>
+</div>
+
+<!-- Modal CSS -->
+<style>
+    .error {
+        color: red;
+        font-size: 12px;
+    }
+    .modal {
+        display: none;
+        position: fixed;
+        z-index: 1;
+        left: 0;
+        top: 0;
+        width: 100%;
+        height: 100%;
+        overflow: auto;
+        background-color: rgba(0, 0, 0, 0.4);
+        padding-top: 60px;
+    }
+    .modal-content {
+        background-color: #fefefe;
+        margin: 1% auto; /* Adjusted to center vertically */
+        padding: 20px;
+        border: 1px solid #888;
+        width: 50%; /* Adjusted width for a smaller modal */
+        max-width: 500px; /* Added max-width to constrain the size */
+        box-shadow: 0px 0px 10px rgba(0,0,0,0.2); /* Added shadow for better visibility */
+        border-radius: 8px; /* Optional: Rounded corners */
+    }
+    .close {
+        color: #aaa;
+        float: right;
+        font-size: 28px;
+        font-weight: bold;
+    }
+    .close:hover,
+    .close:focus {
+        color: black;
+        text-decoration: none;
+        cursor: pointer;
+    }
+</style>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script>
+    // Get the modal
+    var modal = document.getElementById('addStudentModal');
+
+    // When the user clicks anywhere outside of the modal, close it
+    window.onclick = function(event) {
+        if (event.target == modal) {
+            modal.style.display = "none";
+        }
+    }
+
+    // Enable or disable the submit button based on form validity
+    function enableSubmitButton() {
+        document.getElementById('submitButton').disabled = false;
+    }
+
+    function disableSubmitButton() {
+        document.getElementById('submitButton').disabled = true;
+    }
+
+    // Validate a field and show error messages
+    function validateField(fieldId, errorId, validationFn) {
+        var value = document.getElementById(fieldId).value;
+        var errorMessage = validationFn(value);
+        document.getElementById(errorId).innerHTML = errorMessage ? `<span class='error'>${errorMessage}</span>` : '';
+        return !errorMessage;
+    }
+
+    // Validation functions for each field
+    function validateAdmissionNo(admNo) {
+        if (admNo === "") {
+            return "Admission number is required";
+        }
+        return null;
+    }
+
+    function validateName(name) {
+        var nameRegex = /^[a-zA-Z]+(([',. -][a-zA-Z ])?[a-zA-Z])*$/;
+        if (name === "") {
+            return "Name is required";
+        } else if (!name.match(nameRegex)) {
+            return "Not a valid name";
+        }
+        return null;
+    }
+
+    function validateClass(classValue) {
+        var classRegex = /^[0-9]+$/; // Only numeric values
+        if (classValue === "") {
+            return "Class is required";
+        } else if (!classValue.match(classRegex)) {
+            return "Class must be numeric";
+        }
+        return null;
+    }
+
+    function validateDivision(division) {
+        var divisionRegex = /^[A-Z]$/; // Single uppercase letter
+        if (division === "") {
+            return "Division is required";
+        } else if (!division.match(divisionRegex)) {
+            return "Division must be a single uppercase letter (A-Z)";
+        }
+        return null;
+    }
+
+    function validateEmail(email) {
+        var emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        if (email === "") {
+            return "Email is required";
+        } else if (!email.match(emailRegex)) {
+            return "Not a valid email";
+        }
+        return null;
+    }
+
+    function validateRollNo(rollNo) {
+        var rollNoRegex = /^[0-9]+$/; // Only numeric values
+        if (rollNo === "") {
+            return "Roll number is required";
+        } else if (!rollNo.match(rollNoRegex)) {
+            return "Roll number must be numeric";
+        }
+        return null;
+    }
+
+    function validateForm() {
+        var isValid = true;
+
+        // Check if each field is valid
+        isValid &= validateField('adm_no', 'admNoError', validateAdmissionNo);
+        isValid &= validateField('roll_no', 'rollNoError', validateRollNo);
+        isValid &= validateField('name', 'nameError', validateName);
+        isValid &= validateField('class', 'classError', validateClass);
+        isValid &= validateField('division', 'divisionError', validateDivision);
+        isValid &= validateField('email', 'emailError', validateEmail);
+
+        // Check if each field is not empty
+        var isComplete = document.getElementById('adm_no').value !== "" &&
+                         document.getElementById('roll_no').value !== "" &&
+                         document.getElementById('name').value !== "" &&
+                         document.getElementById('class').value !== "" &&
+                         document.getElementById('division').value !== "" &&
+                         document.getElementById('email').value !== "";
+
+        // Enable or disable the submit button based on overall form validity and completeness
+        if (isValid && isComplete) {
+            enableSubmitButton();
+        } else {
+            disableSubmitButton();
+        }
+    }
+
+    function checkAdmNoExistence() {
+        var adm_no = document.getElementById('adm_no').value;
+
+        $.ajax({
+            type: 'POST',
+            url: '/check_adm_no',
+            data: { adm_no: adm_no },
+            success: function(response) {
+                if (response.exists) {
+                    $('#admNoError').html("<span class='error'>Admission number already exists</span>");
+                    disableSubmitButton();
+                } else {
+                    $('#admNoError').html(''); // Clear only if valid
+                    validateForm(); // Ensure submit button state is updated
+                }
+            },
+            error: function() {
+                $('#admNoError').html("<span class='error'>Error checking admission number</span>");
+                disableSubmitButton();
+            }
+        });
+    }
+
+    function checkEmailExistence() {
+        var email = document.getElementById('email').value;
+
+        $.ajax({
+            type: 'POST',
+            url: '/check_email',
+            data: { email: email },
+            success: function(response) {
+                if (response.exists) {
+                    $('#emailError').html("<span class='error'>Email already exists</span>");
+                    disableSubmitButton();
+                } else {
+                    $('#emailError').html(''); // Clear only if valid
+                    validateForm(); // Ensure submit button state is updated
+                }
+            },
+            error: function() {
+                $('#emailError').html("<span class='error'>Error checking email</span>");
+                disableSubmitButton();
+            }
+        });
+    }
+
+    // Attach validation to form fields for initial focus
+    $('#adm_no').on('focus', function() {
+        validateField('adm_no', 'admNoError', validateAdmissionNo);
+    });
+    $('#name').on('focus', function() {
+        validateField('name', 'nameError', validateName);
+    });
+    $('#class').on('focus', function() {
+        validateField('class', 'classError', validateClass);
+    });
+    $('#division').on('focus', function() {
+        validateField('division', 'divisionError', validateDivision);
+    });
+    $('#email').on('focus', function() {
+        validateField('email', 'emailError', validateEmail);
+    });
+
+    // Attach validation to form fields for input after initial focus
+    $('#adm_no').on('input', function() {
+        validateField('adm_no', 'admNoError', validateAdmissionNo);
+        if ($(this).val() !== "") { // Only check if the field is not empty
+            checkAdmNoExistence(); // Check admission number existence
+        } else {
+            $('#admNoError').html(''); // Clear if field is empty
+            validateForm();
+        }
+    });
+    $('#name').on('input', function() {
+        validateField('name', 'nameError', validateName);
+        validateForm();
+    });
+    $('#class').on('input', function() {
+        validateField('class', 'classError', validateClass);
+        validateForm();
+    });
+    $('#division').on('input', function() {
+        validateField('division', 'divisionError', validateDivision);
+        validateForm();
+    });
+    $('#email').on('input', function() {
+        validateField('email', 'emailError', validateEmail);
+        if ($(this).val() !== "") { // Only check if the field is not empty
+            checkEmailExistence(); // Check email existence
+        } else {
+            $('#emailError').html(''); // Clear if field is empty
+            validateForm();
+        }
+    });
+
+    // Initial form validation on page load and disable the submit button
+    disableSubmitButton();
+    $('#sendBulkMailForm').on('submit', function(e) {
+    e.preventDefault();
+    
+    Swal.fire({
+        title: 'Sending emails...',
+        text: 'Please wait',
+        allowOutsideClick: false,
+        didOpen: () => {
+            Swal.showLoading();
+        }
+    });
+
+    $.ajax({
+        url: '/send_bulk_mail',
+        method: 'POST',
+        data: $(this).serialize(),
+        success: function(response) {
+            Swal.close();
+            Swal.fire({
+                icon: response.status,
+                title: response.status === 'success' ? 'Success!' : 'Info',
+                text: response.message
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    location.reload();
+                }
+            });
+        },
+        error: function() {
+            Swal.close();
+            Swal.fire({
+                icon: 'error',
+                title: 'Oops...',
+                text: 'Something went wrong!'
+            });
+        }
+    });
+});
+
+// For adding a new student
+$('#addStudentForm').on('submit', function(e) {
+    e.preventDefault();
+    $.ajax({
+        url: '/new_student_byform',
+        method: 'POST',
+        data: $(this).serialize(),
+        success: function(response) {
+            if (response.success) {
+                Swal.fire({
+                    icon: 'success',
+                    title: 'Success!',
+                    text: response.message
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        location.reload();
+                    }
+                });
+            } else {
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Error',
+                    text: response.error
+                });
+            }
+        },
+        error: function() {
+            Swal.fire({
+                icon: 'error',
+                title: 'Oops...',
+                text: 'Something went wrong!'
+            });
+        }
+    });
+});
+</script>
+<!--**********************************
+    Content body end
+***********************************-->
+
+        
+        
+        <!--**********************************
+            Footer start
+        ***********************************-->
+        <div class="footer">
+            <div class="copyright">
+                <p></p>
+            </div>
+        </div>
+        <!--**********************************
+            Footer end
+        ***********************************-->
+        </div>
+        <!--**********************************
+            Main wrapper end
+        ***********************************-->
+        
+        <!--**********************************
+            Scripts
+        ***********************************-->
+        <script src="{{ url_for('static', filename='admin/plugins/common/common.min.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/js/custom.min.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/js/settings.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/js/gleek.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/js/styleSwitcher.js') }}"></script>
+        
+        <!-- Chartjs -->
+        <script src="{{ url_for('static', filename='admin/plugins/chart.js/Chart.bundle.min.js') }}"></script>
+        <!-- Circle progress -->
+        <script src="{{ url_for('static', filename='admin/plugins/circle-progress/circle-progress.min.js') }}"></script>
+        <!-- Datamap -->
+        <script src="{{ url_for('static', filename='admin/plugins/d3v3/index.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/plugins/topojson/topojson.min.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/plugins/datamaps/datamaps.world.min.js') }}"></script>
+        <!-- Morrisjs -->
+        <script src="{{ url_for('static', filename='admin/plugins/raphael/raphael.min.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/plugins/morris/morris.min.js') }}"></script>
+        <!-- Pignose Calendar -->
+        <script src="{{ url_for('static', filename='admin/plugins/moment/moment.min.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/plugins/pg-calendar/js/pignose.calendar.min.js') }}"></script>
+        <!-- ChartistJS -->
+        <script src="{{ url_for('static', filename='admin/plugins/chartist/js/chartist.min.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/plugins/chartist-plugin-tooltips/js/chartist-plugin-tooltip.min.js') }}"></script>
+        
+        <script src="{{ url_for('static', filename='admin/js/dashboard/dashboard-1.js') }}"></script>
+        
+        <script src="{{ url_for('static', filename='admin/plugins/tables/js/jquery.dataTables.min.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/plugins/tables/js/datatable/dataTables.bootstrap4.min.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/plugins/tables/js/datatable-init/datatable-basic.min.js') }}"></script>
+
+</body>
+
+</html>

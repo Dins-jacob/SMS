@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <link rel="icon" type="image/png" href="{{ url_for('static', filename='images/icon.png') }}">
+    <!-- theme meta -->
+    <meta name="theme-name" content="quixlab" />
+  
+    <title>Feedback Responses - Scholarch</title>
+ <!-- Favicon icon -->
+<link rel="icon" type="image/png" sizes="16x16" href="{{ url_for('static', filename='static/admin/images/favicon.png') }}">
+<!-- Pignose Calendar -->
+<link href="{{ url_for('static', filename='static/admin/plugins/pg-calendar/css/pignose.calendar.min.css') }}" rel="stylesheet">
+<!-- Chartist -->
+<link rel="stylesheet" href="{{ url_for('static', filename='admin/plugins/chartist/css/chartist.min.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='admin/plugins/chartist-plugin-tooltips/css/chartist-plugin-tooltip.css') }}">
+<!-- Custom Stylesheet -->
+<link href="{{ url_for('static', filename='admin/css/style.css') }}" rel="stylesheet">
+
+
+</head>
+
+<body>
+
+    <!--*******************
+        Preloader start
+    ********************-->
+    <div id="preloader">
+        <div class="loader">
+            <svg class="circular" viewBox="25 25 50 50">
+                <circle class="path" cx="50" cy="50" r="20" fill="none" stroke-width="3" stroke-miterlimit="10" />
+            </svg>
+        </div>
+    </div>
+    <!--*******************
+        Preloader end
+    ********************-->
+
+    
+    <!--**********************************
+        Main wrapper start
+    ***********************************-->
+    <div id="main-wrapper">
+
+       
+        {% include 'admin/admin_header.html' %}
+
+        <!--**********************************
+            Content body start
+        ***********************************-->
+        <div class="content-body">
+            <div class="container-fluid mt-3">
+                <div class="row">
+                    <div class="col-12">
+                        <div class="card">
+                            <div class="card-body">
+                                <h4 class="card-title">Feedback Responses</h4>
+                                <div class="container mt-4">
+                                    <h2>Feedback Responses</h2>
+                                    <div class="form-group">
+                                        <label for="classSelect">Select Class:</label>
+                                        <select id="classSelect" class="form-control">
+                                            <option value="">Select a class</option>
+                                            {% for class in classes %}
+                                                <option value="{{ class.class }}">{{ class.class }} {{ class.division }}</option>
+                                            {% endfor %}
+                                        </select>
+                                    </div>
+                                    <div id="feedbackSelectContainer" style="display: none;">
+                                        <div class="form-group">
+                                            <label for="feedbackSelect">Select Feedback:</label>
+                                            <select id="feedbackSelect" class="form-control"></select>
+                                        </div>
+                                    </div>
+                                    
+                                    <!-- Tabs navigation -->
+                                    <ul class="nav nav-tabs" id="responseTabs" role="tablist" style="display: none;">
+                                        <li class="nav-item">
+                                            <a class="nav-link active" id="table-tab" data-toggle="tab" href="#tableView" role="tab">Table View</a>
+                                        </li>
+                                        <li class="nav-item">
+                                            <a class="nav-link" id="formatted-tab" data-toggle="tab" href="#formattedView" role="tab">Formatted View</a>
+                                        </li>
+                                        <li class="nav-item">
+                                            <a class="nav-link" id="chart-tab" data-toggle="tab" href="#chartView" role="tab">Chart View</a>
+                                        </li>
+                                    </ul>
+                                    
+                                    <!-- Tab content -->
+                                    <div class="tab-content" id="responseTabContent" style="display: none;">
+                                        <div class="tab-pane fade show active" id="tableView" role="tabpanel">
+                                            <table id="responseTable" class="table table-striped">
+                                                <thead>
+                                                    <tr>
+                                                        <th>Name</th>
+                                                        <th>Admission No.</th>
+                                                        <th>Submitted On</th>
+                                                        <th>Actions</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody id="responseTableBody">
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                        <div class="tab-pane fade" id="formattedView" role="tabpanel">
+                                            <div id="formattedResponses" class="mt-4">
+                                                <h3>Formatted Responses</h3>
+                                                <div id="formattedResponsesContent"></div>
+                                            </div>
+                                        </div>
+                                        <div class="tab-pane fade" id="chartView" role="tabpanel">
+                                            <div id="chartResponses" class="mt-4">
+                                                <h3>Response Charts</h3>
+                                                <div id="chartResponsesContent"></div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!--**********************************
+            Content body end
+        ***********************************-->
+
+        <style>
+            .bg-gradient-primary {
+                background: linear-gradient(45deg, #4e73df, #224abe);
+            }
+            .bg-gradient-success {
+                background: linear-gradient(45deg, #1cc88a, #13855c);
+            }
+            .bg-gradient-warning {
+                background: linear-gradient(45deg, #f6c23e, #dd5e0a);
+            }
+            .hover-shadow-lg {
+                transition: all 0.3s ease;
+            }
+            .hover-shadow-lg:hover {
+                transform: translateY(-5px);
+                box-shadow: 0 1rem 3rem rgba(0,0,0,.175)!important;
+            }
+            .transition-300 {
+                transition: all 0.3s ease;
+            }
+            .response-details {
+                display: none;
+                margin-top: 10px;
+                padding: 10px;
+                border: 1px solid #ddd;
+                border-radius: 4px;
+            }
+        </style>
+        <script>
+            function setGreeting() {
+                var now = new Date();
+                var hour = now.getHours();
+                var greeting;
+                if (hour < 12) {
+                    greeting = "Good Morning";
+                } else if (hour < 18) {
+                    greeting = "Good Afternoon";
+                } else {
+                    greeting = "Good Evening";
+                }
+                document.getElementById('greeting').textContent = greeting + ", Admin!";
+            }
+            setGreeting();
+        </script>
+        <!--**********************************
+            Footer start
+        ***********************************-->
+        <div class="footer">
+            <div class="copyright">
+                <p></p>
+            </div>
+        </div>
+        <!--**********************************
+            Footer end
+        ***********************************-->
+        </div>
+        <!--**********************************
+            Main wrapper end
+        ***********************************-->
+        
+        <!--**********************************
+            Scripts
+        ***********************************-->
+        <script src="{{ url_for('static', filename='admin/plugins/common/common.min.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/js/custom.min.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/js/settings.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/js/gleek.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/js/styleSwitcher.js') }}"></script>
+        
+        <!-- Chartjs -->
+        <script src="{{ url_for('static', filename='admin/plugins/chart.js/Chart.bundle.min.js') }}"></script>
+        <!-- Circle progress -->
+        <script src="{{ url_for('static', filename='admin/plugins/circle-progress/circle-progress.min.js') }}"></script>
+        <!-- Datamap -->
+        <script src="{{ url_for('static', filename='admin/plugins/d3v3/index.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/plugins/topojson/topojson.min.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/plugins/datamaps/datamaps.world.min.js') }}"></script>
+        <!-- Morrisjs -->
+        <script src="{{ url_for('static', filename='admin/plugins/raphael/raphael.min.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/plugins/morris/morris.min.js') }}"></script>
+        <!-- Pignose Calendar -->
+        <script src="{{ url_for('static', filename='admin/plugins/moment/moment.min.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/plugins/pg-calendar/js/pignose.calendar.min.js') }}"></script>
+        <!-- ChartistJS -->
+        <script src="{{ url_for('static', filename='admin/plugins/chartist/js/chartist.min.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/plugins/chartist-plugin-tooltips/js/chartist-plugin-tooltip.min.js') }}"></script>
+        
+        <script src="{{ url_for('static', filename='admin/js/dashboard/dashboard-1.js') }}"></script>
+        
+
+        <script src="{{ url_for('static', filename='admin/js/feedback_responses.js') }}"></script>
+
+        <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.16.9/xlsx.full.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.23/jspdf.plugin.autotable.min.js"></script>
+        <script>
+        $(document).ready(function() {
+            $('#classSelect').change(function() {
+                var selectedClass = $(this).val();
+                if (selectedClass) {
+                    // Fetch feedbacks for the selected class
+                    $.get('/get_feedbacks_for_class', { class: selectedClass }, function(data) {
+                        var feedbackSelect = $('#feedbackSelect');
+                        feedbackSelect.empty();
+                        feedbackSelect.append('<option value="">Select a feedback</option>');
+                        $.each(data, function(index, feedback) {
+                            feedbackSelect.append('<option value="' + feedback._id + '">' + feedback.title + '</option>');
+                        });
+                        $('#feedbackSelectContainer').show();
+                    });
+                } else {
+                    $('#feedbackSelectContainer').hide();
+                    $('#responseTabs').hide();
+                    $('#responseTabContent').hide();
+                }
+            });
+
+            $('#feedbackSelect').change(function() {
+                var selectedClass = $('#classSelect').val();
+                var selectedFeedback = $(this).val();
+                if (selectedFeedback) {
+                    $.get('/get_student_responses', { 
+                        class: selectedClass,
+                        feedback_id: selectedFeedback 
+                    }, function(data) {
+                        updateTableView(data);
+                        updateFormattedView(data);
+                        updateChartView(data);
+                        $('#responseTabs').show();
+                        $('#responseTabContent').show();
+                    });
+                } else {
+                    $('#responseTabs').hide();
+                    $('#responseTabContent').hide();
+                }
+            });
+
+            function updateTableView(data) {
+                var responseTableBody = $('#responseTableBody');
+                responseTableBody.empty();
+                
+                $.each(data.students, function(index, student) {
+                    var row = '<tr>' +
+                        '<td>' + student.name + '</td>' +
+                        '<td>' + student.adm_no + '</td>' +
+                        '<td>' + (student.response ? student.response.submitted_at : 'Not submitted') + '</td>' +
+                        '<td>' + (student.response ? '<button class="btn btn-info btn-sm view-response" data-id="' + index + '">View</button>' : 'N/A') + '</td>' +
+                        '</tr>';
+                    responseTableBody.append(row);
+                });
+                
+                $('#responseTable').show();
+
+                // Add click event listener for view buttons
+                $('.view-response').click(function() {
+                    var studentIndex = $(this).data('id');
+                    var student = data.students[studentIndex];
+                    showResponseDetails(student);
+                });
+            }
+
+            function showResponseDetails(student) {
+                var modalBody = $('#responseModalBody');
+                modalBody.empty();
+
+                if (student.response) {
+                    var content = '<h5>' + student.name + ' (Adm No: ' + student.adm_no + ')</h5>';
+                    content += '<p><strong>Submitted at:</strong> ' + student.response.submitted_at + '</p>';
+                    content += '<hr>';
+
+                    student.response.question_responses.forEach(function(qr) {
+                        content += '<p><strong>' + qr.question + '</strong></p>';
+                        content += '<p>' + qr.response + '</p>';
+                        content += '<hr>';
+                    });
+
+                    modalBody.html(content);
+                } else {
+                    modalBody.html('<p>No response submitted.</p>');
+                }
+
+                $('#responseModal').modal('show');
+            }
+
+            function updateFormattedView(data) {
+                var formattedResponsesContent = $('#formattedResponsesContent');
+                formattedResponsesContent.empty();
+                
+                // Filter out students who haven't submitted a response
+                var submittedStudents = data.students.filter(student => student.response);
+                
+                if (submittedStudents.length === 0) {
+                    formattedResponsesContent.append('<p>No responses submitted yet.</p>');
+                    return;
+                }
+
+                // Add download buttons
+                var downloadButtons = `
+                    <div class="mb-3">
+                        <button id="downloadPDF" class="btn btn-primary mr-2">Download PDF</button>
+                        <button id="downloadExcel" class="btn btn-success">Download Excel</button>
+                    </div>
+                `;
+                formattedResponsesContent.append(downloadButtons);
+
+                // Create table structure
+                var tableHtml = '<table class="table table-bordered table-striped">';
+                
+                // Create header row
+                tableHtml += '<thead class="thead-dark"><tr>';
+                tableHtml += '<th>Sl No</th><th>Adm No</th><th>Name</th>';
+                
+                // Add question headers
+                var firstResponse = submittedStudents[0].response;
+                firstResponse.question_responses.forEach(function(qr) {
+                    tableHtml += '<th>' + qr.question + '</th>';
+                });
+                
+                tableHtml += '</tr></thead>';
+                
+                // Create table body
+                tableHtml += '<tbody>';
+                
+                submittedStudents.forEach(function(student, index) {
+                    tableHtml += '<tr>';
+                    tableHtml += '<td>' + (index + 1) + '</td>';
+                    tableHtml += '<td>' + student.adm_no + '</td>';
+                    tableHtml += '<td>' + student.name + '</td>';
+                    
+                    student.response.question_responses.forEach(function(qr) {
+                        tableHtml += '<td>' + qr.response + '</td>';
+                    });
+                    
+                    tableHtml += '</tr>';
+                });
+                
+                tableHtml += '</tbody></table>';
+                
+                var wrapperHtml = '<div class="table-responsive"><div style="max-height: 500px; overflow-y: auto;">';
+                wrapperHtml += tableHtml;
+                wrapperHtml += '</div></div>';
+                
+                formattedResponsesContent.append(wrapperHtml);
+
+                // Add event listeners for download buttons
+                $('#downloadPDF').click(function() {
+                    downloadFormattedResponses(data, 'pdf');
+                });
+                $('#downloadExcel').click(function() {
+                    downloadFormattedResponses(data, 'excel');
+                });
+            }
+
+            function downloadFormattedResponses(data, format) {
+                const title = $('#feedbackSelect option:selected').text();
+                const className = $('#classSelect option:selected').text();
+                const currentDate = new Date().toLocaleDateString();
+
+                // Prepare table headers and data
+                const headers = ['Sl No', 'Adm No', 'Name'];
+                data.students[0].response.question_responses.forEach(qr => headers.push(qr.question));
+
+                const submittedStudents = data.students.filter(student => student.response);
+                const tableData = submittedStudents.map((student, index) => {
+                    const row = [index + 1, student.adm_no, student.name];
+                    student.response.question_responses.forEach(qr => row.push(qr.response));
+                    return row;
+                });
+
+                if (format === 'pdf') {
+                    downloadPDF(title, className, currentDate, headers, tableData);
+                } else if (format === 'excel') {
+                    downloadExcel(title, className, currentDate, headers, tableData);
+                }
+            }
+
+            function downloadPDF(title, className, currentDate, headers, tableData) {
+                const { jsPDF } = window.jspdf;
+                const doc = new jsPDF();
+
+                // Add Scholarch name/logo
+                doc.setFontSize(22);
+                doc.setTextColor(0, 51, 102); // Dark blue color
+                doc.text('Scholarch', doc.internal.pageSize.width / 2, 15, { align: 'center' });
+
+                // Add a line under the Scholarch name
+                doc.setDrawColor(0, 51, 102);
+                doc.line(20, 20, doc.internal.pageSize.width - 20, 20);
+
+                // Set font size and style for the main title
+                doc.setFontSize(18);
+                doc.setTextColor(0, 0, 0); // Black color
+                doc.setFont(undefined, 'bold');
+                doc.text('Feedback Responses', doc.internal.pageSize.width / 2, 35, { align: 'center' });
+
+                // Set font for subtitles
+                doc.setFontSize(12);
+                doc.setFont(undefined, 'normal');
+                doc.text(`Feedback: ${title}`, 20, 45);
+                doc.text(`Class: ${className}`, 20, 52);
+                doc.text(`Download Date: ${currentDate}`, 20, 59);
+
+                // Generate the table
+                doc.autoTable({
+                    head: [headers],
+                    body: tableData,
+                    startY: 65,
+                    styles: { 
+                        fontSize: 9,
+                        cellPadding: 2,
+                        lineColor: [80, 80, 80],
+                        lineWidth: 0.1,
+                    },
+                    headStyles: { 
+                        fillColor: [0, 51, 102],
+                        textColor: 255,
+                        fontSize: 10,
+                        fontStyle: 'bold',
+                        halign: 'center'
+                    },
+                    bodyStyles: {
+                        textColor: 50
+                    },
+                    alternateRowStyles: { fillColor: [245, 245, 245] },
+                    margin: { top: 65, left: 20, right: 20 },
+                    didDrawPage: function (data) {
+                        // Footer
+                        doc.setFontSize(8);
+                        doc.setTextColor(150);
+                        doc.text('Page ' + doc.internal.getNumberOfPages(), data.settings.margin.left, doc.internal.pageSize.height - 10);
+                        doc.text('Scholarch - Feedback Responses', doc.internal.pageSize.width / 2, doc.internal.pageSize.height - 10, { align: 'center' });
+                        doc.text(currentDate, doc.internal.pageSize.width - data.settings.margin.right, doc.internal.pageSize.height - 10, { align: 'right' });
+                    }
+                });
+
+                // Save the PDF
+                doc.save(`${title} - ${className} - Feedback Responses.pdf`);
+            }
+
+            function downloadExcel(title, className, currentDate, headers, tableData) {
+                // Create a new workbook
+                const wb = XLSX.utils.book_new();
+
+                // Add metadata
+                wb.Props = {
+                    Title: "Feedback Responses",
+                    Subject: `${title} - ${className}`,
+                    Author: "Scholarch",
+                    CreatedDate: new Date()
+                };
+
+                // Prepare data for Excel
+                const excelData = [
+                    ["Scholarch"],
+                    ["Feedback Responses"],
+                    [`Feedback: ${title}`],
+                    [`Class: ${className}`],
+                    [`Download Date: ${currentDate}`],
+                    [],  // Empty row for spacing
+                    headers,
+                    ...tableData
+                ];
+
+                // Create a worksheet
+                const ws = XLSX.utils.aoa_to_sheet(excelData);
+
+                // Set column widths
+                const maxWidth = headers.length;
+                const columnWidths = Array(maxWidth).fill({ wch: 10 });
+                ws["!cols"] = columnWidths;
+
+                // Add the worksheet to the workbook
+                XLSX.utils.book_append_sheet(wb, ws, "Feedback Responses");
+
+                // Save the workbook as a file
+                XLSX.writeFile(wb, `${title} - ${className} - Feedback Responses.xlsx`);
+            }
+
+            function updateChartView(data) {
+                var chartResponsesContent = $('#chartResponsesContent');
+                chartResponsesContent.empty();
+                
+                var totalStudents = data.students.length;
+                var submittedStudents = data.students.filter(student => student.response);
+                var submittedCount = submittedStudents.length;
+                
+                if (submittedCount === 0) {
+                    chartResponsesContent.append('<p>No responses submitted yet.</p>');
+                    return;
+                }
+
+                // Create overall response rate pie chart
+                chartResponsesContent.append('<div style="width: 300px; margin: 20px auto;"><canvas id="overallResponseChart"></canvas></div>');
+                var overallCtx = document.getElementById('overallResponseChart').getContext('2d');
+                new Chart(overallCtx, {
+                    type: 'pie',
+                    data: {
+                        labels: ['Submitted', 'Not Submitted'],
+                        datasets: [{
+                            data: [submittedCount, totalStudents - submittedCount],
+                            backgroundColor: ['rgba(75, 192, 192, 0.6)', 'rgba(255, 99, 132, 0.6)']
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        plugins: {
+                            title: {
+                                display: true,
+                                text: 'Overall Response Rate',
+                                font: { size: 16 }
+                            },
+                            legend: { position: 'bottom' }
+                        }
+                    }
+                });
+
+                // Get questions from the first response
+                var questions = submittedStudents[0].response.question_responses.map(qr => qr.question);
+
+                // Create a container for question charts
+                chartResponsesContent.append('<div id="questionChartsContainer" style="display: flex; flex-wrap: wrap; justify-content: space-around;"></div>');
+                var questionChartsContainer = $('#questionChartsContainer');
+
+                // Prepare data for each question
+                questions.forEach(function(question, index) {
+                    var chartId = 'chart-' + index;
+                    questionChartsContainer.append('<div style="width: 45%; margin: 10px;"><canvas id="' + chartId + '"></canvas></div>');
+                    
+                    var responseData = {};
+                    submittedStudents.forEach(function(student) {
+                        var response = student.response.question_responses[index].response;
+                        if (!responseData[response]) {
+                            responseData[response] = 0;
+                        }
+                        responseData[response]++;
+                    });
+
+                    var ctx = document.getElementById(chartId).getContext('2d');
+                    new Chart(ctx, {
+                        type: 'bar',
+                        data: {
+                            labels: Object.keys(responseData),
+                            datasets: [{
+                                label: 'Responses',
+                                data: Object.values(responseData),
+                                backgroundColor: 'rgba(75, 192, 192, 0.6)',
+                                borderColor: 'rgba(75, 192, 192, 1)',
+                                borderWidth: 1
+                            }]
+                        },
+                        options: {
+                            scales: {
+                                y: {
+                                    beginAtZero: true,
+                                    ticks: { stepSize: 1 }
+                                }
+                            },
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            plugins: {
+                                title: {
+                                    display: true,
+                                    text: question,
+                                    font: { size: 14 }
+                                },
+                                legend: { display: false }
+                            }
+                        }
+                    });
+                });
+            }
+        });
+        </script>
+
+        <!-- Response Details Modal -->
+        <div class="modal fade" id="responseModal" tabindex="-1" role="dialog" aria-labelledby="responseModalLabel" aria-hidden="true">
+          <div class="modal-dialog" role="document">
+            <div class="modal-content">
+              <div class="modal-header">
+                <h5 class="modal-title" id="responseModalLabel">Response Details</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                  <span aria-hidden="true">&times;</span>
+                </button>
+              </div>
+              <div class="modal-body" id="responseModalBody">
+                <!-- Response details will be inserted here -->
+              </div>
+              <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+</body>
+
+</html>

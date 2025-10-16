@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>View Submission - {{ student.name }}</title>
+    <!-- Include your CSS files -->
+    <link href="{{ url_for('static', filename='admin/css/style.css') }}" rel="stylesheet">
+</head>
+<body>
+    <div class="container mt-4">
+        <div class="card">
+            <div class="card-header">
+                <h3>Assignment Submission</h3>
+            </div>
+            <div class="card-body">
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <h5>Student Details</h5>
+                        <p><strong>Name:</strong> {{ student.name }}</p>
+                        <p><strong>Admission Number:</strong> {{ student.adm_no }}</p>
+                    </div>
+                    <div class="col-md-6">
+                        <h5>Assignment Details</h5>
+                        <p><strong>Title:</strong> {{ assignment.title }}</p>
+                        <p><strong>Due Date:</strong> {{ assignment.due_date.strftime('%Y-%m-%d') }}</p>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-12">
+                        <h5>Submission</h5>
+                        {% if submission.file_type in ['pdf', 'PDF'] %}
+                            <embed src="{{ url_for('static', filename='uploads/' + submission.file_path) }}" 
+                                   type="application/pdf" 
+                                   width="100%" 
+                                   height="600px">
+                        {% elif submission.file_type in ['doc', 'docx', 'DOC', 'DOCX'] %}
+                            <div class="alert alert-info">
+                                <p>This is a Word document. You can:</p>
+                                <a href="{{ url_for('static', filename='uploads/' + submission.file_path) }}" 
+                                   class="btn btn-primary"
+                                   download>
+                                    Download Document
+                                </a>
+                            </div>
+                        {% elif submission.file_type in ['jpg', 'jpeg', 'png', 'gif', 'JPG', 'JPEG', 'PNG', 'GIF'] %}
+                            <img src="{{ url_for('static', filename='uploads/' + submission.file_path) }}" 
+                                 class="img-fluid" 
+                                 alt="Submission Image">
+                        {% else %}
+                            <div class="alert alert-warning">
+                                <p>File type not supported for preview. You can:</p>
+                                <a href="{{ url_for('static', filename='uploads/' + submission.file_path) }}" 
+                                   class="btn btn-primary"
+                                   download>
+                                    Download File
+                                </a>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                {% if submission.mark is not none %}
+                    <div class="row mt-3">
+                        <div class="col-12">
+                            <h5>Grade</h5>
+                            <p><strong>Mark:</strong> {{ submission.mark }}/6</p>
+                        </div>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</body>
+</html> 

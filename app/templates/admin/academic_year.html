@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <link rel="icon" type="image/png" href="{{ url_for('static', filename='images/icon.png') }}">
+    <!-- theme meta -->
+    <meta name="theme-name" content="quixlab" />
+  
+    <title>Scholarch</title>
+ <!-- Favicon icon -->
+<link rel="icon" type="image/png" sizes="16x16" href="{{ url_for('static', filename='static/admin/images/favicon.png') }}">
+<!-- Pignose Calendar -->
+<link href="{{ url_for('static', filename='static/admin/plugins/pg-calendar/css/pignose.calendar.min.css') }}" rel="stylesheet">
+<!-- Chartist -->
+<link rel="stylesheet" href="{{ url_for('static', filename='admin/plugins/chartist/css/chartist.min.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='admin/plugins/chartist-plugin-tooltips/css/chartist-plugin-tooltip.css') }}">
+<!-- Custom Stylesheet -->
+<link href="{{ url_for('static', filename='admin/css/style.css') }}" rel="stylesheet">
+
+
+</head>
+
+<body>
+
+    <!--*******************
+        Preloader start
+    ********************-->
+    <div id="preloader">
+        <div class="loader">
+            <svg class="circular" viewBox="25 25 50 50">
+                <circle class="path" cx="50" cy="50" r="20" fill="none" stroke-width="3" stroke-miterlimit="10" />
+            </svg>
+        </div>
+    </div>
+    <!--*******************
+        Preloader end
+    ********************-->
+
+    
+    <!--**********************************
+        Main wrapper start
+    ***********************************-->
+    <div id="main-wrapper">
+
+       {% include 'admin/admin_header.html' %}
+       <!--**********************************
+            Content body start
+        ***********************************-->
+        <div class="content-body">
+            <div class="container-fluid mt-3">
+                <div class="row">
+                    <div class="col-12">
+                        <div class="card">
+                            <div class="card-body">
+                                <h4 class="card-title">Academic Year Management</h4>
+                                <div id="flash-messages"></div>
+                                <div class="row mb-4">
+                                    <div class="col-md-6">
+                                        <button id="addAcademicYear" class="btn btn-primary" data-toggle="modal" data-target="#addModal">
+                                            <i class="fa fa-plus-circle mr-2"></i>Add Academic Year
+                                        </button>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="form-group">
+                                            <label for="currentAcademicYear">Current Academic Year:</label>
+                                            <select id="currentAcademicYear" class="form-control" disabled>
+                                                <!-- Options will be populated dynamically -->
+                                            </select>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="table-responsive">
+                                    <table class="table table-striped table-bordered zero-configuration">
+                                        <thead>
+                                            <tr>
+                                                <th>Academic Year</th>
+                                                <th>Start Date</th>
+                                                <th>End Date</th>
+                                                <th>Actions</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="academicYears">
+                                            <!-- Academic years will be populated here -->
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Add Modal -->
+        <div class="modal fade" id="addModal" tabindex="-1" role="dialog" aria-labelledby="addModalLabel" aria-hidden="true">
+            <div class="modal-dialog" role="document">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="addModalLabel">Add Academic Year</h5>
+                        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                            <span aria-hidden="true">&times;</span>
+                        </button>
+                    </div>
+                    <div class="modal-body">
+                        <form id="addAcademicYearForm">
+                            <div class="form-group">
+                                <label for="academicYear">Academic Year</label>
+                                <input type="text" class="form-control" id="academicYear" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="startDate">Start Date</label>
+                                <input type="date" class="form-control" id="startDate" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="endDate">End Date</label>
+                                <input type="date" class="form-control" id="endDate" required>
+                            </div>
+                        </form>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+                        <button type="button" class="btn btn-primary" id="saveAcademicYear">Save Academic Year</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Edit Modal -->
+        <div class="modal fade" id="editModal" tabindex="-1" role="dialog" aria-labelledby="editModalLabel" aria-hidden="true">
+            <div class="modal-dialog" role="document">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="editModalLabel">Edit Academic Year</h5>
+                        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                            <span aria-hidden="true">&times;</span>
+                        </button>
+                    </div>
+                    <div class="modal-body">
+                        <form id="editAcademicYearForm">
+                            <input type="hidden" id="editAcademicYearId">
+                            <div class="form-group">
+                                <label for="editAcademicYear">Academic Year</label>
+                                <input type="text" class="form-control" id="editAcademicYear" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="editStartDate">Start Date</label>
+                                <input type="date" class="form-control" id="editStartDate" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="editEndDate">End Date</label>
+                                <input type="date" class="form-control" id="editEndDate" required>
+                            </div>
+                        </form>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+                        <button type="button" class="btn btn-primary" id="updateAcademicYear">Update Academic Year</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+       
+        <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+        <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.29.1/moment.min.js"></script>
+        <script>
+            $(document).ready(function() {
+                function loadAcademicYears() {
+                    $.ajax({
+                        url: "{{ url_for('admin.get_academic_years') }}",
+                        method: "GET",
+                        success: function(academicYears) {
+                            var yearsList = '';
+                            var currentYearSelect = $('#currentAcademicYear');
+                            currentYearSelect.empty();
+                            var latestYear = null;
+
+                            academicYears.forEach(function(year) {
+                                yearsList += '<tr>';
+                                yearsList += '<td>' + year.academic_year + '</td>';
+                                yearsList += '<td>' + year.start_date + '</td>';
+                                yearsList += '<td>' + year.end_date + '</td>';
+                                yearsList += '<td>';
+                                yearsList += '<button class="btn btn-sm btn-info edit-academic-year" data-id="' + year.id + '"><i class="fa fa-edit"></i> Edit</button>';
+                                yearsList += ' <button class="btn btn-sm btn-danger delete-academic-year" data-id="' + year.id + '"><i class="fa fa-trash"></i> Delete</button>';
+                                yearsList += '</td>';
+                                yearsList += '</tr>';
+
+                                var option = $('<option></option>').attr('value', year.id).text(year.academic_year);
+                                if (year.is_current) {
+                                    option.attr('selected', 'selected');
+                                }
+                                currentYearSelect.append(option);
+
+                                // Keep track of the latest year
+                                if (!latestYear || year.academic_year > latestYear.academic_year) {
+                                    latestYear = year;
+                                }
+                            });
+
+                            $('#academicYears').html(yearsList);
+
+                            // If no year is set as current, set the latest year as current
+                            if (!currentYearSelect.val() && latestYear) {
+                                currentYearSelect.val(latestYear.id);
+                                setCurrentAcademicYear(latestYear.id);
+                            }
+                        },
+                        error: function(xhr, status, error) {
+                            console.error("Error loading academic years:", error);
+                            showFlashMessage("Error loading academic years. Please try again.", "error");
+                        }
+                    });
+                }
+
+                loadAcademicYears();
+
+                function setCurrentAcademicYear(yearId) {
+                    $.ajax({
+                        url: "{{ url_for('admin.set_current_academic_year') }}",
+                        method: "POST",
+                        data: { id: yearId },
+                        success: function(response) {
+                            showFlashMessage("Current academic year updated successfully!", "success");
+                        },
+                        error: function(xhr, status, error) {
+                            console.error("Error updating current academic year:", error);
+                            showFlashMessage("Error updating current academic year. Please try again.", "error");
+                        }
+                    });
+                }
+
+                $('#saveAcademicYear').click(function() {
+                    var academicYear = $('#academicYear').val();
+                    var startDate = $('#startDate').val();
+                    var endDate = $('#endDate').val();
+                    $.ajax({
+                        url: "{{ url_for('admin.add_academic_year') }}",
+                        method: "POST",
+                        data: {
+                            academic_year: academicYear,
+                            start_date: startDate,
+                            end_date: endDate
+                        },
+                        success: function(response) {
+                            $('#addModal').modal('hide');
+                            $('body').removeClass('modal-open');
+                            $('.modal-backdrop').remove();
+                            showFlashMessage("Academic year added successfully!", "success");
+                            loadAcademicYears();  // Reload academic years after adding a new one
+                        },
+                        error: function(xhr, status, error) {
+                            console.error("Error adding academic year:", error);
+                            showFlashMessage("Error adding academic year. Please try again.", "error");
+                        }
+                    });
+                });
+
+                $(document).on('click', '.edit-academic-year', function() {
+                    var yearId = $(this).data('id');
+                    $.ajax({
+                        url: "{{ url_for('admin.get_academic_year') }}",
+                        method: "GET",
+                        data: { id: yearId },
+                        success: function(year) {
+                            $('#editAcademicYearId').val(year.id);
+                            $('#editAcademicYear').val(year.academic_year);
+                            $('#editStartDate').val(year.start_date);
+                            $('#editEndDate').val(year.end_date);
+                            $('#editModal').modal('show');
+                        },
+                        error: function(xhr, status, error) {
+                            console.error("Error fetching academic year:", error);
+                            showFlashMessage("Error fetching academic year. Please try again.", "error");
+                        }
+                    });
+                });
+
+                $('#updateAcademicYear').click(function() {
+                    var yearId = $('#editAcademicYearId').val();
+                    var academicYear = $('#editAcademicYear').val();
+                    var startDate = $('#editStartDate').val();
+                    var endDate = $('#editEndDate').val();
+                    $.ajax({
+                        url: "{{ url_for('admin.update_academic_year') }}",
+                        method: "POST",
+                        data: {
+                            id: yearId,
+                            academic_year: academicYear,
+                            start_date: startDate,
+                            end_date: endDate
+                        },
+                        success: function(response) {
+                            $('#editModal').modal('hide');
+                            $('body').removeClass('modal-open');
+                            $('.modal-backdrop').remove();
+                            showFlashMessage("Academic year updated successfully!", "success");
+                            loadAcademicYears();
+                        },
+                        error: function(xhr, status, error) {
+                            console.error("Error updating academic year:", error);
+                            showFlashMessage("Error updating academic year. Please try again.", "error");
+                        }
+                    });
+                });
+
+                $(document).on('click', '.delete-academic-year', function() {
+                    var yearId = $(this).data('id');
+                    if (confirm('Are you sure you want to delete this academic year?')) {
+                        $.ajax({
+                            url: "{{ url_for('admin.delete_academic_year') }}",
+                            method: "POST",
+                            data: { id: yearId },
+                            success: function(response) {
+                                showFlashMessage("Academic year deleted successfully!", "success");
+                                loadAcademicYears();
+                            },
+                            error: function(xhr, status, error) {
+                                console.error("Error deleting academic year:", error);
+                                showFlashMessage("Error deleting academic year. Please try again.", "error");
+                            }
+                        });
+                    }
+                });
+
+                function showFlashMessage(message, type) {
+                    var alertClass = type === 'success' ? 'alert-success' : 'alert-danger';
+                    var flashMessage = '<div class="alert ' + alertClass + ' alert-dismissible fade show" role="alert">' +
+                                       message +
+                                       '<button type="button" class="close" data-dismiss="alert" aria-label="Close">' +
+                                       '<span aria-hidden="true">&times;</span></button></div>';
+                    $('#flash-messages').html(flashMessage);
+                }
+
+                // Add error handling for AJAX requests
+                $(document).ajaxError(function(event, jqXHR, settings, thrownError) {
+                    console.error("AJAX error:", thrownError);
+                    showFlashMessage("An error occurred. Please try again.", "error");
+                });
+
+                // Ensure Bootstrap modal is properly initialized
+                $('.modal').modal({
+                    show: false
+                });
+
+                // Debug: Log when edit button is clicked
+                $(document).on('click', '.edit-academic-year', function() {
+                    console.log('Edit button clicked');
+                    var yearId = $(this).data('id');
+                    console.log('Year ID:', yearId);
+                    $('#editModal').modal('show');
+                });
+
+                // Debug: Log modal show event
+                $('#editModal').on('show.bs.modal', function () {
+                    console.log('Edit modal is about to show');
+                });
+
+                // Debug: Log modal shown event
+                $('#editModal').on('shown.bs.modal', function () {
+                    console.log('Edit modal has been shown');
+                });
+
+                // Populate edit modal with current data
+                $(document).on('click', '.edit-academic-year', function() {
+                    var yearId = $(this).data('id');
+                    $.ajax({
+                        url: "{{ url_for('admin.get_academic_year') }}",
+                        method: "GET",
+                        data: { id: yearId },
+                        success: function(year) {
+                            $('#editAcademicYearId').val(year.id);
+                            $('#editAcademicYear').val(year.academic_year);
+                            $('#editStartDate').val(year.start_date);
+                            $('#editEndDate').val(year.end_date);
+                            $('#editModal').modal('show');
+                        },
+                        error: function(xhr, status, error) {
+                            console.error("Error fetching academic year:", error);
+                            showFlashMessage("Error fetching academic year. Please try again.", "error");
+                        }
+                    });
+                });
+
+                // Update current academic year when changed
+                $('#currentAcademicYear').change(function() {
+                    var selectedYearId = $(this).val();
+                    $.ajax({
+                        url: "{{ url_for('admin.set_current_academic_year') }}",
+                        method: "POST",
+                        data: { id: selectedYearId },
+                        success: function(response) {
+                            showFlashMessage("Current academic year updated successfully!", "success");
+                        },
+                        error: function(xhr, status, error) {
+                            console.error("Error updating current academic year:", error);
+                            showFlashMessage("Error updating current academic year. Please try again.", "error");
+                        }
+                    });
+                });
+            });
+        </script>
+        <!--**********************************
+            Content body end
+        ***********************************-->
+        
+        
+        <!--**********************************
+            Footer start
+        ***********************************-->
+        <div class="footer">
+            <div class="copyright">
+                <p></p>
+            </div>
+        </div>
+        <!--**********************************
+            Footer end
+        ***********************************-->
+        </div>
+        <!--**********************************
+            Main wrapper end
+        ***********************************-->
+        
+        <!--**********************************
+            Scripts
+        ***********************************-->
+        <script src="{{ url_for('static', filename='admin/plugins/common/common.min.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/js/custom.min.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/js/settings.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/js/gleek.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/js/styleSwitcher.js') }}"></script>
+        
+        <!-- Chartjs -->
+        <script src="{{ url_for('static', filename='admin/plugins/chart.js/Chart.bundle.min.js') }}"></script>
+        <!-- Circle progress -->
+        <script src="{{ url_for('static', filename='admin/plugins/circle-progress/circle-progress.min.js') }}"></script>
+        <!-- Datamap -->
+        <script src="{{ url_for('static', filename='admin/plugins/d3v3/index.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/plugins/topojson/topojson.min.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/plugins/datamaps/datamaps.world.min.js') }}"></script>
+        <!-- Morrisjs -->
+        <script src="{{ url_for('static', filename='admin/plugins/raphael/raphael.min.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/plugins/morris/morris.min.js') }}"></script>
+        <!-- Pignose Calendar -->
+        <script src="{{ url_for('static', filename='admin/plugins/moment/moment.min.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/plugins/pg-calendar/js/pignose.calendar.min.js') }}"></script>
+        <!-- ChartistJS -->
+        <script src="{{ url_for('static', filename='admin/plugins/chartist/js/chartist.min.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/plugins/chartist-plugin-tooltips/js/chartist-plugin-tooltip.min.js') }}"></script>
+        
+        <script src="{{ url_for('static', filename='admin/js/dashboard/dashboard-1.js') }}"></script>
+        
+
+</body>
+
+</html>

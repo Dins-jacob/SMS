@@ -1,0 +1,583 @@
+
+<!-- At the end of your body tag -->
+{% include 'ai_chat.html' %}
+<style>
+    .animated-button {
+        background-image: linear-gradient(to left, #4776E6 0%, #8E54E9 51%, #4776E6 100%);
+        padding: 10px 20px; /* Reduced padding for a smaller size */
+        text-align: center;
+        transition: 0.0s; /* Changed from 0.2s to 0.15s for faster animation */
+        background-size: 200% auto;
+        color: white;
+        box-shadow: 0 0 20px #eee;
+        border-radius: 10px;
+        display: inline-block;
+        font-weight: bold;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        margin-left: 0; /* Align to the left side */
+    }
+
+    .animated-button:hover {
+        background-position: left center; /* Changed to align with the left side */
+        color: #fff;
+        text-decoration: none;
+        transform: scale(1.05); /* Changed from .05 to 1.05 for a slight scale effect */
+    }
+
+    .animated-button i {
+        margin-right: 10px;
+    }
+    .error {
+        color: red;
+        font-size: 0.875em;
+    }
+    /* Container for profile picture and edit icon */
+.profile-pic-container {
+    position: relative; /* Relative positioning for absolute positioning of the icon */
+    display: inline-block; /* Ensures the container fits around the profile picture */
+}
+
+/* Profile picture styling */
+.profile-pic {
+    display: block; /* Ensures the image takes up space in its container */
+    width: 80px; /* Fixed width */
+    height: 80px; /* Fixed height */
+    object-fit: cover; /* Ensures the image covers the container without stretching */
+    border-radius: 50%; /* Makes the image circular */
+}
+
+/* Edit icon styling */
+.edit-icon {
+    position: absolute; /* Position the icon absolutely within the container */
+    top: 50%; /* Center vertically */
+    left: 50%; /* Center horizontically */
+    transform: translate(-50%, -50%); /* Center the icon */
+    opacity: 0; /* Hide the icon by default */
+    transition: opacity 0.3s ease; /* Smooth transition for visibility */
+    width: 30px; /* Fixed width for the icon container */
+    height: 30px; /* Fixed height for the icon container */
+    display: flex; /* Flexbox to center the icon inside the container */
+    align-items: center; /* Center the icon vertically */
+    justify-content: center; /* Center the icon horizontically */
+}
+
+/* Show the edit icon when hovering over the profile picture container */
+.profile-pic-container:hover .edit-icon {
+    opacity: 1; /* Show the icon on hover */
+}
+
+.edit-icon button {
+    background-color: rgba(255, 255, 255, 0.8); /* Semi-transparent background */
+    border: none; /* Remove border */
+    border-radius: 50%; /* Round button */
+    padding: 0; /* Remove padding */
+    width: 100%; /* Fill container width */
+    height: 100%; /* Fill container height */
+}
+
+.edit-icon i {
+    font-size: 16px; /* Adjust icon size */
+    color: #000; /* Set icon color */
+}
+
+.notification-list {
+        max-height: 300px;
+        overflow-y: auto;
+    }
+    .notification-item {
+        padding: 10px;
+        border-bottom: 1px solid #e9ecef;
+    }
+    .notification-item:last-child {
+        border-bottom: none;
+    }
+    .notification-item:hover {
+        background-color: #f8f9fa;
+    }
+    .avatar {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background-color: #e9ecef;
+        margin-right: 15px;
+    }
+    .avatar i {
+        font-size: 20px;
+        color: #6c757d;
+    }
+    .dropdown-content-footer {
+        padding: 10px;
+        text-align: center;
+    }
+    .view-all-link {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        text-decoration: none;
+        color: #333;
+        font-weight: bold;
+    }
+    .view-all-text {
+        margin-right: 10px;
+    }
+    .view-all-arrow {
+        width: 30px;
+        height: 30px;
+        border-radius: 50%;
+        background-color: #007bff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    .view-all-arrow i {
+        color: white;
+        font-size: 14px;
+    }
+    .view-all-link:hover .view-all-arrow {
+        background-color: #0056b3;
+    }
+    .modal .close {
+        opacity: 1;
+    }
+
+    .modal .close:hover {
+        color: #f8f9fa !important;
+    }
+
+    .question-tile {
+        box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15) !important;
+        transition: all 0.3s ease-in-out;
+    }
+
+    .question-tile:hover {
+        box-shadow: 0 1rem 3rem rgba(0, 0, 0, 0.175) !important;
+    }
+    .bg-danger-light {
+        background-color: #ffe6e6; /* Light red background */
+    }
+
+    /* Modern Community Button Style - Matching Design */
+    .community-btn {
+        background: rgba(139, 92, 246, 0.1);
+        color: #8B5CF6;
+        padding: 8px 16px;
+        border-radius: 16px;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 14px;
+        font-weight: 500;
+        transition: all 0.2s ease;
+        border: none;
+        text-decoration: none;
+        cursor: pointer;
+        margin-right: 15px;
+    }
+
+    /* Icon styling */
+    .community-btn i {
+        font-size: 16px;
+        color: #8B5CF6;
+    }
+
+    /* Text styling */
+    .community-btn span {
+        display: inline-block;
+        color: #8B5CF6;
+        font-weight: 500;
+        white-space: nowrap;
+    }
+
+    /* Hover effect */
+    .community-btn:hover {
+        background: rgba(139, 92, 246, 0.15);
+        transform: translateY(-1px);
+    }
+
+    /* Active state */
+    .community-btn.active {
+        background: rgba(139, 92, 246, 0.2);
+    }
+
+    /* Click effect */
+    .community-btn:active {
+        transform: translateY(0px);
+    }
+
+    /* Responsive adjustments */
+    @media (max-width: 768px) {
+        .community-btn {
+            padding: 6px 12px;
+            font-size: 13px;
+        }
+
+        .community-btn i {
+            font-size: 15px;
+        }
+    }
+</style>
+        <!--**********************************
+            Nav header start
+        ***********************************-->
+        <div class="nav-header">
+            <div class="brand-logo">
+                <a href="{{ url_for('student.student_index') }}">
+                    <b class="logo-abbr"><img src="{{ url_for('static', filename='admin/images/logo.png') }}" alt=""></b>
+                    <span class="logo-compact"><img src="{{ url_for('static', filename='admin/images/logo-compact.png') }}" alt=""></span>
+                    <span class="brand-title">
+                        <h1 style="color: white; font-size: 25px; font-weight: bold; font-family: 'Arial', sans-serif;">Scholarch</h1>
+                    </span>
+                </a>
+            </div>
+        </div>
+        
+        <!--**********************************
+            Nav header end
+        ***********************************-->
+
+        <!--**********************************
+            Header start
+        ***********************************-->
+        <div class="header">    
+            <div class="header-content clearfix">
+                
+                <div class="nav-control">
+                    <div class="hamburger">
+                        <span class="toggle-icon"><i class="icon-menu"></i></span>
+                    </div>
+                </div>
+                <div class="header-left">
+                    <div class="input-group icons">
+                        <!-- <div class="input-group-prepend">
+                            <span class="input-group-text bg-transparent border-0 pr-2 pr-sm-3" id="basic-addon1"><i class="mdi mdi-magnify"></i></span>
+                        </div> -->
+                    </div>
+                </div>
+                <div class="header-right">
+                    <ul class="clearfix">
+                        <li class="icons dropdown">
+                            <a href="{{ url_for('student.community') }}" class="community-btn {% if request.endpoint == 'student.student_community' %}active{% endif %}">
+                                <i class="icon-people"></i>
+                                <span>Community</span>
+                            </a>
+                        </li>
+                        
+                        <li class="icons dropdown">
+                            <a href="javascript:void(0)" data-toggle="dropdown">
+                                <i class="mdi mdi-bell-outline"></i>
+                                <span class="badge badge-pill gradient-2" id="notification-count" style="display: none;">0</span>
+                            </a>
+                            <div class="drop-down animated fadeIn dropdown-menu dropdown-notfication">
+                                <div class="dropdown-content-heading d-flex justify-content-between">
+                                    <span id="new-notifications-count">Notifications</span>  
+                                    <a href="{{ url_for('student.student_notifications') }}" class="d-inline-block">
+                                        <span class="badge badge-pill gradient-2" id="notification-count"></span>
+                                    </a>
+                                </div>
+                                <div class="dropdown-content-body">
+                                    <ul id="notification-list">
+                                        <!-- Notifications will be dynamically inserted here -->
+                                    </ul>
+                                </div>
+                                <div class="dropdown-content-footer">
+                                    <a href="{{ url_for('student.student_notifications') }}" class="view-all-link">
+                                        <span class="view-all-text">View All</span>
+                                        <span class="view-all-arrow"><i class="icon-arrow-right"></i></span>
+                                    </a>
+                                </div>
+                            </div>
+                        </li>
+                        
+                        
+                        <li class="icons dropdown">
+                            <div class="user-img c-pointer position-relative"   data-toggle="dropdown">
+                                <span class="activity active"></span>
+                                <img  class=" rounded-circle profile-pic" src="static/uploads/{{ student.get('profile_picture') }}" height="40" width="40" alt="">
+
+                            </div> 
+                            <div class="drop-down dropdown-profile animated fadeIn dropdown-menu">
+                                <div class="dropdown-content-body">
+                                    <div class="text-center mb-2">
+                                        <i class="icon-graduation" style="color:#6c63ff;font-size:20px;vertical-align:middle;"></i>
+                                        <strong style="margin-left:6px;vertical-align:middle;">{{ student.get('name', 'No Name') }}</strong>
+                                    </div>
+                                    <ul>
+                                        <li>
+                                            <a href="{{ url_for('student.student_profile') }}"><i class="icon-user"></i> <span>Profile</span></a>
+                                        </li>                                        
+                                        <hr class="my-2">
+                                        <li><a href="{{ url_for('auth.logout') }}"><i class="icon-key"></i> <span>Logout</span></a></li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        <!--**********************************
+            Header end ti-comment-alt
+        ***********************************-->
+<!--**********************************
+            Sidebar start
+        ***********************************-->
+        <div class="nk-sidebar">           
+            <div class="nk-nav-scroll">
+                <ul class="metismenu" id="menu">
+                    <li class="nav-label">Dashboard</li>
+                    <li>
+                        <a href="{{ url_for('student.student_index') }}">
+                            <i class="icon-speedometer menu-icon"></i><span class="nav-text">Dashboard</span>
+                        </a>
+                    </li>
+                    <li class="nav-label">Notifications</li>
+                    <li>
+                        <a href="{{ url_for('student.student_notifications') }}">
+                            <i class="icon-bell menu-icon"></i><span class="nav-text">Notifications</span>
+                        </a>
+                    </li>
+                    <li class="nav-label">Academics</li>
+                    <li>
+                        <a class="has-arrow" href="javascript:void()" aria-expanded="false">
+                            <i class="icon-graduation menu-icon"></i><span class="nav-text">Academics</span>
+                        </a>
+                        <ul aria-expanded="false">
+                            <li><a href="{{ url_for('student.student_attendance') }}">Attendance</a></li>
+                            <li><a href="{{ url_for('student.exam_results') }}">Exam results</a></li>
+                            <li><a href="{{ url_for('student.student_course_schedule') }}">Course Schedule</a></li>
+                            <li><a href="{{ url_for('student.student_quiz') }}">Quizzes</a></li>
+                            <li><a href="{{ url_for('student.online_class_student') }}">Online Class</a></li>
+                        </ul>
+                    </li>
+                    <li class="nav-label">Assignments</li>
+                    <li>
+                        <a class="has-arrow" href="javascript:void()" aria-expanded="false">
+                            <i class="icon-notebook menu-icon"></i><span class="nav-text">Assignments</span>
+                        </a>
+                        <ul aria-expanded="false">
+                            <li><a href="{{ url_for('student.upload_assignments') }}">Upload Assignment</a></li>
+                        </ul>
+                    </li>
+                    <li class="nav-label">Resources</li>
+                    <li>
+                        <a class="has-arrow" href="javascript:void()" aria-expanded="false">
+                            <i class="icon-book-open menu-icon"></i><span class="nav-text">Resources</span>
+                        </a>
+                        <ul aria-expanded="false">
+                            <li><a href="{{ url_for('student.study_materials') }}">Study Materials</a></li>
+                           
+                        </ul>
+                    </li>
+                    <li class="nav-label">Leave</li>
+                    <li>
+                        <a class="has-arrow" href="javascript:void()" aria-expanded="false">
+                            <i class="icon-envelope menu-icon"></i><span class="nav-text">Leave</span>
+                        </a>
+                        <ul aria-expanded="false">
+                            <li><a href="{{ url_for('student.apply_leave') }}">Apply Leave</a></li>
+                        </ul>
+                    </li>
+                    <li class="nav-label">Fees</li>
+                    <li>
+                        <a class="has-arrow" href="javascript:void()" aria-expanded="false">
+                            <i class="icon-calculator menu-icon"></i><span class="nav-text">Fees</span>
+                        </a>
+                        <ul aria-expanded="false">
+                            <li><a href="{{ url_for('student.view_fees_student') }}">View Fees</a></li>
+                            <li><a href="{{ url_for('student.paid_fees_student') }}">Paid Fees</a></li>
+                        </ul>
+                    </li>
+                    <li class="nav-label">Events</li>
+                    <li>
+                        <a href="{{ url_for('student.student_events') }}">
+                            <i class="fa fa-calendar menu-icon"></i><span class="nav-text">Events</span>
+                        </a>
+                    </li>
+                    <li class="nav-label">Certificates</li>
+                    <li>
+                        <a href="{{ url_for('student.student_certificates') }}">
+                            <i class="fa fa-certificate menu-icon"></i><span class="nav-text">My Certificates</span>
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+        <!--**********************************
+            Sidebar end
+        ***********************************-->
+
+   
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const socket = io();
+        const studentId = '{{ student._id }}';
+
+        socket.on('connect', function() {
+            console.log('Connected to WebSocket');
+            socket.emit('join', {room: studentId});
+        });
+
+        socket.on('new_notification', function(data) {
+            // Update the notification count and list
+            updateNotifications(data.notification);
+        });
+
+        function updateNotifications(newNotification) {
+            const notificationList = document.getElementById('notification-list');
+            const notificationCount = document.getElementById('notification-count');
+            const newNotificationsCount = document.getElementById('new-notifications-count');
+            const totalNotificationsCount = document.getElementById('total-notifications-count');
+
+            // Add the new notification to the list
+            const li = document.createElement('li');
+            li.className = 'notification-item';
+            li.innerHTML = `
+                <a href="{{ url_for('student.student_notifications') }}">
+                    <div class="d-flex align-items-center">
+                        <div class="avatar">
+                            <i class="icon-bell"></i>
+                        </div>
+                        <div class="notification-content">
+                            <h6 class="notification-heading">${newNotification.title}</h6>
+                            <span class="notification-text">${newNotification.description.substring(0, 30)}...</span>
+                        </div>
+                    </div>
+                </a>
+            `;
+            notificationList.insertBefore(li, notificationList.firstChild);
+
+            // Update the notification count
+            let unreadCount = parseInt(notificationCount.textContent || '0') + 1;
+            notificationCount.textContent = unreadCount;
+            notificationCount.style.display = 'inline-block';
+            newNotificationsCount.textContent = `${unreadCount} New Notifications`;
+
+            let totalCount = parseInt(totalNotificationsCount.textContent || '0') + 1;
+            totalNotificationsCount.textContent = totalCount;
+        }
+
+        // Existing fetchNotifications function remains the same
+        function fetchNotifications() {
+            // ... (keep the existing implementation)
+        }
+
+        fetchNotifications();
+    });
+</script>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.0.1/socket.io.js"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        function fetchNotifications() {
+            fetch('{{ url_for("student.get_student_notifications") }}')
+                .then(response => response.json())
+                .then(data => {
+                    const notificationList = document.getElementById('notification-list');
+                    const notificationCount = document.getElementById('notification-count');
+                    const newNotificationsCount = document.getElementById('new-notifications-count');
+                    const totalNotificationsCount = document.getElementById('total-notifications-count');
+            
+                    notificationList.innerHTML = '';
+                    const displayedNotifications = data.notifications.slice(0, 3); // Show only the latest 3 notifications
+            
+                    displayedNotifications.forEach(notification => {
+                        const li = document.createElement('li');
+                        li.className = 'notification-item';
+                        li.innerHTML = `
+                            <a href="{{ url_for('student.student_notifications') }}">
+                                <div class="d-flex align-items-center">
+                                    <div class="avatar">
+                                        <i class="icon-bell"></i>
+                                    </div>
+                                    <div class="notification-content">
+                                        <h6 class="notification-heading">${notification.title}</h6>
+                                        <span class="notification-text">${notification.description.substring(0, 30)}...</span>
+                                    </div>
+                                </div>
+                            </a>
+                        `;
+                        notificationList.appendChild(li);
+                    });
+            
+                    const unreadCount = data.notifications.filter(n => !n.read).length;
+                    if (unreadCount > 0) {
+                        notificationCount.textContent = unreadCount;
+                        notificationCount.style.display = 'inline-block';
+                        newNotificationsCount.textContent = `${unreadCount} New Notifications`;
+                    } else {
+                        notificationCount.style.display = 'none';
+                        newNotificationsCount.textContent = 'Notifications';
+                    }
+                    totalNotificationsCount.textContent = data.notifications.length;
+                })
+                .catch(error => console.error('Error fetching notifications:', error));
+        }
+        
+        fetchNotifications();
+
+        // Add click event listener to mark notifications as read
+        document.querySelector('.dropdown-notfication').addEventListener('click', function() {
+            fetch('{{ url_for("student.mark_notifications_as_read") }}', { method: 'POST' })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        fetchNotifications(); // Refresh notifications after marking as read
+                    }
+                })
+                .catch(error => console.error('Error marking notifications as read:', error));
+        });
+
+        // WebSocket connection for real-time notifications
+        const socket = io();
+        const studentId = '{{ student._id }}';
+
+        socket.on('connect', function() {
+            console.log('Connected to WebSocket');
+            socket.emit('join', {room: studentId});
+        });
+
+        socket.on('new_notification', function(data) {
+            // Update the notification count and list
+            updateNotifications(data.notification);
+        });
+
+        function updateNotifications(newNotification) {
+            const notificationList = document.getElementById('notification-list');
+            const notificationCount = document.getElementById('notification-count');
+            const newNotificationsCount = document.getElementById('new-notifications-count');
+            const totalNotificationsCount = document.getElementById('total-notifications-count');
+
+            // Add the new notification to the list
+            const li = document.createElement('li');
+            li.className = 'notification-item';
+            li.innerHTML = `
+                <a href="{{ url_for('student.student_notifications') }}">
+                    <div class="d-flex align-items-center">
+                        <div class="avatar">
+                            <i class="icon-bell"></i>
+                        </div>
+                        <div class="notification-content">
+                            <h6 class="notification-heading">${newNotification.title}</h6>
+                            <span class="notification-text">${newNotification.description.substring(0, 30)}...</span>
+                        </div>
+                    </div>
+                </a>
+            `;
+            notificationList.insertBefore(li, notificationList.firstChild);
+
+            // Update the notification count
+            let unreadCount = parseInt(notificationCount.textContent || '0') + 1;
+            notificationCount.textContent = unreadCount;
+            notificationCount.style.display = 'inline-block';
+            newNotificationsCount.textContent = `${unreadCount} New Notifications`;
+
+            let totalCount = parseInt(totalNotificationsCount.textContent || '0') + 1;
+            totalNotificationsCount.textContent = totalCount;
+        }
+    });
+</script>
+</script>

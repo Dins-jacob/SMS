@@ -1,0 +1,761 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <link rel="icon" type="image/png" href="{{ url_for('static', filename='images/icon.png') }}">
+    <!-- theme meta -->
+    <meta name="theme-name" content="quixlab" />
+  
+    <title>Scholarch</title>
+ <!-- Favicon icon -->
+<link rel="icon" type="image/png" sizes="16x16" href="{{ url_for('static', filename='static/admin/images/favicon.png') }}">
+<!-- Pignose Calendar -->
+<link href="{{ url_for('static', filename='static/admin/plugins/pg-calendar/css/pignose.calendar.min.css') }}" rel="stylesheet">
+<!-- Chartist -->
+<link rel="stylesheet" href="{{ url_for('static', filename='admin/plugins/chartist/css/chartist.min.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='admin/plugins/chartist-plugin-tooltips/css/chartist-plugin-tooltip.css') }}">
+<!-- Custom Stylesheet -->
+<link href="{{ url_for('static', filename='admin/css/style.css') }}" rel="stylesheet">
+<link href="{{ url_for('static', filename='admin/plugins/tables/css/datatable/dataTables.bootstrap4.min.css') }}" rel="stylesheet">
+
+<script src="https://code.jquery.com/jquery-3.6.3.js"></script>
+
+<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css">
+</head>
+<style>
+     .profile-picture-container {
+        width: 150px;
+        height: 150px;
+        margin: 0 auto;
+        overflow: hidden;
+        border-radius: 50%;
+        border: 3px solid #007bff;
+    }
+
+    .profile-picture {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+        .card {
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+        }
+        .card-body {
+            flex: 1;
+        }
+        
+    #submitButton:disabled {
+        background-color: #cccccc;
+        cursor: not-allowed;
+    }
+</style>
+
+<body>
+
+    <!--*******************
+        Preloader start
+    ********************-->
+    <div id="preloader">
+        <div class="loader">
+            <svg class="circular" viewBox="25 25 50 50">
+                <circle class="path" cx="50" cy="50" r="20" fill="none" stroke-width="3" stroke-miterlimit="10" />
+            </svg>
+        </div>
+    </div>
+    <!--*******************
+        Preloader end
+    ********************-->
+
+    
+    <!--**********************************
+        Main wrapper start
+    ***********************************-->
+    <div id="main-wrapper">
+
+       
+        {% include 'admin/admin_header.html' %}
+
+        <div class="content-body">
+            <div class="container-fluid mt-4">
+                <h2 class="text-center mb-4">Students in Class: {{ class_name }} - Division: {{ division }}</h2>
+                <div class="row">
+                    <div class="col-12 mb-3">
+                        <button class="btn btn-primary" data-toggle="modal" data-target="#promoteClassModal">
+                            Promote Class
+                        </button>
+                    </div>
+                    <div class="col-12">
+                        <div class="card">
+                            <div class="card-body">
+                                <div class="table-responsive">
+                                    <table class="table table-striped table-bordered zero-configuration">
+                                        <thead>
+                                            <tr>
+                                                <th>Roll No.</th>
+                                                <th>Admission No.</th>
+                                                <th>Name</th>
+                                                <th>Email</th>
+                                                <th>Status</th>
+                                                <th>Action</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            {% for student in students %}
+                                            <tr>
+                                                <td>{{ loop.index }}</td> <!-- Roll Number / Serial Number -->
+                                                <td>{{ student.adm_no }}</td>
+                                                <td>{{ student.name }}</td>
+                                                <td>{{ student.email }}</td>
+                                                <td>
+                                                    <button class="btn status-button {{ 'btn-success' if student.status == 'Active' else 'btn-danger' }}" 
+                                                            data-email="{{ student.email }}" 
+                                                            data-status="{{ student.status }}">
+                                                        {{ student.status }}
+                                                    </button>
+                                                </td>
+                                                <td>
+                                                    <button class="btn btn-primary edit-button" 
+                                                    data-toggle="modal" 
+                                                    data-target="#editStudentModal" 
+                                                    data-id="{{ student.id }}" 
+                                                    data-name="{{ student.name }}"
+                                                    data-class_name="{{ student.class }}"
+                                                    data-division="{{ student.division }}"
+                                                    data-adm_no="{{ student.adm_no }}"
+                                                    data-email="{{ student.email }}"
+                                                    data-dob="{{ student.dob }}"
+                                                    data-blood_group="{{ student.blood_group }}"
+                                                    data-address="{{ student.address }}"
+                                                    data-city="{{ student.city }}"
+                                                    data-state="{{ student.state }}"
+                                                    data-zip="{{ student.zip }}"
+                                                    data-father_name="{{ student.father_name }}"
+                                                    data-father_occupation="{{ student.father_occupation }}"
+                                                    data-father_phone="{{ student.father_phone }}"
+                                                    data-mother_name="{{ student.mother_name }}"
+                                                    data-mother_occupation="{{ student.mother_occupation }}"
+                                                    data-mother_phone="{{ student.mother_phone }}"
+                                                    data-profile_picture="{{ student.profile_picture}}"> 
+                                                Edit
+                                            </button>
+                                                </td>
+                                            </tr>
+                                            {% endfor %}
+                                        </tbody>
+                                        <tfoot>
+                                            <tr>
+                                                <th>Roll No.</th>
+                                                <th>Admission No.</th>
+                                                <th>Name</th>
+                                                <th>Email</th>
+                                                <th>Status</th>
+                                                <th>Action</th>
+                                            </tr>
+                                        </tfoot>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- #/ container -->
+        </div>
+        
+         <!-- Promote Class Modal -->
+<div class="modal fade" id="promoteClassModal" tabindex="-1" role="dialog" aria-labelledby="promoteClassModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="promoteClassModalLabel">Promote Students</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form id="promoteStudentsForm" action="{{ url_for('admin.promote_students') }}" method="post">
+                    <input type="hidden" name="current_class" value="{{ class_name }}">
+                    <input type="hidden" name="current_division" value="{{ division }}">
+                    <button type="button" class="btn btn-primary mb-3" id="promoteAllBtn">Promote All</button>
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Admission No.</th>
+                                <th>Promote</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for student in students %}
+                            <tr>
+                                <td>{{ student.name }}</td>
+                                <td>{{ student.adm_no }}</td>
+                                <td>
+                                    <input type="checkbox" name="students_to_promote" value="{{ student.email }}"
+                                        {% if student.academic_year == current_academic_year and student.class != '10' %}disabled{% endif %}>
+                                </td>
+                                <td>
+                                    {% if student.academic_year == current_academic_year and student.class != '10' %}
+                                        Already in current academic year
+                                    {% elif student.class == '10' %}
+                                        Will be marked as Completed
+                                    {% else %}
+                                        Eligible for promotion
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+                        <button type="submit" class="btn btn-primary">Promote Selected Students</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
+       <!-- Edit Modal -->
+<div class="modal fade" id="editStudentModal" tabindex="-1" role="dialog" aria-labelledby="editStudentModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="editStudentModalLabel">Edit Profile</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <!-- Profile Picture Section -->
+                <div class="text-center mb-4">
+                    <div class="profile-picture-container">
+                        <img id="modalProfilePic" class="rounded-circle profile-picture" src="" alt="Profile Picture">
+                    </div>
+                </div>
+                <form id="editProfileForm" method="post" action="/admin_update_student_profile">
+                    <input type="hidden" id="studentEmail" name="email" >
+                    <input type="hidden" id="class_name" name="class_name" >
+                    <input type="hidden" id="division" name="division" >
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h4 class="mb-3">Basic Details</h4>
+                            <div class="form-group">
+                                <label for="editName">Name</label>
+                                <input type="text" class="form-control" id="editName" name="name">
+                                <span id="nameError" class="error"></span>
+                            </div>
+                            <div class="form-group">
+                                <label for="editAdmNo">Admission Number</label>
+                                <input type="text" class="form-control" id="editAdmNo" name="adm_no">
+                                <span id="admNoError" class="error"></span>
+                            </div>
+                            <div class="form-group">
+                                <label for="editDOB">Date of Birth</label>
+                                <input type="date" class="form-control" id="editDOB" name="dob">
+                                <span id="dobError" class="error"></span>
+                            </div>
+                            <div class="form-group">
+                                <label for="editBloodGroup">Blood Group</label>
+                                <input type="text" class="form-control" id="editBloodGroup" name="blood_group">
+                                <span id="bloodGroupError" class="error"></span>
+                            </div>
+                            <div class="form-group">
+                                <label for="editAddress">Address</label>
+                                <input type="text" class="form-control" id="editAddress" name="address">
+                                <span id="addressError" class="error"></span>
+                            </div>
+                            <div class="form-group">
+                                <label for="editCity">City</label>
+                                <input type="text" class="form-control" id="editCity" name="city">
+                                <span id="cityError" class="error"></span>
+                            </div>
+                            <div class="form-group">
+                                <label for="editState">State</label>
+                                <input type="text" class="form-control" id="editState" name="state">
+                                <span id="stateError" class="error"></span>
+                            </div>
+                            <div class="form-group">
+                                <label for="editZip">Pincode</label>
+                                <input type="text" class="form-control" id="editZip" name="zip">
+                                <span id="zipError" class="error"></span>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <h4 class="mb-3">Contact Details</h4>
+                            <div class="form-group">
+                                <label for="editFatherName">Father's Name</label>
+                                <input type="text" class="form-control" id="editFatherName" name="father_name">
+                                <span id="fatherNameError" class="error"></span>
+                            </div>
+                            <div class="form-group">
+                                <label for="editFatherOccupation">Father's Occupation</label>
+                                <input type="text" class="form-control" id="editFatherOccupation" name="father_occupation">
+                                <span id="fatherOccupationError" class="error"></span>
+                            </div>
+                            <div class="form-group">
+                                <label for="editFatherPhone">Father's Phone Number</label>
+                                <input type="text" class="form-control" id="editFatherPhone" name="father_phone">
+                                <span id="fatherPhoneError" class="error"></span>
+                            </div>
+                            <div class="form-group">
+                                <label for="editMotherName">Mother's Name</label>
+                                <input type="text" class="form-control" id="editMotherName" name="mother_name">
+                                <span id="motherNameError" class="error"></span>
+                            </div>
+                            <div class="form-group">
+                                <label for="editMotherOccupation">Mother's Occupation</label>
+                                <input type="text" class="form-control" id="editMotherOccupation" name="mother_occupation">
+                                <span id="motherOccupationError" class="error"></span>
+                            </div>
+                            <div class="form-group">
+                                <label for="editMotherPhone">Mother's Phone Number</label>
+                                <input type="text" class="form-control" id="editMotherPhone" name="mother_phone">
+                                <span id="motherPhoneError" class="error"></span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+                        <button type="submit" class="btn btn-primary" id="submitButton">Save changes</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- Modal CSS -->
+<style>
+    .error {
+        color: red;
+        font-size: 12px;
+    }
+    .modal-content {
+        background-color: #fefefe;
+        margin: 1% auto;
+        padding: 20px;
+        border: 1px solid #888;
+        width: 80%;
+        max-width: 800px;
+        box-shadow: 0px 0px 10px rgba(0,0,0,0.2);
+        border-radius: 8px;
+    }
+    .close {
+        color: #aaa;
+        float: right;
+        font-size: 28px;
+        font-weight: bold;
+    }
+    .close:hover,
+    .close:focus {
+        color: black;
+        text-decoration: none;
+        cursor: pointer;
+    }
+</style>
+
+<!-- Consolidated Scripts Section -->
+<script>
+$(document).ready(function() {
+    // Single instance of updatePromoteAllButton function
+    function updatePromoteAllButton() {
+        var totalStudents = $('input[name="students_to_promote"]:not(:disabled)').length;
+        var selectedStudents = $('input[name="students_to_promote"]:checked:not(:disabled)').length;
+        
+        $('#promoteAllBtn').text(selectedStudents === totalStudents ? 'Unselect All' : 'Promote All');
+    }
+
+    // Single instance of validateField function
+    function validateField(field, errorField, regex, errorMessage) {
+        var value = $(field).val().trim();
+        if (value && !regex.test(value)) {
+            $(errorField).text(errorMessage);
+            return false;
+        }
+        $(errorField).text('');
+        return true;
+    }
+
+    // Remove duplicate event handlers and consolidate them
+    $('.edit-button').on('click', function() {
+        var button = $(this);
+        var profilePic = button.data('profile_picture');
+        var studentId = button.data('id');
+        var className = button.data('class_name');
+        var division = button.data('division');
+        var email = button.data('email');
+        var name = button.data('name');
+        var admNo = button.data('adm_no');
+        var dob = button.data('dob');
+        var bloodGroup = button.data('blood_group');
+        var address = button.data('address');
+        var city = button.data('city');
+        var state = button.data('state');
+        var zip = button.data('zip');
+        var fatherName = button.data('father_name');
+        var fatherOccupation = button.data('father_occupation');
+        var fatherPhone = button.data('father_phone');
+        var motherName = button.data('mother_name');
+        var motherOccupation = button.data('mother_occupation');
+        var motherPhone = button.data('mother_phone');
+
+        // Populate the modal fields with the data
+        $('#studentId').val(studentId);
+        $('#studentEmail').val(email);
+        $('#class_name').val(className);
+        $('#division').val(division);
+        $('#editName').val(name);
+        $('#editAdmNo').val(admNo);
+        $('#editDOB').val(dob);
+        $('#editBloodGroup').val(bloodGroup);
+        $('#editAddress').val(address);
+        $('#editCity').val(city);
+        $('#editState').val(state);
+        $('#editZip').val(zip);
+        $('#editFatherName').val(fatherName);
+        $('#editFatherOccupation').val(fatherOccupation);
+        $('#editFatherPhone').val(fatherPhone);
+        $('#editMotherName').val(motherName);
+        $('#editMotherOccupation').val(motherOccupation);
+        $('#editMotherPhone').val(motherPhone);
+
+        // Set profile picture src
+        var imagePath = profilePic ? '/static/uploads/' + profilePic : '/static/uploads/default.jpg';
+        $('#modalProfilePic').attr('src', imagePath);
+        
+        // Clear all previous errors
+        $('.error').text('');
+        
+        // Check validations after modal opens
+        checkAllValidations();
+    });
+
+    $('.status-button').on('click', function() {
+        var button = $(this);
+        var email = button.data('email');
+        var currentStatus = button.data('status');
+        var newStatus = currentStatus === 'Active' ? 'Inactive' : 'Active';
+
+        $.ajax({
+            url: '/update_student_status',
+            method: 'POST',
+            data: {
+                email: email,
+                status: newStatus
+            },
+            success: function(response) {
+                if (response.success) {
+                    // Update the button text and style
+                    button.text(newStatus);
+                    button.data('status', newStatus);
+                    button.removeClass('btn-success btn-danger').addClass(newStatus === 'Active' ? 'btn-success' : 'btn-danger');
+                } else {
+                    alert('Failed to update status.');
+                }
+            },
+            error: function(xhr, status, error) {
+                console.error('AJAX Error:', status, error);
+                alert('An error occurred while updating status.');
+            }
+        });
+    });
+
+    $('#editProfileForm').on('submit', function(e) {
+        e.preventDefault();
+        
+        Swal.fire({
+            title: 'Processing...',
+            text: 'Please wait while we update the profile',
+            allowOutsideClick: false,
+            showConfirmButton: false,
+            willOpen: () => {
+                Swal.showLoading();
+            }
+        });
+        
+        var formData = $(this).serialize();
+        
+        $.ajax({
+            url: '/admin_update_student_profile',
+            method: 'POST',
+            data: formData,
+            dataType: 'json',
+            success: function(response) {
+                if (response.success) {
+                    Swal.fire({
+                        icon: 'success',
+                        title: 'Success!',
+                        text: response.message,
+                        showConfirmButton: true
+                    }).then((result) => {
+                        if (result.isConfirmed) {
+                            window.location.reload();
+                        }
+                    });
+                } else {
+                    Swal.fire({
+                        icon: 'warning',
+                        title: 'No Changes Made',
+                        text: response.message,
+                        showConfirmButton: true
+                    });
+                }
+            },
+            error: function(xhr, status, error) {
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Error',
+                    text: 'An error occurred while updating the profile'
+                });
+            }
+        });
+        
+        return false;
+    });
+
+    $('#promoteStudentsForm').on('submit', function(e) {
+        e.preventDefault();
+        
+        var selectedStudents = $('input[name="students_to_promote"]:checked').length;
+        if (selectedStudents === 0) {
+            Swal.fire({
+                title: 'No Students Selected',
+                text: 'Please select at least one student to promote.',
+                icon: 'warning',
+                confirmButtonText: 'OK'
+            });
+            return;
+        }
+
+        Swal.fire({
+            title: 'Are you sure?',
+            text: `You are about to promote ${selectedStudents} student(s). This action cannot be undone.`,
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#3085d6',
+            cancelButtonColor: '#d33',
+            confirmButtonText: 'Yes, promote them!'
+        }).then((result) => {
+            if (result.isConfirmed) {
+                var formData = $(this).serialize();
+                $.ajax({
+                    url: '/promote_students',
+                    type: 'POST',
+                    data: formData,
+                    success: function(response) {
+                        if (response.success) {
+                            Swal.fire({
+                                title: 'Success!',
+                                text: response.message,
+                                icon: 'success',
+                                confirmButtonText: 'OK'
+                            }).then((result) => {
+                                location.reload();
+                            });
+                        } else {
+                            Swal.fire({
+                                title: 'Error!',
+                                text: response.message,
+                                icon: 'error',
+                                confirmButtonText: 'OK'
+                            });
+                        }
+                    },
+                    error: function() {
+                        Swal.fire({
+                            title: 'Error!',
+                            text: 'An error occurred while processing your request.',
+                            icon: 'error',
+                            confirmButtonText: 'OK'
+                        });
+                    }
+                });
+            }
+        });
+    });
+
+    // Single instance of promote all button handler
+    $('#promoteAllBtn').on('click', function() {
+        var allChecked = $('input[name="students_to_promote"]:not(:disabled)').length === 
+                         $('input[name="students_to_promote"]:checked:not(:disabled)').length;
+        
+        $('input[name="students_to_promote"]:not(:disabled)').prop('checked', !allChecked);
+        updatePromoteAllButton();
+    });
+
+    // Single instance of checkbox change handler
+    $('input[name="students_to_promote"]').on('change', updatePromoteAllButton);
+
+    // Add this function to check all validations
+    function checkAllValidations() {
+        var hasErrors = false;
+        var hasValues = false;
+        
+        // Check all required fields
+        var validations = [
+            {field: '#editName', regex: /^[A-Za-z\s]+$/},
+            {field: '#editAdmNo', regex: /^\d+$/},
+            {field: '#editDOB', regex: /^.+$/},
+            {field: '#editBloodGroup', regex: /^.+$/},
+            {field: '#editAddress', regex: /^.+$/},
+            {field: '#editCity', regex: /^[A-Za-z\s]+$/},
+            {field: '#editState', regex: /^[A-Za-z\s]+$/},
+            {field: '#editZip', regex: /^\d{6}$/},
+            {field: '#editFatherName', regex: /^[A-Za-z\s]+$/},
+            {field: '#editFatherOccupation', regex: /^.+$/},
+            {field: '#editFatherPhone', regex: /^\d{10,15}$/},
+            {field: '#editMotherName', regex: /^[A-Za-z\s]+$/},
+            {field: '#editMotherOccupation', regex: /^.+$/},
+            {field: '#editMotherPhone', regex: /^\d{10,15}$/}
+        ];
+
+        // Check for any validation errors
+        validations.forEach(function(validation) {
+            var value = $(validation.field).val().trim();
+            if (value) {
+                hasValues = true;
+                if (!validation.regex.test(value)) {
+                    hasErrors = true;
+                }
+            }
+        });
+
+        // Check if there are any error messages displayed
+        var hasErrorMessages = $('.error').filter(function() {
+            return $(this).text().length > 0;
+        }).length > 0;
+
+        // Enable submit button if there are no errors and at least one field has a value
+        $('#submitButton').prop('disabled', hasErrors || hasErrorMessages);
+    }
+
+    // Modify the existing input validation handler
+    $('#editProfileForm input').on('input', function() {
+        var fieldId = $(this).attr('id');
+        var isValid = true;
+        
+        switch(fieldId) {
+            case 'editName':
+                isValid = validateField('#editName', '#nameError', /^[A-Za-z\s]+$/, 'Name can only contain letters and spaces.');
+                break;
+            case 'editAdmNo':
+                isValid = validateField('#editAdmNo', '#admNoError', /^\d+$/, 'Admission Number must be a number.');
+                break;
+            case 'editDOB':
+                isValid = validateField('#editDOB', '#dobError', /^.+$/, 'Date of Birth is required.');
+                break;
+            case 'editBloodGroup':
+                isValid = validateField('#editBloodGroup', '#bloodGroupError', /^.+$/, 'Blood Group is required.');
+                break;
+            case 'editAddress':
+                isValid = validateField('#editAddress', '#addressError', /^.+$/, 'Address is required.');
+                break;
+            case 'editCity':
+                isValid = validateField('#editCity', '#cityError', /^[A-Za-z\s]+$/, 'City can only contain letters and spaces.');
+                break;
+            case 'editState':
+                isValid = validateField('#editState', '#stateError', /^[A-Za-z\s]+$/, 'State can only contain letters and spaces.');
+                break;
+            case 'editZip':
+                isValid = validateField('#editZip', '#zipError', /^\d{6}$/, 'Pincode must be a 6-digit number.');
+                break;
+            case 'editFatherName':
+                isValid = validateField('#editFatherName', '#fatherNameError', /^[A-Za-z\s]+$/, 'Father\'s Name can only contain letters and spaces.');
+                break;
+            case 'editFatherOccupation':
+                isValid = validateField('#editFatherOccupation', '#fatherOccupationError', /^.+$/, 'Father\'s Occupation is required.');
+                break;
+            case 'editFatherPhone':
+                isValid = validateField('#editFatherPhone', '#fatherPhoneError', /^\d{10,15}$/, 'Father\'s Phone Number must be a valid number.');
+                break;
+            case 'editMotherName':
+                isValid = validateField('#editMotherName', '#motherNameError', /^[A-Za-z\s]+$/, 'Mother\'s Name can only contain letters and spaces.');
+                break;
+            case 'editMotherOccupation':
+                isValid = validateField('#editMotherOccupation', '#motherOccupationError', /^.+$/, 'Mother\'s Occupation is required.');
+                break;
+            case 'editMotherPhone':
+                isValid = validateField('#editMotherPhone', '#motherPhoneError', /^\d{10,15}$/, 'Mother\'s Phone Number must be a valid number.');
+                break;
+        }
+        
+        checkAllValidations();
+    });
+
+    // Initially disable submit button and check validations
+    $('#submitButton').prop('disabled', true);
+    checkAllValidations();
+
+    // Initial button text update
+    updatePromoteAllButton();
+});
+</script>
+<!--**********************************
+    Content body end
+***********************************-->
+
+        
+        
+        <!--**********************************
+            Footer start
+        ***********************************-->
+        <div class="footer">
+            <div class="copyright">
+                <p></p>
+            </div>
+        </div>
+        <!--**********************************
+            Footer end
+        ***********************************-->
+        </div>
+        <!--**********************************
+            Main wrapper end
+        ***********************************-->
+        
+        <!--**********************************
+            Scripts
+        ***********************************-->
+        <script src="{{ url_for('static', filename='admin/plugins/common/common.min.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/js/custom.min.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/js/settings.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/js/gleek.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/js/styleSwitcher.js') }}"></script>
+        
+        <!-- Chartjs -->
+        <script src="{{ url_for('static', filename='admin/plugins/chart.js/Chart.bundle.min.js') }}"></script>
+        <!-- Circle progress -->
+        <script src="{{ url_for('static', filename='admin/plugins/circle-progress/circle-progress.min.js') }}"></script>
+        <!-- Datamap -->
+        <script src="{{ url_for('static', filename='admin/plugins/d3v3/index.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/plugins/topojson/topojson.min.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/plugins/datamaps/datamaps.world.min.js') }}"></script>
+        <!-- Morrisjs -->
+        <script src="{{ url_for('static', filename='admin/plugins/raphael/raphael.min.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/plugins/morris/morris.min.js') }}"></script>
+        <!-- Pignose Calendar -->
+        <script src="{{ url_for('static', filename='admin/plugins/moment/moment.min.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/plugins/pg-calendar/js/pignose.calendar.min.js') }}"></script>
+        <!-- ChartistJS -->
+        <script src="{{ url_for('static', filename='admin/plugins/chartist/js/chartist.min.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/plugins/chartist-plugin-tooltips/js/chartist-plugin-tooltip.min.js') }}"></script>
+        
+        <script src="{{ url_for('static', filename='admin/js/dashboard/dashboard-1.js') }}"></script>
+        
+        <script src="{{ url_for('static', filename='admin/plugins/tables/js/jquery.dataTables.min.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/plugins/tables/js/datatable/dataTables.bootstrap4.min.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/plugins/tables/js/datatable-init/datatable-basic.min.js') }}"></script>
+</body>
+
+</html>

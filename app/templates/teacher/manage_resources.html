@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    
+    <!-- theme meta -->
+    <meta name="theme-name" content="quixlab" />
+  
+    <title>Scholarch</title>
+ <!-- Favicon icon -->
+<link rel="icon" type="image/png" sizes="16x16" href="{{ url_for('static', filename='static/admin/images/favicon.png') }}">
+<!-- Pignose Calendar -->
+<link href="{{ url_for('static', filename='static/admin/plugins/pg-calendar/css/pignose.calendar.min.css') }}" rel="stylesheet">
+<!-- Chartist -->
+<link rel="stylesheet" href="{{ url_for('static', filename='admin/plugins/chartist/css/chartist.min.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='admin/plugins/chartist-plugin-tooltips/css/chartist-plugin-tooltip.css') }}">
+<!-- Custom Stylesheet -->
+<link href="{{ url_for('static', filename='admin/css/style.css') }}" rel="stylesheet">
+<!-- Add this line in the <head> section -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-datepicker/1.9.0/css/bootstrap-datepicker.min.css">
+
+    <!-- SweetAlert2 -->
+    <link href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <!-- Toastr -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/css/toastr.min.css" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/js/toastr.min.js"></script>
+
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+<!-- jQuery UI -->
+<link rel="stylesheet" href="https://code.jquery.com/ui/1.13.2/themes/base/jquery-ui.css">
+<script src="https://code.jquery.com/ui/1.13.2/jquery-ui.min.js"></script>
+
+<!-- Bootstrap JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/js/bootstrap.bundle.min.js"></script>
+
+
+<!-- SweetAlert2 -->
+<link href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+<!-- Toastr -->
+<link href="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/css/toastr.min.css" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/js/toastr.min.js"></script>
+
+<!-- AJAX -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-ajaxy/1.6.1/scripts/jquery.ajaxy.min.js"></script>
+
+<!-- Initialize Toastr -->
+<script>
+    toastr.options = {
+        "closeButton": true,
+        "debug": false,
+        "newestOnTop": true,
+        "progressBar": true,
+        "positionClass": "toast-top-right",
+        "preventDuplicates": false,
+        "onclick": null,
+        "showDuration": "300",
+        "hideDuration": "1000",
+        "timeOut": "5000",
+        "extendedTimeOut": "1000",
+        "showEasing": "swing",
+        "hideEasing": "linear",
+        "showMethod": "fadeIn",
+        "hideMethod": "fadeOut"
+    }
+</script>
+
+</head>
+
+<style>
+    .status-badge {
+        display: inline-block;
+        padding: 6px 12px;
+        font-size: 11px;
+        font-weight: bold;
+        text-align: center;
+        white-space: nowrap;
+        vertical-align: baseline;
+        border-radius: 20px;
+        text-transform: uppercase;
+    }
+
+    .status-open {
+        color: #155724;
+        background-color: #d4edda;
+        border: 1px solid #c3e6cb;
+    }
+
+    .status-closed {
+        color: #b30012;
+        background-color: #f8d7da;
+        border: 1px solid #f5c6cb;
+    }
+    .error {
+        color: red;
+        font-size: 0.875em;
+    }
+    /* Container for profile picture and edit icon */
+.profile-pic-container {
+    position: relative; /* Relative positioning for absolute positioning of the icon */
+    display: inline-block; /* Ensures the container fits around the profile picture */
+}
+
+/* Profile picture styling */
+.profile-pic {
+    display: block; /* Ensures the image takes up space in its container */
+    width: 80px; /* Fixed width */
+    height: 80px; /* Fixed height */
+    object-fit: cover; /* Ensures the image covers the container without stretching */
+    border-radius: 50%; /* Makes the image circular */
+}
+
+/* Edit icon styling */
+.edit-icon {
+    position: absolute; /* Position the icon absolutely within the container */
+    top: 50%; /* Center vertically */
+    left: 50%; /* Center horizontally */
+    transform: translate(-50%, -50%); /* Center the icon */
+    opacity: 0; /* Hide the icon by default */
+    transition: opacity 0.3s ease; /* Smooth transition for visibility */
+    width: 30px; /* Fixed width for the icon container */
+    height: 30px; /* Fixed height for the icon container */
+    display: flex; /* Flexbox to center the icon inside the container */
+    align-items: center; /* Center the icon vertically */
+    justify-content: center; /* Center the icon horizontally */
+}
+
+/* Show the edit icon when hovering over the profile picture container */
+.profile-pic-container:hover .edit-icon {
+    opacity: 1; /* Show the icon on hover */
+}
+
+.edit-icon button {
+    background-color: rgba(255, 255, 255, 0.8); /* Semi-transparent background */
+    border: none; /* Remove border */
+    border-radius: 50%; /* Round button */
+    padding: 0; /* Remove padding */
+    width: 100%; /* Fill container width */
+    height: 100%; /* Fill container height */
+}
+
+.edit-icon i {
+    font-size: 16px; /* Adjust icon size */
+    color: #000; /* Set icon color */
+}
+
+.error-message {
+    color: #dc3545;
+    font-size: 0.875em;
+    margin-top: 0.25rem;
+    display: none;
+}
+
+.form-group.has-error input,
+.form-group.has-error select,
+.form-group.has-error textarea {
+    border-color: #dc3545;
+}
+
+</style>
+
+<body>
+
+    <!--*******************
+        Preloader start
+    ********************-->
+    <div id="preloader">
+        <div class="loader">
+            <svg class="circular" viewBox="25 25 50 50">
+                <circle class="path" cx="50" cy="50" r="20" fill="none" stroke-width="3" stroke-miterlimit="10" />
+            </svg>
+        </div>
+    </div>
+    <!--*******************
+        Preloader end
+    ********************-->
+
+    
+    <!--**********************************
+        Main wrapper start
+    ***********************************-->
+    <div id="main-wrapper">
+
+        {% include 'teacher/teacher_header.html' %}
+
+        <!--**********************************
+            Content body start
+        ***********************************-->
+        <div class="content-body">
+            <div class="container-fluid">
+                <!-- Page Header -->
+                <div class="row page-titles mx-0">
+                    <div class="col p-md-0">
+                        <ol class="breadcrumb">
+                            <li class="breadcrumb-item"><a href="{{ url_for('teacher.teacher_index') }}">Dashboard</a></li>
+                            <li class="breadcrumb-item active">Manage Resources</li>
+                        </ol>
+                    </div>
+                </div>
+
+                <!-- Stats Cards Row -->
+                <div class="row">
+                    <div class="col-lg-3 col-sm-6">
+                        <div class="card gradient-1">
+                            <div class="card-body">
+                                <h3 class="card-title text-white">Total Resources</h3>
+                                <div class="d-inline-block">
+                                    <h2 class="text-white">{{ resources|length }}</h2>
+                                </div>
+                                <span class="float-right display-5 opacity-5"><i class="fa fa-folder"></i></span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-lg-3 col-sm-6">
+                        <div class="card gradient-2">
+                            <div class="card-body">
+                                <h3 class="card-title text-white">Active Resources</h3>
+                                <div class="d-inline-block">
+                                    <h2 class="text-white">{{ resources|selectattr('status', 'equalto', 'Active')|list|length }}</h2>
+                                </div>
+                                <span class="float-right display-5 opacity-5"><i class="fa fa-check-circle"></i></span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-lg-3 col-sm-6">
+                        <div class="card gradient-3">
+                            <div class="card-body">
+                                <h3 class="card-title text-white">Subjects</h3>
+                                <div class="d-inline-block">
+                                    <h2 class="text-white">{{ teacher_subjects|length }}</h2>
+                                </div>
+                                <span class="float-right display-5 opacity-5"><i class="fa fa-book"></i></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Main Content Area -->
+                <div class="row">
+                    <div class="col-12">
+                        <div class="card">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between align-items-center mb-4">
+                                    <h4 class="card-title">Learning Resources</h4>
+                                    <button type="button" class="btn btn-primary" data-toggle="modal" data-target="#addResourceModal">
+                                        <i class="fa fa-plus-circle mr-2"></i>Add New Resource
+                                    </button>
+                                </div>
+
+                                <!-- Resources Table -->
+                                <div class="table-responsive">
+                                    <table id="resourcesTable" class="table table-striped table-bordered zero-configuration">
+                                        <thead>
+                                            <tr>
+                                                <th>Title</th>
+                                                <th>Subject</th>
+                                                <th>Class & Division</th>
+                                                <th>Upload Date</th>
+                                                <th>Type</th>
+                                                <th>Status</th>
+                                                <th>Actions</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            {% for resource in resources %}
+                                            <tr>
+                                                <td>{{ resource.title }}</td>
+                                                <td>{{ resource.subject_name }}</td>
+                                                <td>{{ resource.class_name }} {{ resource.section }}</td>
+                                                <td>{{ resource.upload_date.strftime('%Y-%m-%d') }}</td>
+                                                <td>
+                                                    <span class="badge badge-primary">
+                                                        {{ resource.file_name.split('.')[-1].upper() }}
+                                                    </span>
+                                                </td>
+                                                <td>
+                                                    <button class="btn btn-sm status-toggle" 
+                                                            data-id="{{ resource._id }}" 
+                                                            data-status="{{ resource.status }}"
+                                                            data-toggle="tooltip"
+                                                            title="Click to toggle status">
+                                                        <span class="status-badge {{ 'status-open' if resource.status == 'Active' else 'status-closed' }}">
+                                                            {{ resource.status }}
+                                                        </span>
+                                                    </button>
+                                                </td>
+                                                <td>
+                                                    <div class="d-flex">
+                                                        <button class="btn btn-info btn-sm mr-2" 
+                                                                onclick="window.open('{{ url_for('static', filename='uploads/resources/' + resource.file_name) }}', '_blank')">
+                                                            <i class="fa fa-eye"></i>
+                                                        </button>
+                                                        <button class="btn btn-primary btn-sm mr-2 edit-resource" 
+                                                                data-id="{{ resource._id }}">
+                                                            <i class="fa fa-edit"></i>
+                                                        </button>
+                                                        <button class="btn btn-danger btn-sm delete-resource" 
+                                                                data-id="{{ resource._id }}">
+                                                            <i class="fa fa-trash"></i>
+                                                        </button>
+                                                    </div>
+                                                </td>
+                                            </tr>
+                                            {% endfor %}
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+          <!-- Footer start -->
+          <div class="footer">
+            <div class="copyright">
+                <p>&copy; Scholarch</p>
+            </div>
+        </div>
+        <!-- Footer end -->
+
+        <!-- Add Resource Modal -->
+        <div class="modal fade" id="addResourceModal">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title">Add New Resource</h5>
+                        <button type="button" class="close" data-dismiss="modal">&times;</button>
+                    </div>
+                    <form id="resourceForm" method="POST" enctype="multipart/form-data" novalidate>
+                        <div class="modal-body">
+                            <div class="form-group">
+                                <label>Select Subject</label>
+                                <select class="form-control" name="subject_id" required>
+                                    <option value="">Choose Subject</option>
+                                    {% for subject in teacher_subjects %}
+                                    <option value="{{ subject._id }}">
+                                        {{ subject.subject_name }} - {{ subject.class_name }} {{ subject.section }}
+                                    </option>
+                                    {% endfor %}
+                                </select>
+                                <div class="error-message" id="subject-error">Please select a subject</div>
+                            </div>
+                            <div class="form-group">
+                                <label>Title</label>
+                                <input type="text" class="form-control" name="title" required minlength="3" maxlength="100">
+                                <div class="error-message" id="title-error">Title must be between 3 and 100 characters</div>
+                            </div>
+                            <div class="form-group">
+                                <label>Description</label>
+                                <textarea class="form-control" name="description" rows="3" required minlength="10" maxlength="500"></textarea>
+                                <div class="error-message" id="description-error">Description must be between 10 and 500 characters</div>
+                            </div>
+                            <div class="form-group">
+                                <label>Resource File</label>
+                                <div class="custom-file">
+                                    <input type="file" class="custom-file-input" name="resource_file" required accept=".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx">
+                                    <label class="custom-file-label">Choose file</label>
+                                </div>
+                                <div class="error-message" id="file-error">Please select a valid file (PDF, DOC, DOCX, PPT, PPTX, XLS, XLSX)</div>
+                                <small class="form-text text-muted">Allowed file types: PDF, DOC, DOCX, PPT, PPTX, XLS, XLSX</small>
+                            </div>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+                            <button type="submit" class="btn btn-primary" disabled>Upload Resource</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Add this after the Add Resource Modal -->
+        <div class="modal fade" id="editResourceModal">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title">Edit Resource</h5>
+                        <button type="button" class="close" data-dismiss="modal">&times;</button>
+                    </div>
+                    <form id="editResourceForm" action="{{ url_for('teacher.edit_resource') }}" method="POST" enctype="multipart/form-data">
+                        <div class="modal-body">
+                            <input type="hidden" name="resource_id">
+                            <div class="form-group">
+                                <label>Select Subject</label>
+                                <select class="form-control" name="subject_id" required>
+                                    <option value="">Choose Subject</option>
+                                    {% for subject in teacher_subjects %}
+                                    <option value="{{ subject._id }}">
+                                        {{ subject.subject_name }} - {{ subject.class_name }} {{ subject.section }}
+                                    </option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Title</label>
+                                <input type="text" class="form-control" name="title" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Description</label>
+                                <textarea class="form-control" name="description" rows="3" required></textarea>
+                            </div>
+                            <div class="form-group">
+                                <label>Resource File (Optional)</label>
+                                <div class="custom-file">
+                                    <input type="file" class="custom-file-input" name="resource_file">
+                                    <label class="custom-file-label">Choose file to replace existing</label>
+                                </div>
+                                <small class="form-text text-muted">Leave empty to keep existing file</small>
+                            </div>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+                            <button type="submit" class="btn btn-primary">Save Changes</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Consolidated Scripts Section -->
+        <script>
+        $(document).ready(function() {
+            // Initialize DataTable
+            const resourceTable = $('#resourcesTable').DataTable({
+                order: [[3, 'desc']], // Sort by upload date by default
+                responsive: true
+            });
+
+            // File input handling
+            $('.custom-file-input').on('change', function() {
+                let fileName = $(this).val().split('\\').pop();
+                $(this).next('.custom-file-label').html(fileName);
+            });
+
+            // Status toggle handling
+            $(document).on('click', '.status-toggle', function() {
+                let button = $(this);
+                let resourceId = button.data('id');
+                let currentStatus = button.find('.status-badge').text().trim();
+                let newStatus = currentStatus === 'Active' ? 'Inactive' : 'Active';
+
+                $.ajax({
+                    url: `/toggle_resource_status/${resourceId}`,
+                    method: 'POST',
+                    data: { new_status: newStatus },
+                    success: function(response) {
+                        if (response.success) {
+                            let badge = button.find('.status-badge');
+                            badge.text(newStatus);
+                            badge.toggleClass('status-open status-closed');
+                            toastr.success('Status updated successfully');
+                        } else {
+                            toastr.error(response.message || 'Failed to update status');
+                        }
+                    },
+                    error: function() {
+                        toastr.error('An error occurred while updating status');
+                    }
+                });
+            });
+
+            // Delete resource handling
+            $(document).on('click', '.delete-resource', function() {
+                let resourceId = $(this).data('id');
+                Swal.fire({
+                    title: 'Are you sure?',
+                    text: "This resource will be permanently deleted!",
+                    icon: 'warning',
+                    showCancelButton: true,
+                    confirmButtonColor: '#3085d6',
+                    cancelButtonColor: '#d33',
+                    confirmButtonText: 'Yes, delete it!'
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        $.ajax({
+                            url: `/delete_resource/${resourceId}`,
+                            method: 'POST',
+                            success: function(response) {
+                                if (response.success) {
+                                    toastr.success('Resource deleted successfully');
+                                    location.reload();
+                                } else {
+                                    toastr.error(response.message || 'Failed to delete resource');
+                                }
+                            },
+                            error: function() {
+                                toastr.error('An error occurred while deleting the resource');
+                            }
+                        });
+                    }
+                });
+            });
+
+            // Edit resource handling
+            $(document).on('click', '.edit-resource', function() {
+                let resourceId = $(this).data('id');
+                
+                // Update the URL to include the full path
+                $.ajax({
+                    url: "{{ url_for('teacher.get_resource', resource_id='') }}" + resourceId,
+                    method: 'GET',
+                    success: function(response) {
+                        if (response.success) {
+                            // Populate edit modal with resource details
+                            let resource = response.resource;
+                            $('#editResourceModal').modal('show');
+                            $('#editResourceForm input[name="resource_id"]').val(resource._id);
+                            $('#editResourceForm input[name="title"]').val(resource.title);
+                            $('#editResourceForm textarea[name="description"]').val(resource.description);
+                            $('#editResourceForm select[name="subject_id"]').val(resource.subject_teacher_id);
+                        } else {
+                            toastr.error(response.message || 'Failed to fetch resource details');
+                        }
+                    },
+                    error: function(xhr, status, error) {
+                        console.error('Error:', error);  // Add error logging
+                        toastr.error('An error occurred while fetching resource details');
+                    }
+                });
+            });
+
+            // Form validation functions
+            function validateForm(formId) {
+                const form = $(`#${formId}`);
+                const submitBtn = form.find('button[type="submit"]');
+                let isValid = true;
+
+                // Reset all error states
+                form.find('.form-group').removeClass('has-error');
+                form.find('.error-message').hide();
+
+                // Validate subject
+                const subject = form.find('select[name="subject_id"]');
+                if (!subject.val()) {
+                    isValid = false;
+                    subject.closest('.form-group').addClass('has-error');
+                    $('#subject-error').show();
+                }
+
+                // Validate title
+                const title = form.find('input[name="title"]');
+                if (title.val().length < 3 || title.val().length > 100) {
+                    isValid = false;
+                    title.closest('.form-group').addClass('has-error');
+                    $('#title-error').show();
+                }
+
+                // Validate description
+                const description = form.find('textarea[name="description"]');
+                if (description.val().length < 10 || description.val().length > 500) {
+                    isValid = false;
+                    description.closest('.form-group').addClass('has-error');
+                    $('#description-error').show();
+                }
+
+                // Validate file
+                const file = form.find('input[name="resource_file"]');
+                if (formId === 'resourceForm' || (formId === 'editResourceForm' && file[0].files.length > 0)) {
+                    const allowedTypes = ['.pdf', '.doc', '.docx', '.ppt', '.pptx', '.xls', '.xlsx'];
+                    if (file[0].files.length > 0) {
+                        const fileName = file[0].files[0].name.toLowerCase();
+                        const validExtension = allowedTypes.some(type => fileName.endsWith(type));
+                        if (!validExtension) {
+                            isValid = false;
+                            file.closest('.form-group').addClass('has-error');
+                            $('#file-error').show();
+                        }
+                    } else if (formId === 'resourceForm') {
+                        isValid = false;
+                        file.closest('.form-group').addClass('has-error');
+                        $('#file-error').show();
+                    }
+                }
+
+                // Enable/disable submit button
+                submitBtn.prop('disabled', !isValid);
+                return isValid;
+            }
+
+            // Add validation listeners for both forms
+            ['resourceForm', 'editResourceForm'].forEach(formId => {
+                const form = $(`#${formId}`);
+                
+                // Validate on input change
+                form.find('input, select, textarea').on('input change', function() {
+                    validateForm(formId);
+                });
+
+                // Validate on form submit
+                form.on('submit', function(e) {
+                    if (!validateForm(formId)) {
+                        e.preventDefault();
+                        toastr.error('Please fix the errors in the form');
+                    }
+                });
+            });
+        });
+        </script>
+
+        <!-- Consolidated Script Imports -->
+        <script src="{{ url_for('static', filename='admin/plugins/common/common.min.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/js/custom.min.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/js/settings.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/js/gleek.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/js/styleSwitcher.js') }}"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-datepicker/1.9.0/js/bootstrap-datepicker.min.js"></script>
+        <script src="https://cdn.datatables.net/1.10.24/js/jquery.dataTables.min.js"></script>
+
+    
+    </div>
+    <!-- Main wrapper end -->
+
+</body>
+
+</html>

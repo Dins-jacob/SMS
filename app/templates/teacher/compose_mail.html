@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    
+    <!-- theme meta -->
+    <meta name="theme-name" content="quixlab" />
+  
+    <title>Scholarch</title>
+ <!-- Favicon icon -->
+<link rel="icon" type="image/png" sizes="16x16" href="{{ url_for('static', filename='static/admin/images/favicon.png') }}">
+<!-- Pignose Calendar -->
+<link href="{{ url_for('static', filename='static/admin/plugins/pg-calendar/css/pignose.calendar.min.css') }}" rel="stylesheet">
+<!-- Chartist -->
+<link rel="stylesheet" href="{{ url_for('static', filename='admin/plugins/chartist/css/chartist.min.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='admin/plugins/chartist-plugin-tooltips/css/chartist-plugin-tooltip.css') }}">
+<!-- Custom Stylesheet -->
+<link href="{{ url_for('static', filename='admin/css/style.css') }}" rel="stylesheet">
+
+<!-- Add this in the <head> section -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.0.1/socket.io.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script> 
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+</head>
+
+<style>
+    .error {
+        color: red;
+        font-size: 0.875em;
+    }
+    /* Container for profile picture and edit icon */
+.profile-pic-container {
+    position: relative; /* Relative positioning for absolute positioning of the icon */
+    display: inline-block; /* Ensures the container fits around the profile picture */
+}
+.custom-control {
+    position: relative;
+    display: block;
+    min-height: 3.3125rem;
+    padding-left: 1.5rem;
+}
+
+/* Profile picture styling */
+.profile-pic {
+    display: block; /* Ensures the image takes up space in its container */
+    width: 80px; /* Fixed width */
+    height: 80px; /* Fixed height */
+    object-fit: cover; /* Ensures the image covers the container without stretching */
+    border-radius: 50%; /* Makes the image circular */
+}
+
+/* Edit icon styling */
+.edit-icon {
+    position: absolute; /* Position the icon absolutely within the container */
+    top: 50%; /* Center vertically */
+    left: 50%; /* Center horizontally */
+    transform: translate(-50%, -50%); /* Center the icon */
+    opacity: 0; /* Hide the icon by default */
+    transition: opacity 0.3s ease; /* Smooth transition for visibility */
+    width: 30px; /* Fixed width for the icon container */
+    height: 30px; /* Fixed height for the icon container */
+    display: flex; /* Flexbox to center the icon inside the container */
+    align-items: center; /* Center the icon vertically */
+    justify-content: center; /* Center the icon horizontally */
+}
+
+/* Show the edit icon when hovering over the profile picture container */
+.profile-pic-container:hover .edit-icon {
+    opacity: 1; /* Show the icon on hover */
+}
+
+.edit-icon button {
+    background-color: rgba(255, 255, 255, 0.8); /* Semi-transparent background */
+    border: none; /* Remove border */
+    border-radius: 50%; /* Round button */
+    padding: 0; /* Remove padding */
+    width: 100%; /* Fill container width */
+    height: 100%; /* Fill container height */
+}
+
+.edit-icon i {
+    font-size: 16px; /* Adjust icon size */
+    color: #000; /* Set icon color */
+}
+
+.notification-list {
+    max-height: 300px;
+    overflow-y: auto;
+}
+.notification-item {
+    padding: 10px;
+    border-bottom: 1px solid #e9ecef;
+}
+.notification-item:last-child {
+    border-bottom: none;
+}
+.notification-item:hover {
+    background-color: #f8f9fa;
+}
+.avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: #e9ecef;
+    margin-right: 15px;
+}
+.avatar i {
+    font-size: 20px;
+    color: #6c757d;
+}
+.dropdown-content-footer {
+    padding: 10px;
+    text-align: center;
+}
+.view-all-link {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+    color: #333;
+    font-weight: bold;
+}
+.view-all-text {
+    margin-right: 10px;
+}
+.view-all-arrow {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background-color: #007bff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.view-all-arrow i {
+    color: white;
+    font-size: 14px;
+}
+.view-all-link:hover .view-all-arrow {
+    background-color: #0056b3;
+}
+
+.min-height-100 {
+    min-height: 100px;
+}
+.table-responsive {
+    max-height: 200px;
+    overflow-y: auto;
+    position: relative;
+}
+
+/* Add styles for fixed header */
+.table-responsive table {
+    position: relative;
+}
+
+.table-responsive thead th {
+    position: sticky;
+    top: 0;
+    background-color: #fff; /* Match your table header background color */
+    z-index: 1;
+    /* Add shadow for better visibility */
+    box-shadow: 0 2px 2px -1px rgba(0, 0, 0, 0.1);
+}
+#selectedRecipients {
+    background-color: #f8f9fa;
+    min-height: 60px;
+}
+.badge {
+    font-size: 0.9em;
+    padding: 8px 12px;
+}
+
+.form-group label {
+    color: #555;
+    margin-bottom: 0.5rem;
+}
+
+.table th {
+    font-weight: 600;
+    color: #555;
+}
+
+#selectedRecipients {
+    min-height: 60px;
+    border: 1px dashed #ccc !important;
+}
+
+#selectedRecipients .badge {
+    background-color: #f8f9fa;
+    border: 1px solid #dee2e6;
+    color: #495057;
+    padding: 8px 12px;
+    margin: 4px;
+    font-weight: 500;
+}
+
+#selectedRecipients .badge span {
+    color: #dc3545;
+    margin-left: 8px;
+}
+
+#fileList .badge {
+    background-color: #e9ecef;
+    color: #495057;
+    padding: 8px 12px;
+    margin: 4px;
+    font-weight: 500;
+}
+
+.custom-file-label {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+textarea#message {
+    border-color: #e9ecef;
+}
+
+textarea#message:focus {
+    border-color: #80bdff;
+    box-shadow: 0 0 0
+</style>
+
+<body>
+
+    <!--*******************
+        Preloader start
+    ********************-->
+    <div id="preloader">
+        <div class="loader">
+            <svg class="circular" viewBox="25 25 50 50">
+                <circle class="path" cx="50" cy="50" r="20" fill="none" stroke-width="3" stroke-miterlimit="10" />
+            </svg>
+        </div>
+    </div>
+    <!--*******************
+        Preloader end
+    ********************-->
+
+    
+    <!--**********************************
+        Main wrapper start
+    ***********************************-->
+    <div id="main-wrapper">
+
+        {% include 'teacher/teacher_header.html' %}
+
+        <!--**********************************
+            Content body start
+        ***********************************-->
+        <div class="content-body">
+            <div class="container-fluid">
+                <div class="row">
+                    <div class="col-12">
+                        <div class="card">
+                            <div class="card-body">
+                                <h4 class="card-title mb-4">
+                                    <i class="icon-envelope-letter mr-2"></i>New Message
+                                </h4>
+                                <form id="mailForm" enctype="multipart/form-data">
+                                    <!-- Recipients Selection -->
+                                    <div class="form-group">
+                                        <label class="font-weight-bold">To:</label>
+                                        <div class="d-flex align-items-center mb-2">
+                                            <div class="custom-control custom-checkbox">
+                                                <input type="checkbox" id="selectAllStudents" class="custom-control-input">
+                                                <label class="custom-control-label text-primary" for="selectAllStudents">
+                                                    Select All Students
+                                                </label>
+                                            </div>
+                                        </div>
+                                        
+                                        <!-- Selected Recipients Display -->
+                                        <div id="selectedRecipients" class="border rounded p-3 mb-3 bg-light">
+                                            <!-- Selected students will be displayed here -->
+                                        </div>
+
+                                        <!-- Students List Table -->
+                                        <div class="table-responsive border rounded">
+                                            <table class="table table-hover mb-0">
+                                                <thead class="bg-light">
+                                                    <tr>
+                                                        <th style="width: 50px;" class="border-top-0">
+                                                            <i class="icon-check"></i>
+                                                        </th>
+                                                        <th class="border-top-0">Roll No</th>
+                                                        <th class="border-top-0">Name</th>
+                                                        <th class="border-top-0">Email</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    {% for student in students %}
+                                                    <tr>
+                                                        <td>
+                                                            <div class="custom-control custom-checkbox">
+                                                                <input type="checkbox" 
+                                                                       class="custom-control-input student-checkbox" 
+                                                                       id="student{{ student.roll_no }}" 
+                                                                       value="{{ student.email }}"
+                                                                       data-student-name="{{ student.name }}">
+                                                                <label class="custom-control-label" for="student{{ student.roll_no }}"></label>
+                                                            </div>
+                                                        </td>
+                                                        <td>{{ student.roll_no }}</td>
+                                                        <td>{{ student.name }}</td>
+                                                        <td>{{ student.email }}</td>
+                                                    </tr>
+                                                    {% endfor %}
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    </div>
+
+                                    <!-- Subject with icon -->
+                                    <div class="form-group">
+                                        <label class="font-weight-bold">Subject:</label>
+                                        <div class="input-group">
+                                            <div class="input-group-prepend">
+                                                <span class="input-group-text bg-transparent">
+                                                    <i class="icon-tag"></i>
+                                                </span>
+                                            </div>
+                                            <input type="text" class="form-control" id="subject" placeholder="Enter subject" required>
+                                        </div>
+                                    </div>
+
+                                    <!-- Attachments with better styling -->
+                                    <div class="form-group">
+                                        <label class="font-weight-bold">
+                                            <i class="icon-paper-clip mr-1"></i>Attachments:
+                                        </label>
+                                        <div class="custom-file">
+                                            <input type="file" class="custom-file-input" id="attachments" multiple>
+                                            <label class="custom-file-label" for="attachments">Choose files</label>
+                                        </div>
+                                        <div id="fileList" class="mt-2 d-flex flex-wrap gap-2"></div>
+                                    </div>
+
+                                    <!-- Message Body with rich text appearance -->
+                                    <div class="form-group">
+                                        <label class="font-weight-bold">Message:</label>
+                                        <textarea class="form-control" id="message" rows="8" 
+                                            style="resize: vertical;" 
+                                            placeholder="Type your message here..." required></textarea>
+                                    </div>
+
+                                    <!-- Submit Button with better styling -->
+                                    <div class="text-right mt-4">
+                                        <button type="button" class="btn btn-light mr-2">
+                                            <i class="icon-trash"></i> Discard
+                                        </button>
+                                        <button type="submit" class="btn btn-primary px-4">
+                                            <i class="icon-paper-plane mr-2"></i>Send Message
+                                        </button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <script>
+            document.addEventListener('DOMContentLoaded', function() {
+                const selectAllCheckbox = document.getElementById('selectAllStudents');
+                const studentCheckboxes = document.querySelectorAll('.student-checkbox');
+                const selectedRecipientsDiv = document.getElementById('selectedRecipients');
+                const mailForm = document.getElementById('mailForm');
+                const attachments = document.getElementById('attachments');
+                const fileList = document.getElementById('fileList');
+
+                // Function to update selected recipients display
+                function updateSelectedRecipients() {
+                    selectedRecipientsDiv.innerHTML = '';
+                    const selectedStudents = Array.from(studentCheckboxes)
+                        .filter(checkbox => checkbox.checked)
+                        .map(checkbox => {
+                            const badge = document.createElement('span');
+                            badge.className = 'badge badge-primary mr-2 mb-2';
+                            badge.innerHTML = `
+                                ${checkbox.dataset.studentName}
+                                <span class="ml-2" style="cursor: pointer;" 
+                                      onclick="document.getElementById('${checkbox.id}').click();">&times;</span>
+                            `;
+                            return badge;
+                        });
+
+                    if (selectedStudents.length === 0) {
+                        selectedRecipientsDiv.innerHTML = '<em class="text-muted">No recipients selected</em>';
+                    } else {
+                        selectedStudents.forEach(badge => selectedRecipientsDiv.appendChild(badge));
+                    }
+                }
+
+                // Handle "Select All" checkbox
+                selectAllCheckbox.addEventListener('change', function() {
+                    studentCheckboxes.forEach(checkbox => {
+                        checkbox.checked = this.checked;
+                    });
+                    updateSelectedRecipients();
+                });
+
+                // Handle individual student checkboxes
+                studentCheckboxes.forEach(checkbox => {
+                    checkbox.addEventListener('change', function() {
+                        const allChecked = Array.from(studentCheckboxes).every(cb => cb.checked);
+                        selectAllCheckbox.checked = allChecked;
+                        updateSelectedRecipients();
+                    });
+                });
+
+                // Function to validate file size
+                function validateFileSize(files) {
+                    const maxFileSize = 25 * 1024 * 1024; // 25 MB in bytes
+                    for (let file of files) {
+                        if (file.size > maxFileSize) {
+                            return false;
+                        }
+                    }
+                    return true;
+                }
+
+                // Handle file selection with validation
+                attachments.addEventListener('change', function() {
+                    if (!validateFileSize(this.files)) {
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'Error!',
+                            text: 'Each file must be under 25 MB.'
+                        });
+                        this.value = ''; // Clear the file input
+                        fileList.innerHTML = ''; // Clear the file list display
+                        return;
+                    }
+
+                    fileList.innerHTML = '';
+                    Array.from(this.files).forEach(file => {
+                        const fileItem = document.createElement('div');
+                        fileItem.className = 'badge badge-primary mr-2 mb-2';
+                        fileItem.innerHTML = `
+                            ${file.name} 
+                            <span class="ml-2" style="cursor: pointer;" onclick="this.parentElement.remove();">&times;</span>
+                        `;
+                        fileList.appendChild(fileItem);
+                    });
+
+                    const label = this.nextElementSibling;
+                    label.textContent = this.files.length > 1 ? `${this.files.length} files selected` : this.files[0].name;
+                });
+
+                // Handle discard button click
+                document.querySelector('.btn-light').addEventListener('click', function() {
+                    mailForm.reset(); // Reset the form fields
+                    fileList.innerHTML = ''; // Clear the file list display
+                    selectedRecipientsDiv.innerHTML = '<em class="text-muted">No recipients selected</em>'; // Reset recipients display
+                });
+
+                // Handle form submission
+                mailForm.addEventListener('submit', async function(e) {
+                    e.preventDefault();
+
+                    const selectedEmails = Array.from(studentCheckboxes)
+                        .filter(checkbox => checkbox.checked)
+                        .map(checkbox => checkbox.value);
+
+                    if (selectedEmails.length === 0) {
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'Error!',
+                            text: 'Please select at least one recipient'
+                        });
+                        return;
+                    }
+
+                    // Show loading state
+                    Swal.fire({
+                        title: 'Sending...',
+                        text: 'Please wait while we send your mail',
+                        allowOutsideClick: false,
+                        didOpen: () => {
+                            Swal.showLoading();
+                        }
+                    });
+
+                    const formData = new FormData();
+                    selectedEmails.forEach(email => {
+                        formData.append('recipients[]', email);
+                    });
+
+                    formData.append('subject', document.getElementById('subject').value);
+                    formData.append('message', document.getElementById('message').value);
+                    
+                    Array.from(attachments.files).forEach(file => {
+                        formData.append('attachments[]', file);
+                    });
+
+                    try {
+                        const response = await fetch('{{ url_for("teacher.send_mail") }}', {
+                            method: 'POST',
+                            body: formData
+                        });
+                        
+                        const result = await response.json();
+                        
+                        if (result.success) {
+                            Swal.fire({
+                                icon: 'success',
+                                title: 'Success!',
+                                text: result.message
+                            }).then(() => {
+                                window.location.href = '{{ url_for("teacher.sent_mail") }}';
+                            });
+                        } else {
+                            Swal.fire({
+                                icon: 'error',
+                                title: 'Error!',
+                                text: result.message
+                            });
+                        }
+                    } catch (error) {
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'Error!',
+                            text: 'An error occurred while sending the mail.'
+                        });
+                    }
+                });
+
+                // Initialize the recipients display
+                updateSelectedRecipients();
+            });
+        </script>
+        <!--**********************************
+            Content body end
+        ***********************************-->
+        
+        
+        <!-- Footer start -->
+        <div class="footer">
+            <div class="copyright">
+                <p>&copy; Scholarch</p>
+            </div>
+        </div>
+        <!-- Footer end -->
+        </div>
+        <!--**********************************
+            Main wrapper end
+        ***********************************-->
+        
+        <!--**********************************
+            Scripts
+        ***********************************-->
+        <script src="{{ url_for('static', filename='admin/plugins/common/common.min.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/js/custom.min.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/js/settings.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/js/gleek.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/js/styleSwitcher.js') }}"></script>
+        
+        <!-- Chartjs -->
+        <script src="{{ url_for('static', filename='admin/plugins/chart.js/Chart.bundle.min.js') }}"></script>
+        <!-- Circle progress -->
+        <script src="{{ url_for('static', filename='admin/plugins/circle-progress/circle-progress.min.js') }}"></script>
+        <!-- Datamap -->
+        <script src="{{ url_for('static', filename='admin/plugins/d3v3/index.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/plugins/topojson/topojson.min.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/plugins/datamaps/datamaps.world.min.js') }}"></script>
+        <!-- Morrisjs -->
+        <script src="{{ url_for('static', filename='admin/plugins/raphael/raphael.min.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/plugins/morris/morris.min.js') }}"></script>
+        <!-- Pignose Calendar -->
+        <script src="{{ url_for('static', filename='admin/plugins/moment/moment.min.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/plugins/pg-calendar/js/pignose.calendar.min.js') }}"></script>
+        <!-- ChartistJS -->
+        <script src="{{ url_for('static', filename='admin/plugins/chartist/js/chartist.min.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/plugins/chartist-plugin-tooltips/js/chartist-plugin-tooltip.min.js') }}"></script>
+        
+        <script src="{{ url_for('static', filename='admin/js/dashboard/dashboard-1.js') }}"></script>
+
+        
+
+
+
+
+
+
+
+
+
+
+
+
+

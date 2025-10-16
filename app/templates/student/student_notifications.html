@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    
+    <!-- theme meta -->
+    <meta name="theme-name" content="quixlab" />
+  
+    <title>Scholarch</title>
+ <!-- Favicon icon -->
+<link rel="icon" type="image/png" sizes="16x16" href="{{ url_for('static', filename='static/admin/images/favicon.png') }}">
+<!-- Pignose Calendar -->
+<link href="{{ url_for('static', filename='static/admin/plugins/pg-calendar/css/pignose.calendar.min.css') }}" rel="stylesheet">
+<!-- Chartist -->
+<link rel="stylesheet" href="{{ url_for('static', filename='admin/plugins/chartist/css/chartist.min.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='admin/plugins/chartist-plugin-tooltips/css/chartist-plugin-tooltip.css') }}">
+<!-- Custom Stylesheet -->
+<link href="{{ url_for('static', filename='admin/css/style.css') }}" rel="stylesheet">
+
+<!-- Add this after your existing link tags in the head section (around line 21) -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.0.1/socket.io.js"></script>
+
+</head>
+
+<style>
+    .animated-button {
+        background-image: linear-gradient(to left, #4776E6 0%, #8E54E9 51%, #4776E6 100%);
+        padding: 10px 20px; /* Reduced padding for a smaller size */
+        text-align: center;
+        transition: 0.5s;
+        background-size: 200% auto;
+        color: white;
+        box-shadow: 0 0 20px #eee;
+        border-radius: 10px;
+        display: inline-block;
+        font-weight: bold;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        margin-left: 0; /* Align to the left side */
+    }
+
+    .animated-button:hover {
+        background-position: left center; /* Changed to align with the left side */
+        color: #fff;
+        text-decoration: none;
+        transform: scale(1.05);
+    }
+
+    .animated-button i {
+        margin-right: 10px;
+    }
+    .error {
+        color: red;
+        font-size: 0.875em;
+    }
+    /* Container for profile picture and edit icon */
+.profile-pic-container {
+    position: relative; /* Relative positioning for absolute positioning of the icon */
+    display: inline-block; /* Ensures the container fits around the profile picture */
+}
+
+/* Profile picture styling */
+.profile-pic {
+    display: block; /* Ensures the image takes up space in its container */
+    width: 80px; /* Fixed width */
+    height: 80px; /* Fixed height */
+    object-fit: cover; /* Ensures the image covers the container without stretching */
+    border-radius: 50%; /* Makes the image circular */
+}
+
+/* Edit icon styling */
+.edit-icon {
+    position: absolute; /* Position the icon absolutely within the container */
+    top: 50%; /* Center vertically */
+    left: 50%; /* Center horizontally */
+    transform: translate(-50%, -50%); /* Center the icon */
+    opacity: 0; /* Hide the icon by default */
+    transition: opacity 0.3s ease; /* Smooth transition for visibility */
+    width: 30px; /* Fixed width for the icon container */
+    height: 30px; /* Fixed height for the icon container */
+    display: flex; /* Flexbox to center the icon inside the container */
+    align-items: center; /* Center the icon vertically */
+    justify-content: center; /* Center the icon horizontally */
+}
+
+/* Show the edit icon when hovering over the profile picture container */
+.profile-pic-container:hover .edit-icon {
+    opacity: 1; /* Show the icon on hover */
+}
+
+.edit-icon button {
+    background-color: rgba(255, 255, 255, 0.8); /* Semi-transparent background */
+    border: none; /* Remove border */
+    border-radius: 50%; /* Round button */
+    padding: 0; /* Remove padding */
+    width: 100%; /* Fill container width */
+    height: 100%; /* Fill container height */
+}
+
+.edit-icon i {
+    font-size: 16px; /* Adjust icon size */
+    color: #000; /* Set icon color */
+}
+
+.notification-card {
+    background-color: #ffffff;
+    border-radius: 10px;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    transition: all 0.3s ease;
+}
+
+.notification-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+}
+
+.notification-title {
+    color: #333;
+    font-weight: 600;
+}
+
+.notification-description {
+    color: #666;
+}
+
+.notification-date {
+    font-size: 0.85rem;
+    color: #888;
+}
+
+.btn-view-file {
+    background-color: #4e73df; /* Changed to a more visible blue color */
+    color: #ffffff;
+    border: none;
+    border-radius: 5px;
+    padding: 5px 10px;
+    font-size: 0.85rem;
+    transition: all 0.3s ease;
+    text-decoration: none; /* Ensure no underline on the link */
+}
+
+.btn-view-file:hover {
+    background-color: #2e59d9;
+    color: #ffffff;
+    transform: translateY(-2px);
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+}
+
+.btn-view-file i {
+    margin-right: 5px;
+}
+
+.filter-card {
+    background-color: #f8f9fa;
+    border-radius: 10px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+    margin-bottom: 2rem;
+}
+
+.page-link {
+    color: #007bff;
+    border-color: #007bff;
+}
+
+.page-item.active .page-link {
+    background-color: #007bff;
+    border-color: #007bff;
+}
+
+.page-link:hover {
+    color: #0056b3;
+    background-color: #e9ecef;
+    border-color: #007bff;
+}
+
+.notification-list {
+    max-height: 300px;
+    overflow-y: auto;
+}
+
+.notification-item {
+    padding: 10px;
+    border-bottom: 1px solid #e9;
+}
+
+</style>
+
+<body>
+
+    <!--*******************
+        Preloader start
+    ********************-->
+    <div id="preloader">
+        <div class="loader">
+            <svg class="circular" viewBox="25 25 50 50">
+                <circle class="path" cx="50" cy="50" r="20" fill="none" stroke-width="3" stroke-miterlimit="10" />
+            </svg>
+        </div>
+    </div>
+    <!--*******************
+        Preloader end
+    ********************-->
+
+    
+    <!--**********************************
+        Main wrapper start
+    ***********************************-->
+    <div id="main-wrapper">
+
+        <!--**********************************
+            Nav header start
+        ***********************************-->
+        <div class="nav-header">
+            <div class="brand-logo">
+                <a href="{{ url_for('student.student_index') }}">
+                    <b class="logo-abbr"><img src="{{ url_for('static', filename='admin/images/logo.png') }}" alt=""></b>
+                    <span class="logo-compact"><img src="{{ url_for('static', filename='admin/images/logo-compact.png') }}" alt=""></span>
+                    <span class="brand-title">
+                        <h1 style="color: white; font-size: 25px; font-weight: bold; font-family: 'Arial', sans-serif;">Scholarch</h1>
+                    </span>
+                </a>
+            </div>
+        </div>
+        
+        <!--**********************************
+            Nav header end
+        ***********************************-->
+
+        <!--**********************************
+            Header start
+        ***********************************-->
+        <div class="header">    
+            <div class="header-content clearfix">
+                
+                <div class="nav-control">
+                    <div class="hamburger">
+                        <span class="toggle-icon"><i class="icon-menu"></i></span>
+                    </div>
+                </div>
+                <div class="header-left">
+                    <div class="input-group icons">
+                        <!-- <div class="input-group-prepend">
+                            <span class="input-group-text bg-transparent border-0 pr-2 pr-sm-3" id="basic-addon1"><i class="mdi mdi-magnify"></i></span>
+                        </div> -->
+                    </div>
+                </div>
+                <div class="header-right">
+                    <ul class="clearfix">
+                        <li class="icons dropdown">
+                            <a href="javascript:void(0)" data-toggle="dropdown">
+                                <i class="mdi mdi-bell-outline"></i>
+                                <span class="badge badge-pill gradient-2" id="notification-count" style="display: none;">0</span>
+                            </a>
+                            <div class="drop-down animated fadeIn dropdown-menu dropdown-notfication">
+                                <div class="dropdown-content-heading d-flex justify-content-between">
+                                    <span id="new-notifications-count">Notifications</span>  
+                                    <a href="{{ url_for('student.student_notifications') }}" class="d-inline-block">
+                                        <span class="badge badge-pill gradient-2" id="total-notifications-count">0</span>
+                                    </a>
+                                </div>
+                                <div class="dropdown-content-body">
+                                    <ul id="notification-list">
+                                        <!-- Notifications will be dynamically inserted here -->
+                                    </ul>
+                                </div>
+                                <div class="dropdown-content-footer">
+                                    <a href="{{ url_for('student.student_notifications') }}" class="view-all-link">
+                                        <span class="view-all-text">View All</span>
+                                        <span class="view-all-arrow"><i class="icon-arrow-right"></i></span>
+                                    </a>
+                                </div>
+                            </div>
+                        </li>
+                        
+                        <li class="icons dropdown">
+                            <div class="user-img c-pointer position-relative"   data-toggle="dropdown">
+                                <span class="activity active"></span>
+                                <img class="rounded-circle profile-pic" src="static/uploads/{{ student.get('profile_picture') }}" height="40" width="40" alt="">
+                            </div> 
+                            <div class="drop-down dropdown-profile animated fadeIn dropdown-menu">
+                                <div class="dropdown-content-body">
+                                    <ul>
+                                        <li>
+                                            <a href="{{ url_for('student.student_profile') }}"><i class="icon-user"></i> <span>Profile</span></a>
+                                        </li>                                        
+                                        <hr class="my-2">
+                                        <li><a href="{{ url_for('auth.logout') }}"><i class="icon-key"></i> <span>Logout</span></a></li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        <!--**********************************
+            Header end ti-comment-alt
+        ***********************************-->
+<!--**********************************
+            Sidebar start
+        ***********************************-->
+        <div class="nk-sidebar">           
+            <div class="nk-nav-scroll">
+                <ul class="metismenu" id="menu">
+                    <li class="nav-label">Dashboard</li>
+                    <li>
+                        <a href="{{ url_for('student.student_index') }}">
+                            <i class="icon-speedometer menu-icon"></i><span class="nav-text">Dashboard</span>
+                        </a>
+                    </li>
+                    <li class="nav-label">Notifications</li>
+                    <li>
+                        <a href="{{ url_for('student.student_notifications') }}">
+                            <i class="icon-bell menu-icon"></i><span class="nav-text">Notifications</span>
+                        </a>
+                    </li>
+                    <li class="nav-label">Academics</li>
+                    <li>
+                        <a class="has-arrow" href="javascript:void()" aria-expanded="false">
+                            <i class="icon-graduation menu-icon"></i><span class="nav-text">Academics</span>
+                        </a>
+                        <ul aria-expanded="false">
+                            <li><a href="{{ url_for('student.student_attendance') }}">Attendance</a></li>
+                            <li><a href="{{ url_for('student.exam_results') }}">Exam results</a></li>
+                            <li><a href="{{ url_for('student.student_course_schedule') }}">Course Schedule</a></li>
+                        </ul>
+                    </li>
+                    <li class="nav-label">Assignments</li>
+                    <li>
+                        <a class="has-arrow" href="javascript:void()" aria-expanded="false">
+                            <i class="icon-notebook menu-icon"></i><span class="nav-text">Assignments</span>
+                        </a>
+                        <ul aria-expanded="false">
+                            <li><a href="{{ url_for('student.upload_assignments') }}">Upload Assignment</a></li>
+                        </ul>
+                    </li>
+                    <li class="nav-label">Resources</li>
+                    <li>
+                        <a class="has-arrow" href="javascript:void()" aria-expanded="false">
+                            <i class="icon-book-open menu-icon"></i><span class="nav-text">Resources</span>
+                        </a>
+                        <ul aria-expanded="false">
+                            <li><a href="{{ url_for('student.study_materials') }}">Study Materials</a></li>
+                        </ul>
+                    </li>
+                    <li class="nav-label">Leave</li>
+                    <li>
+                        <a class="has-arrow" href="javascript:void()" aria-expanded="false">
+                            <i class="icon-envelope menu-icon"></i><span class="nav-text">Leave</span>
+                        </a>
+                        <ul aria-expanded="false">
+                            <li><a href="{{ url_for('student.apply_leave') }}">Apply Leave</a></li>
+                        </ul>
+                    </li>
+                    <li class="nav-label">Fees</li>
+                    <li>
+                        <a class="has-arrow" href="javascript:void()" aria-expanded="false">
+                            <i class="icon-calculator menu-icon"></i><span class="nav-text">Fees</span>
+                        </a>
+                        <ul aria-expanded="false">
+                            <li><a href="{{ url_for('student.view_fees_student') }}">View Fees</a></li>
+                            <li><a href="{{ url_for('student.paid_fees_student') }}">Paid Fees</a></li>
+                        </ul>
+                    </li>
+                    <li class="nav-label">Events</li>
+                    <li>
+                        <a href="{{ url_for('student.student_events') }}">
+                            <i class="fa fa-calendar menu-icon"></i><span class="nav-text">Events</span>
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+        <!--**********************************
+            Sidebar end
+        ***********************************-->
+
+        <!--**********************************
+            Content body start
+        ***********************************-->
+        <div class="content-body">
+            <div class="container-fluid">
+                <div class="row">
+                    <div class="col-12">
+                        <div class="card filter-card">
+                            <div class="card-body">
+                                <h4 class="card-title mb-4">Filter Notifications</h4>
+                                <div class="row align-items-end">
+                                    <div class="col-md-4 mb-3">
+                                        <label for="searchInput" class="form-label">Search</label>
+                                        <input type="text" id="searchInput" class="form-control" placeholder="Search notifications...">
+                                    </div>
+                                    <div class="col-md-4 mb-3">
+                                        <label for="startDate" class="form-label">From</label>
+                                        <input type="date" id="startDate" class="form-control">
+                                    </div>
+                                    <div class="col-md-4 mb-3">
+                                        <label for="endDate" class="form-label">To</label>
+                                        <input type="date" id="endDate" class="form-control">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div id="notificationsContainer"></div>
+                        <div id="paginationContainer" class="mt-4 d-flex justify-content-center"></div>
+                    </div>
+                </div>
+            </div>
+            
+            <script>
+            document.addEventListener('DOMContentLoaded', function() {
+                let allNotifications = [];
+                let filteredNotifications = [];
+                const notificationsPerPage = 5;
+                let currentPage = 1;
+        
+                const searchInput = document.getElementById('searchInput');
+                const startDateInput = document.getElementById('startDate');
+                const endDateInput = document.getElementById('endDate');
+        
+                function loadNotifications() {
+                    fetch('{{ url_for("student.get_all_student_notifications") }}')
+                        .then(response => response.json())
+                        .then(data => {
+                            allNotifications = data.notifications;
+                            filteredNotifications = [...allNotifications];
+                            displayNotifications();
+                            setupPagination();
+                            updateNotificationCount();
+                        })
+                        .catch(error => console.error('Error loading notifications:', error));
+                }
+        
+                function displayNotifications() {
+                    const container = document.getElementById('notificationsContainer');
+                    container.innerHTML = '';
+                    
+                    const startIndex = (currentPage - 1) * notificationsPerPage;
+                    const endIndex = startIndex + notificationsPerPage;
+                    const pageNotifications = filteredNotifications.slice(startIndex, endIndex);
+
+                    if (pageNotifications.length === 0) {
+                        container.innerHTML = '<p class="text-center text-muted">No notifications found.</p>';
+                        return;
+                    }
+
+                    pageNotifications.forEach(notification => {
+                        const notificationElement = `
+                            <div class="notification-card mb-4 p-4 ${notification.read ? 'bg-light' : 'bg-white'}">
+                                <h5 class="notification-title mb-3">
+                                    ${notification.read ? '' : '<span class="badge badge-primary mr-2">New</span>'}
+                                    ${notification.title}
+                                </h5>
+                                <p class="notification-description mb-3">${notification.description}</p>
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <span class="notification-date">${formatDate(notification.created_at)}</span>
+                                    ${notification.file_path ? 
+                                        `<a href="{{ url_for('admin.view_notification_file', notification_id='') }}${notification._id}" class="btn-view-file">
+                                            <i class="fa fa-file-o"></i> View File
+                                        </a>` : 
+                                        ''}
+                                </div>
+                            </div>
+                        `;
+                        container.innerHTML += notificationElement;
+                    });
+                }
+        
+                function setupPagination() {
+                    const paginationContainer = document.getElementById('paginationContainer');
+                    const totalPages = Math.ceil(filteredNotifications.length / notificationsPerPage);
+        
+                    if (totalPages <= 1) {
+                        paginationContainer.innerHTML = '';
+                        return;
+                    }
+        
+                    let paginationHTML = `
+                        <nav aria-label="Notifications pagination">
+                            <ul class="pagination justify-content-center">
+                                <li class="page-item ${currentPage === 1 ? 'disabled' : ''}">
+                                    <a class="page-link" href="#" data-page="${currentPage - 1}">&laquo; Previous</a>
+                                </li>
+                    `;
+        
+                    for (let i = 1; i <= totalPages; i++) {
+                        paginationHTML += `
+                            <li class="page-item ${currentPage === i ? 'active' : ''}">
+                                <a class="page-link" href="#" data-page="${i}">${i}</a>
+                            </li>
+                        `;
+                    }
+        
+                    paginationHTML += `
+                                <li class="page-item ${currentPage === totalPages ? 'disabled' : ''}">
+                                    <a class="page-link" href="#" data-page="${currentPage + 1}">Next &raquo;</a>
+                                </li>
+                            </ul>
+                        </nav>
+                    `;
+        
+                    paginationContainer.innerHTML = paginationHTML;
+        
+                    paginationContainer.querySelectorAll('.page-link').forEach(link => {
+                        link.addEventListener('click', function(e) {
+                            e.preventDefault();
+                            const newPage = parseInt(this.getAttribute('data-page'));
+                            if (newPage !== currentPage && newPage > 0 && newPage <= totalPages) {
+                                currentPage = newPage;
+                                displayNotifications();
+                                setupPagination();
+                            }
+                        });
+                    });
+                }
+        
+                function formatDate(dateString) {
+                    const options = { 
+                        year: 'numeric', 
+                        month: 'short', 
+                        day: 'numeric', 
+                        hour: '2-digit', 
+                        minute: '2-digit'
+                    };
+                    return new Date(dateString).toLocaleDateString('en-US', options);
+                }
+        
+                function filterNotifications() {
+                    const searchTerm = searchInput.value.toLowerCase();
+                    const startDate = startDateInput.value ? new Date(startDateInput.value) : null;
+                    const endDate = endDateInput.value ? new Date(endDateInput.value) : null;
+        
+                    filteredNotifications = allNotifications.filter(notification => {
+                        const matchesSearch = notification.title.toLowerCase().includes(searchTerm) || 
+                                              notification.description.toLowerCase().includes(searchTerm);
+                        
+                        const notificationDate = new Date(notification.created_at);
+                        const matchesDateRange = (!startDate || notificationDate >= startDate) && 
+                                                 (!endDate || notificationDate <= endDate);
+    
+                        return matchesSearch && matchesDateRange;
+                    });
+    
+                    currentPage = 1;
+                    displayNotifications();
+                    setupPagination();
+                }
+        
+                searchInput.addEventListener('input', filterNotifications);
+                startDateInput.addEventListener('change', filterNotifications);
+                endDateInput.addEventListener('change', filterNotifications);
+            
+                loadNotifications();
+            });
+            </script>
+        </div>
+        <!--**********************************
+            Content body end
+        ***********************************-->
+        
+        
+        <!--**********************************
+            Footer start
+        ***********************************-->
+        <div class="footer">
+            <div class="copyright">
+                <p></p>
+            </div>
+        </div>
+        <!--**********************************
+            Footer end
+        ***********************************-->
+        </div>
+        <!--**********************************
+            Main wrapper end
+        ***********************************-->
+        
+        <!--**********************************
+            Scripts
+        ***********************************-->
+        <script src="{{ url_for('static', filename='admin/plugins/common/common.min.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/js/custom.min.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/js/settings.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/js/gleek.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/js/styleSwitcher.js') }}"></script>
+        
+        <!-- Chartjs -->
+        <script src="{{ url_for('static', filename='admin/plugins/chart.js/Chart.bundle.min.js') }}"></script>
+        <!-- Circle progress -->
+        <script src="{{ url_for('static', filename='admin/plugins/circle-progress/circle-progress.min.js') }}"></script>
+        <!-- Datamap -->
+        <script src="{{ url_for('static', filename='admin/plugins/d3v3/index.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/plugins/topojson/topojson.min.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/plugins/datamaps/datamaps.world.min.js') }}"></script>
+        <!-- Morrisjs -->
+        <script src="{{ url_for('static', filename='admin/plugins/raphael/raphael.min.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/plugins/morris/morris.min.js') }}"></script>
+        <!-- Pignose Calendar -->
+        <script src="{{ url_for('static', filename='admin/plugins/moment/moment.min.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/plugins/pg-calendar/js/pignose.calendar.min.js') }}"></script>
+        <!-- ChartistJS -->
+        <script src="{{ url_for('static', filename='admin/plugins/chartist/js/chartist.min.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/plugins/chartist-plugin-tooltips/js/chartist-plugin-tooltip.min.js') }}"></script>
+        
+        <script src="{{ url_for('static', filename='admin/js/dashboard/dashboard-1.js') }}"></script>
+        
+
+</body>
+
+</html>

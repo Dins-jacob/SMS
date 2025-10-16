@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <link rel="icon" type="image/png" href="{{ url_for('static', filename='images/icon.png') }}">
+    <!-- theme meta -->
+    <meta name="theme-name" content="quixlab" />
+  
+    <title>Scholarch</title>
+ <!-- Favicon icon -->
+<link rel="icon" type="image/png" sizes="16x16" href="{{ url_for('static', filename='static/admin/images/favicon.png') }}">
+<!-- Pignose Calendar -->
+<link href="{{ url_for('static', filename='static/admin/plugins/pg-calendar/css/pignose.calendar.min.css') }}" rel="stylesheet">
+<!-- Chartist -->
+<link rel="stylesheet" href="{{ url_for('static', filename='admin/plugins/chartist/css/chartist.min.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='admin/plugins/chartist-plugin-tooltips/css/chartist-plugin-tooltip.css') }}">
+<!-- Custom Stylesheet -->
+<link href="{{ url_for('static', filename='admin/css/style.css') }}" rel="stylesheet">
+<link href="{{ url_for('static', filename='admin/plugins/tables/css/datatable/dataTables.bootstrap4.min.css') }}" rel="stylesheet">
+
+<script src="https://code.jquery.com/jquery-3.6.3.js" integrity="sha256-nQLuAZGRRcILA+6dMBOvcRh5Pe310sBpanc6+QBmyVM="crossorigin="anonymous"></script>
+
+<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
+
+<!-- Add this in the head section, after other CSS links -->
+<link href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css" rel="stylesheet">
+</head>
+<style>
+        .card {
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+        }
+        .card-body {
+            flex: 1;
+        }
+        
+        .error-feedback {
+            color: #dc3545;
+            font-size: 80%;
+            margin-top: 0.25rem;
+        }
+        
+        /* Style for disabled button */
+        .btn:disabled {
+            cursor: not-allowed;
+            opacity: 0.6;
+        }
+</style>
+
+<body>
+
+    <!--*******************
+        Preloader start
+    ********************-->
+    <div id="preloader">
+        <div class="loader">
+            <svg class="circular" viewBox="25 25 50 50">
+                <circle class="path" cx="50" cy="50" r="20" fill="none" stroke-width="3" stroke-miterlimit="10" />
+            </svg>
+        </div>
+    </div>
+    <!--*******************
+        Preloader end
+    ********************-->
+
+    
+    <!--**********************************
+        Main wrapper start
+    ***********************************-->
+    <div id="main-wrapper">
+
+       
+        {% include 'admin/admin_header.html' %}
+
+        <div class="content-body">
+            <div class="container-fluid mt-4">
+                <h2 class="text-center mb-4">All Fees</h2>
+                <!-- Flash Messages -->
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                    {% if messages %}
+                        <div class="alert-container">
+                            {% for category, message in messages %}
+                                <div class="alert alert-{{ category }}">
+                                    {{ message }}
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                {% endwith %}
+                <div class="row">
+                    <div class="col-12">
+                        <div class="card">
+                            <div class="card-body">
+                                <div class="table-responsive">
+                                    <table class="table table-striped table-bordered zero-configuration">
+                                        <thead>
+                                            <tr>
+                                                <th>Category</th>
+                                                <th>Amount</th>
+                                                <th>Due Date</th>
+                                                <th>Applicability</th>
+                                                <th>Description</th>
+                                                <th>Status</th>
+                                                <th>Action</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            {% for fee in fees %}
+                                            <tr>
+                                                <td>{{ fee.category_name }}</td>
+                                                <td>{{ fee.amount }}</td>
+                                                <td>{{ fee.due_date }}</td>
+                                                <td>
+                                                    {% if fee.applicability == 'class_specific' %}
+                                                        Class(es): {{ fee.class_ids|join(', ') if fee.class_ids else '' }}
+                                                    {% else %}
+                                                        All Students
+                                                    {% endif %}
+                                                </td>
+                                                <td>{{ fee.description }}</td>
+                                                <td>
+                                                    <button class="btn status-button {{ 'btn-success' if fee.status == 'Active' else 'btn-danger' }}" 
+                                                            data-id="{{ fee.id }}" 
+                                                            data-status="{{ fee.status }}">
+                                                        {{ fee.status }}
+                                                    </button>
+                                                </td>
+                                                <td>
+                                                    <button class="btn btn-sm btn-primary edit-button" 
+                                                    data-toggle="modal" 
+                                                    data-target="#editFeeModal" 
+                                                    data-id="{{ fee.id }}"
+                                                    data-amount="{{ fee.amount }}"
+                                                    data-category="{{ fee.category_name }}"
+                                                    data-due-date="{{ fee.due_date }}"
+                                                    data-description="{{ fee.description }}"
+                                                    data-applicability="{{ fee.applicability }}"
+                                                    data-class-ids="{{ fee.class_ids|join(',') if fee.class_ids else '' }}">
+                                                    <i class="fa fa-edit"></i>
+                                                    </button>
+                                                    <button class="btn btn-sm btn-danger delete-button" 
+                                                    data-id="{{ fee.id }}">
+                                                    <i class="fa fa-trash"></i>
+                                                    </button>
+                                                </td>
+                                            </tr>
+                                            {% endfor %}
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Edit Modal -->
+        <div class="modal fade" id="editFeeModal" tabindex="-1" role="dialog" aria-labelledby="editFeeModalLabel" aria-hidden="true">
+            <div class="modal-dialog" role="document">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="editFeeModalLabel">Edit Fee</h5>
+                        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                            <span aria-hidden="true">&times;</span>
+                        </button>
+                    </div>
+                    <div class="modal-body">
+                        <form id="editFeeForm">
+                            <input type="hidden" id="feeId" name="feeId">
+                            <div class="form-group">
+                                <label for="amount">Amount</label>
+                                <input type="number" class="form-control" id="amount" name="amount" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="category">Category</label>
+                                <select class="form-control" id="category" name="category" required>
+                                    <!-- Categories will be populated here -->
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="dueDate">Due Date</label>
+                                <input type="date" class="form-control" id="dueDate" name="dueDate" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="description">Description</label>
+                                <textarea class="form-control" id="description" name="description" rows="3"></textarea>
+                            </div>
+                            <div class="form-group">
+                                <label for="applicability">Fee Applicability</label>
+                                <select class="form-control" id="applicability" name="applicability" required>
+                                    <option value="all_students">All Students</option>
+                                    <option value="class_specific">Class Specific</option>
+                                </select>
+                            </div>
+                            <div class="form-group" id="classSelectGroup" style="display: none;">
+                                <label>Select Classes</label>
+                                <div id="classButtons">
+                                    <!-- Class buttons will be populated here -->
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+                        <button type="button" class="btn btn-primary" id="saveChanges">Save changes</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.14.7/umd/popper.min.js"></script>
+        <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.3.1/js/bootstrap.min.js"></script>
+        <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+        <script>
+        $(document).ready(function() {
+            // Status button click event
+            $('.status-button').on('click', function() {
+                var feeId = $(this).data('id');
+                var currentStatus = $(this).data('status');
+                var newStatus = currentStatus === 'Active' ? 'Inactive' : 'Active';
+                var button = $(this);
+
+                $.ajax({
+                    url: 'update_fee_status',
+                    method: 'POST',
+                    data: {
+                        id: feeId,
+                        status: newStatus
+                    },
+                    success: function(response) {
+                        if (response.success) {
+                            button.text(newStatus);
+                            button.data('status', newStatus);
+                            button.toggleClass('btn-success btn-danger');
+                            
+                            // Show success toast
+                            const Toast = Swal.mixin({
+                                toast: true,
+                                position: 'top-end',
+                                showConfirmButton: false,
+                                timer: 3000,
+                                timerProgressBar: true,
+                                didOpen: (toast) => {
+                                    toast.addEventListener('mouseenter', Swal.stopTimer)
+                                    toast.addEventListener('mouseleave', Swal.resumeTimer)
+                                }
+                            });
+
+                            Toast.fire({
+                                icon: 'success',
+                                title: `Status changed to ${newStatus} successfully!`
+                            });
+                        } else {
+                            // Show error toast
+                            const Toast = Swal.mixin({
+                                toast: true,
+                                position: 'top-end',
+                                showConfirmButton: false,
+                                timer: 3000,
+                                timerProgressBar: true
+                            });
+
+                            Toast.fire({
+                                icon: 'error',
+                                title: 'Failed to update status'
+                            });
+                        }
+                    },
+                    error: function() {
+                        const Toast = Swal.mixin({
+                            toast: true,
+                            position: 'top-end',
+                            showConfirmButton: false,
+                            timer: 3000,
+                            timerProgressBar: true
+                        });
+
+                        Toast.fire({
+                            icon: 'error',
+                            title: 'An error occurred while updating status'
+                        });
+                    }
+                });
+            });
+
+            // Fetch and populate fee categories
+            $.ajax({
+                url: 'view_get_fee_categories',
+                method: 'GET',
+                success: function(categories) {
+                    var categoryOptions = '';
+                    categories.forEach(function(category) {
+                        categoryOptions += '<option value="' + category.name + '">' + category.name + '</option>';
+                    });
+                    $('#category').html(categoryOptions);
+                },
+                error: function() {
+                    console.error('Failed to fetch fee categories');
+                }
+            });
+
+            // Edit button click event
+            $('.edit-button').on('click', function() {
+                var feeId = $(this).data('id');
+                var amount = $(this).data('amount');
+                var category = $(this).data('category');
+                var dueDate = $(this).data('due-date');
+                var description = $(this).data('description');
+                var applicability = $(this).data('applicability');
+                var classIds = $(this).data('class-ids');
+
+                // Populate the modal fields
+                $('#editFeeModal #feeId').val(feeId);
+                $('#editFeeModal #amount').val(amount);
+                $('#editFeeModal #category').val(category);
+                $('#editFeeModal #dueDate').val(dueDate);
+                $('#editFeeModal #description').val(description);
+                $('#editFeeModal #applicability').val(applicability);
+
+                // Show/hide class selection based on applicability
+                if (applicability === 'class_specific') {
+                    $('#editFeeModal #classSelectGroup').show();
+                    // Set active classes
+                    var activeClasses = classIds.split(',');
+                    $('.class-btn').each(function() {
+                        if (activeClasses.includes($(this).data('name'))) {
+                            $(this).addClass('active');
+                        } else {
+                            $(this).removeClass('active');
+                        }
+                    });
+                } else {
+                    $('#editFeeModal #classSelectGroup').hide();
+                    $('.class-btn').removeClass('active');
+                }
+
+                // Run initial validation after populating form
+                setTimeout(validateForm, 100);
+            });
+
+            // Applicability change event
+            $('#applicability').on('change', function() {
+                if ($(this).val() === 'class_specific') {
+                    $('#classSelectGroup').show();
+                } else {
+                    $('#classSelectGroup').hide();
+                    $('.class-btn').removeClass('active');
+                }
+                validateForm();
+            });
+
+            // Save changes button click event
+            $('#saveChanges').on('click', function() {
+                if (!validateForm()) {
+                    const Toast = Swal.mixin({
+                        toast: true,
+                        position: 'top-end',
+                        showConfirmButton: false,
+                        timer: 3000,
+                        timerProgressBar: true
+                    });
+
+                    Toast.fire({
+                        icon: 'error',
+                        title: 'Please fix the validation errors'
+                    });
+                    return;
+                }
+
+                var formData = $('#editFeeForm').serializeArray();
+                var selectedClasses = $('.class-btn.active').map(function() {
+                    return $(this).data('name');
+                }).get();
+                
+                formData.push({name: 'class_ids', value: selectedClasses});
+
+                $.ajax({
+                    url: 'update_fee',
+                    method: 'POST',
+                    data: $.param(formData),
+                    success: function(response) {
+                        if (response.success) {
+                            Swal.fire({
+                                icon: 'success',
+                                title: 'Success!',
+                                text: 'Fee updated successfully',
+                                showConfirmButton: false,
+                                timer: 1500
+                            }).then(() => {
+                                location.reload();
+                            });
+                        } else {
+                            Swal.fire({
+                                icon: 'error',
+                                title: 'Oops...',
+                                text: 'Failed to update fee: ' + response.message
+                            });
+                        }
+                    },
+                    error: function() {
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'Oops...',
+                            text: 'An error occurred while updating the fee.'
+                        });
+                    }
+                });
+            });
+
+            // Function to sort class names naturally
+            function naturalSort(classes) {
+                return classes.sort((a, b) => {
+                    // Remove any non-digit characters and convert to number for comparison
+                    const aNum = parseInt(a.name.replace(/\D/g, '')) || 0;
+                    const bNum = parseInt(b.name.replace(/\D/g, '')) || 0;
+                    
+                    if (aNum === bNum) {
+                        // If numbers are same, sort alphabetically
+                        return a.name.localeCompare(b.name);
+                    }
+                    return aNum - bNum;
+                });
+            }
+
+            // Modify the class fetching function
+            function fetchAndPopulateClasses(activeClasses = []) {
+                $.ajax({
+                    url: 'get_classes',
+                    method: 'GET',
+                    success: function(classes) {
+                        // Sort classes naturally
+                        const sortedClasses = naturalSort(classes);
+                        
+                        var classButtons = '';
+                        sortedClasses.forEach(function(cls) {
+                            var isActive = activeClasses.includes(cls.name) ? 'active' : '';
+                            classButtons += '<button type="button" class="btn btn-outline-primary m-1 class-btn ' + isActive + '" data-name="' + cls.name + '">' + cls.name + '</button>';
+                        });
+                        $('#classButtons').html(classButtons);
+                        
+                        // Add click event for class buttons
+                        $('.class-btn').click(function() {
+                            $(this).toggleClass('active');
+                            validateForm();
+                        });
+                    },
+                    error: function() {
+                        console.error('Failed to fetch classes');
+                    }
+                });
+            }
+
+            // Initial fetch
+            fetchAndPopulateClasses();
+
+            // Modify the edit button click event to use the new function
+            $('.edit-button').on('click', function() {
+                var classIds = $(this).data('class-ids');
+                var activeClasses = classIds ? classIds.split(',') : [];
+                
+                // Other existing edit button code...
+                
+                // Fetch and populate classes with active classes
+                if ($('#classButtons').children().length === 0) {
+                    fetchAndPopulateClasses(activeClasses);
+                } else {
+                    // If buttons already exist, just update active states
+                    $('.class-btn').each(function() {
+                        $(this).toggleClass('active', activeClasses.includes($(this).data('name')));
+                    });
+                }
+            });
+
+            // Delete button click event
+            $('.delete-button').on('click', function() {
+                var feeId = $(this).data('id');
+                
+                Swal.fire({
+                    title: 'Are you sure?',
+                    text: "You won't be able to revert this!",
+                    icon: 'warning',
+                    showCancelButton: true,
+                    confirmButtonColor: '#3085d6',
+                    cancelButtonColor: '#d33',
+                    confirmButtonText: 'Yes, delete it!'
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        $.ajax({
+                            url: 'delete_fee',
+                            method: 'POST',
+                            data: { feeId: feeId },
+                            success: function(response) {
+                                if (response.success) {
+                                    Swal.fire(
+                                        'Deleted!',
+                                        'Fee has been deleted.',
+                                        'success'
+                                    ).then(() => {
+                                        location.reload();
+                                    });
+                                } else {
+                                    Swal.fire({
+                                        icon: 'error',
+                                        title: 'Oops...',
+                                        text: 'Failed to delete fee: ' + response.message
+                                    });
+                                }
+                            },
+                            error: function(xhr, status, error) {
+                                console.error('Error details:', xhr.responseText);
+                                Swal.fire({
+                                    icon: 'error',
+                                    title: 'Oops...',
+                                    text: 'An error occurred while deleting the fee.'
+                                });
+                            }
+                        });
+                    }
+                });
+            });
+
+            // Initially disable save button
+            $('#saveChanges').prop('disabled', true);
+
+            // Validation function
+            function validateForm() {
+                let isValid = true;
+                const errors = {};
+
+                // Amount validation
+                const amount = $('#amount').val();
+                if (!amount || amount <= 0) {
+                    isValid = false;
+                    errors.amount = 'Please enter a valid amount greater than 0';
+                }
+
+                // Category validation
+                if (!$('#category').val()) {
+                    isValid = false;
+                    errors.category = 'Please select a category';
+                }
+
+                // Due Date validation
+                const dueDate = $('#dueDate').val();
+                if (!dueDate) {
+                    isValid = false;
+                    errors.dueDate = 'Please select a due date';
+                } else {
+                    const selectedDate = new Date(dueDate);
+                    const today = new Date();
+                    if (selectedDate < today) {
+                        isValid = false;
+                        errors.dueDate = 'Due date cannot be in the past';
+                    }
+                }
+
+                // Description validation
+                const description = $('#description').val();
+                if (!description || description.trim().length < 10) {
+                    isValid = false;
+                    errors.description = 'Description must be at least 10 characters long';
+                }
+
+                // Class specific validation
+                if ($('#applicability').val() === 'class_specific') {
+                    if ($('.class-btn.active').length === 0) {
+                        isValid = false;
+                        errors.classes = 'Please select at least one class';
+                    }
+                }
+
+                // Display errors
+                $('.error-feedback').remove(); // Clear previous errors
+                Object.keys(errors).forEach(field => {
+                    $(`#${field}`).after(`<div class="error-feedback">${errors[field]}</div>`);
+                });
+
+                // Enable/disable save button
+                $('#saveChanges').prop('disabled', !isValid);
+
+                return isValid;
+            }
+
+            // Add validation checks on input changes
+            $('#editFeeForm input, #editFeeForm select, #editFeeForm textarea').on('input change', validateForm);
+
+            // Add validation for class buttons
+            $(document).on('click', '.class-btn', function() {
+                setTimeout(validateForm, 100); // Small delay to ensure button state is updated
+            });
+        });
+        </script>
+<!--**********************************
+    Content body end
+***********************************-->
+
+        
+        
+        <!--**********************************
+            Footer start
+        ***********************************-->
+        <div class="footer">
+            <div class="copyright">
+                <p></p>
+            </div>
+        </div>
+        <!--**********************************
+            Footer end
+        ***********************************-->
+        </div>
+        <!--**********************************
+            Main wrapper end
+        ***********************************-->
+        
+        <!--**********************************
+            Scripts
+        ***********************************-->
+        <script src="{{ url_for('static', filename='admin/plugins/common/common.min.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/js/custom.min.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/js/settings.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/js/gleek.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/js/styleSwitcher.js') }}"></script>
+        
+        <!-- Chartjs -->
+        <script src="{{ url_for('static', filename='admin/plugins/chart.js/Chart.bundle.min.js') }}"></script>
+        <!-- Circle progress -->
+        <script src="{{ url_for('static', filename='admin/plugins/circle-progress/circle-progress.min.js') }}"></script>
+        <!-- Datamap -->
+        <script src="{{ url_for('static', filename='admin/plugins/d3v3/index.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/plugins/topojson/topojson.min.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/plugins/datamaps/datamaps.world.min.js') }}"></script>
+        <!-- Morrisjs -->
+        <script src="{{ url_for('static', filename='admin/plugins/raphael/raphael.min.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/plugins/morris/morris.min.js') }}"></script>
+        <!-- Pignose Calendar -->
+        <script src="{{ url_for('static', filename='admin/plugins/moment/moment.min.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/plugins/pg-calendar/js/pignose.calendar.min.js') }}"></script>
+        <!-- ChartistJS -->
+        <script src="{{ url_for('static', filename='admin/plugins/chartist/js/chartist.min.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/plugins/chartist-plugin-tooltips/js/chartist-plugin-tooltip.min.js') }}"></script>
+        
+        <script src="{{ url_for('static', filename='admin/js/dashboard/dashboard-1.js') }}"></script>
+        
+        <script src="{{ url_for('static', filename='admin/plugins/tables/js/jquery.dataTables.min.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/plugins/tables/js/datatable/dataTables.bootstrap4.min.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/plugins/tables/js/datatable-init/datatable-basic.min.js') }}"></script>
+
+</body>
+
+</html>

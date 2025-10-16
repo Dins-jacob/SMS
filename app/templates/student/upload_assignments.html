@@ -1,0 +1,842 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    
+    <!-- theme meta -->
+    <meta name="theme-name" content="quixlab" />
+  
+    <title>Scholarch</title>
+ <!-- Favicon icon -->
+<link rel="icon" type="image/png" sizes="16x16" href="{{ url_for('static', filename='static/admin/images/favicon.png') }}">
+<!-- Pignose Calendar -->
+<link href="{{ url_for('static', filename='static/admin/plugins/pg-calendar/css/pignose.calendar.min.css') }}" rel="stylesheet">
+<!-- Chartist -->
+<link rel="stylesheet" href="{{ url_for('static', filename='admin/plugins/chartist/css/chartist.min.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='admin/plugins/chartist-plugin-tooltips/css/chartist-plugin-tooltip.css') }}">
+<!-- Custom Stylesheet -->
+<link href="{{ url_for('static', filename='admin/css/style.css') }}" rel="stylesheet">
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css">
+<style>
+    .error {
+        color: red;
+        font-size: 0.875em;
+    }
+    /* Container for profile picture and edit icon */
+.profile-pic-container {
+    position: relative; /* Relative positioning for absolute positioning of the icon */
+    display: inline-block; /* Ensures the container fits around the profile picture */
+}
+
+/* Profile picture styling */
+.profile-pic {
+    display: block; /* Ensures the image takes up space in its container */
+    width: 80px; /* Fixed width */
+    height: 80px; /* Fixed height */
+    object-fit: cover; /* Ensures the image covers the container without stretching */
+    border-radius: 50%; /* Makes the image circular */
+}
+
+/* Edit icon styling */
+.edit-icon {
+    position: absolute; /* Position the icon absolutely within the container */
+    top: 50%; /* Center vertically */
+    left: 50%; /* Center horizontally */
+    transform: translate(-50%, -50%); /* Center the icon */
+    opacity: 0; /* Hide the icon by default */
+    transition: opacity 0.3s ease; /* Smooth transition for visibility */
+    width: 30px; /* Fixed width for the icon container */
+    height: 30px; /* Fixed height for the icon container */
+    display: flex; /* Flexbox to center the icon inside the container */
+    align-items: center; /* Center the icon vertically */
+    justify-content: center; /* Center the icon horizontally */
+}
+
+/* Show the edit icon when hovering over the profile picture container */
+.profile-pic-container:hover .edit-icon {
+    opacity: 1; /* Show the icon on hover */
+}
+
+.edit-icon button {
+    background-color: rgba(255, 255, 255, 0.8); /* Semi-transparent background */
+    border: none; /* Remove border */
+    border-radius: 50%; /* Round button */
+    padding: 0; /* Remove padding */
+    width: 100%; /* Fill container width */
+    height: 100%; /* Fill container height */
+}
+
+.edit-icon i {
+    font-size: 16px; /* Adjust icon size */
+    color: #000; /* Set icon color */
+}
+
+.subject-card {
+    margin-bottom: 20px;
+    transition: transform 0.2s, box-shadow 0.2s;
+    border: none;
+    border-radius: 15px;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+}
+
+.subject-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 15px rgba(0, 0, 0, 0.2);
+}
+
+.subject-card .card-body {
+    padding: 1.5rem;
+}
+
+.subject-card .card-title {
+    color: #2c3e50;
+    font-weight: 600;
+    margin-bottom: 0.5rem;
+    font-size: 1.25rem;
+}
+
+.subject-card .card-text {
+    color: #7f8c8d;
+    margin-bottom: 1rem;
+}
+
+.assignment-list {
+    margin-top: 1rem;
+}
+
+.list-group-item {
+    border: none;
+    border-radius: 10px;
+    margin-bottom: 0.5rem;
+    background-color: #f8f9fa;
+    transition: all 0.2s ease;
+}
+
+.list-group-item:hover {
+    background-color: #e9ecef;
+    transform: translateX(5px);
+}
+
+.assignment-item {
+    padding: 1rem;
+}
+
+.assignment-item small {
+    display: block;
+    margin: 0.3rem 0;
+}
+
+.upload-icon {
+    background: #3498db;
+    color: white;
+    padding: 8px;
+    border-radius: 50%;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.upload-icon:hover {
+    background: #2980b9;
+    transform: rotate(90deg);
+}
+
+.notification-list {
+    max-height: 300px;
+    overflow-y: auto;
+}
+.notification-item {
+    padding: 10px;
+    border-bottom: 1px solid #e9ecef;
+}
+.notification-item:last-child {
+    border-bottom: none;
+}
+.notification-item:hover {
+    background-color: #f8f9fa;
+}
+.avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: #e9ecef;
+    margin-right: 15px;
+}
+.avatar i {
+    font-size: 20px;
+    color: #6c757d;
+}
+.dropdown-content-footer {
+    padding: 10px;
+    text-align: center;
+}
+.view-all-link {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+    color: #333;
+    font-weight: bold;
+}
+.view-all-text {
+    margin-right: 10px;
+}
+.view-all-arrow {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background-color: #007bff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.view-all-arrow i {
+    color: white;
+    font-size: 14px;
+}
+.view-all-link:hover .view-all-arrow {
+    background-color: #0056b3;
+}
+
+.fa-upload, .fa-eye {
+    padding: 8px;
+    border-radius: 50%;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.fa-upload {
+    color: #27ae60;
+}
+
+.fa-upload:hover {
+    background-color: rgba(39, 174, 96, 0.1);
+    transform: scale(1.1);
+}
+
+.fa-eye {
+    color: #3498db;
+}
+
+.fa-eye:hover {
+    background-color: rgba(52, 152, 219, 0.1);
+    transform: scale(1.1);
+}
+
+.text-success {
+    color: #27ae60 !important;
+    font-weight: 500;
+}
+
+.text-primary {
+    color: #3498db !important;
+    font-weight: 500;
+}
+
+.text-danger {
+    color: #e74c3c !important;
+    font-weight: 500;
+}
+
+.modal-content {
+    border-radius: 8px;
+    border: none;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+}
+
+.modal-header {
+    background: linear-gradient(to right, #7571f9, #5f5cc0);
+    color: white;
+    border-bottom: none;
+    border-top-left-radius: 8px;
+    border-top-right-radius: 8px;
+    padding: 1rem 1.5rem;
+}
+
+.modal-header .close {
+    color: white;
+    opacity: 0.8;
+    transition: opacity 0.3s ease;
+}
+
+.modal-header .close:hover {
+    opacity: 1;
+}
+
+.modal-body {
+    padding: 1.5rem;
+}
+
+.modal-footer {
+    border-top: 1px solid #eee;
+    padding: 1rem 1.5rem;
+}
+
+/* Modal Buttons */
+.modal .btn-primary {
+    background: linear-gradient(to right, #7571f9, #5f5cc0);
+    border: none;
+    padding: 0.5rem 1.5rem;
+    border-radius: 4px;
+    font-weight: 500;
+    transition: all 0.3s ease;
+}
+
+.modal .btn-primary:hover {
+    background: linear-gradient(to right, #5f5cc0, #4946b5);
+    transform: translateY(-1px);
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+}
+
+.modal .btn-secondary {
+    background: #f8f9fa;
+    color: #6c757d;
+    border: 1px solid #dee2e6;
+    padding: 0.5rem 1.5rem;
+    border-radius: 4px;
+    font-weight: 500;
+    transition: all 0.3s ease;
+}
+
+.modal .btn-secondary:hover {
+    background: #e9ecef;
+    transform: translateY(-1px);
+}
+
+/* File Input Styling */
+.form-control-file {
+    padding: 8px;
+    border: 1px solid #dee2e6;
+    border-radius: 4px;
+    background: #f8f9fa;
+}
+
+.form-group label {
+    color: #495057;
+    font-weight: 500;
+    margin-bottom: 0.5rem;
+}
+
+.loading {
+    display: inline-block;
+    width: 20px;
+    height: 20px;
+    border: 3px solid rgba(255,255,255,.3);
+    border-radius: 50%;
+    border-top-color: #fff;
+    animation: spin 1s ease-in-out infinite;
+}
+
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+
+.mark-badge {
+    display: inline-block;
+    padding: 0.25rem 0.5rem;
+    background-color: #f1c40f;
+    color: #fff;
+    border-radius: 15px;
+    font-size: 0.875rem;
+    margin-left: 0.5rem;
+    font-weight: 600;
+}
+
+/* Assignment Status Styling */
+.submitted-assignment {
+    background-color: #e8f5e9;
+    border-left: 4px solid #2ecc71;
+}
+
+.submitted-assignment .text-success {
+    color: #27ae60 !important;
+    font-weight: 600;
+}
+
+.submitted-assignment .mark-badge {
+    background-color: #27ae60;
+}
+
+.closed-assignment {
+    background-color: #f8f9fa;
+    border-left: 4px solid #e74c3c;
+    opacity: 0.8;
+}
+
+.list-group-item.assignment-item {
+    transition: all 0.3s ease;
+    border-left: 4px solid transparent;
+}
+
+.list-group-item.assignment-item:not(.submitted-assignment):not(.closed-assignment):hover {
+    border-left: 4px solid #3498db;
+    background-color: #f8f9fa;
+}
+
+/* Overdue Text */
+.text-danger {
+    color: #e74c3c !important;
+}
+
+/* Status Icons */
+.fa-times-circle {
+    color: #e74c3c;
+}
+
+.fa-check-circle {
+    color: #2ecc71;
+}
+
+.fa-clock {
+    color: #f1c40f;
+}
+
+/* Mark Badge for Closed Assignments */
+.closed-assignment .mark-badge {
+    background-color: #95a5a6;
+}
+
+.pending-assignment {
+    background-color: #f8f9fa;
+}
+
+</style>
+
+</head>
+
+<body>
+
+    <!--*******************
+        Preloader start
+    ********************-->
+    <div id="preloader">
+        <div class="loader">
+            <svg class="circular" viewBox="25 25 50 50">
+                <circle class="path" cx="50" cy="50" r="20" fill="none" stroke-width="3" stroke-miterlimit="10" />
+            </svg>
+        </div>
+    </div>
+    <!--*******************
+        Preloader end
+    ********************-->
+
+    
+    <!--**********************************
+        Main wrapper start
+    ***********************************-->
+    <div id="main-wrapper">
+
+        
+        {% include 'student/student_header.html' %}
+        <!--**********************************
+            Content body start
+        ***********************************-->
+        <div class="content-body">
+            <div class="container-fluid mt-3">
+                <div class="row">
+                    <div class="col-12">
+                        <div class="card">
+                            <div class="card-body">
+                                <h4 class="card-title">Assignments</h4>
+                                <p class="card-text">Click on the gear icon to view assignments for each subject.</p>
+                                <div class="row" id="subjectList">
+                                    <!-- Subjects will be dynamically added here -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Assignment Upload Modal -->
+        <div class="modal fade" id="uploadModal" tabindex="-1" role="dialog" aria-labelledby="uploadModalLabel" aria-hidden="true">
+            <div class="modal-dialog" role="document">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="uploadModalLabel">Upload Assignment</h5>
+                        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                            <span aria-hidden="true">&times;</span>
+                        </button>
+                    </div>
+                    <div class="modal-body">
+                        <form id="uploadForm" enctype="multipart/form-data">
+                            <div class="form-group">
+                                <label for="assignmentFile">Select File (PDF or DOC only)</label>
+                                <input type="file" class="form-control-file" id="assignmentFile" name="assignmentFile" accept=".pdf,.doc,.docx" required>
+                            </div>
+                            <input type="hidden" id="assignmentId" name="assignmentId">
+                        </form>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+                        <button type="button" class="btn btn-primary" id="submitUpload">Upload</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!--**********************************
+            Content body end
+        ***********************************-->
+
+
+        
+        
+        <!--**********************************
+            Footer start
+        ***********************************-->
+        <div class="footer">
+            <div class="copyright">
+                <p></p>
+            </div>
+        </div>
+        <!--**********************************
+            Footer end
+        ***********************************-->
+        </div>
+        <!--**********************************
+            Main wrapper end
+        ***********************************-->
+        
+        <!--**********************************
+            Scripts
+        ***********************************-->
+        <script src="{{ url_for('static', filename='admin/plugins/common/common.min.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/js/custom.min.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/js/settings.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/js/gleek.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/js/styleSwitcher.js') }}"></script>
+        
+        <!-- Chartjs -->
+        <script src="{{ url_for('static', filename='admin/plugins/chart.js/Chart.bundle.min.js') }}"></script>
+        <!-- Circle progress -->
+        <script src="{{ url_for('static', filename='admin/plugins/circle-progress/circle-progress.min.js') }}"></script>
+        <!-- Datamap -->
+        <script src="{{ url_for('static', filename='admin/plugins/d3v3/index.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/plugins/topojson/topojson.min.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/plugins/datamaps/datamaps.world.min.js') }}"></script>
+        <!-- Morrisjs -->
+        <script src="{{ url_for('static', filename='admin/plugins/raphael/raphael.min.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/plugins/morris/morris.min.js') }}"></script>
+        <!-- Pignose Calendar -->
+        <script src="{{ url_for('static', filename='admin/plugins/moment/moment.min.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/plugins/pg-calendar/js/pignose.calendar.min.js') }}"></script>
+        <!-- ChartistJS -->
+        <script src="{{ url_for('static', filename='admin/plugins/chartist/js/chartist.min.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/plugins/chartist-plugin-tooltips/js/chartist-plugin-tooltip.min.js') }}"></script>
+        
+        <script src="{{ url_for('static', filename='admin/js/dashboard/dashboard-1.js') }}"></script>
+        
+
+        <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+        <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.29.1/moment.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/fullcalendar/3.10.2/fullcalendar.min.js"></script>
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/fullcalendar/3.10.2/fullcalendar.min.css" />
+        <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+        <script>
+            $(document).ready(function() {
+                // Fetch subjects and populate the list
+                $.ajax({
+                    url: '{{ url_for("student.get_subjects") }}',
+                    method: 'GET',
+                    success: function(response) {
+                        console.log("Subjects response:", response);  // Log the response
+                        if (response.success) {
+                            let subjectHtml = '';
+                            if (response.subjects.length === 0) {
+                                subjectHtml = '<p>No subjects found.</p>';
+                            } else {
+                                response.subjects.forEach(function(subject) {
+                                    subjectHtml += `
+                                        <div class="col-md-4">
+                                            <div class="card subject-card">
+                                                <div class="card-body">
+                                                    <h5 class="card-title">${subject.name}</h5>
+                                                    <p class="card-text">Teacher: ${subject.teacher_name}</p>
+                                                    <i class="fas fa-cog upload-icon" data-subject-id="${subject.id}"></i>
+                                                    <div class="assignment-list" id="assignmentList-${subject.id}"></div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    `;
+                                });
+                            }
+                            $('#subjectList').html(subjectHtml);
+                        } else {
+                            console.error("Failed to fetch subjects:", response.message);
+                            $('#subjectList').html('<p>Error loading subjects. Please try again later.</p>');
+                        }
+                    },
+                    error: function(xhr, status, error) {
+                        console.error("AJAX error:", status, error);
+                        $('#subjectList').html('<p>Error loading subjects. Please try again later.</p>');
+                    }
+                });
+        
+                // Handle gear icon click
+                $(document).on('click', '.upload-icon', function() {
+    const subjectId = $(this).data('subject-id');
+    const assignmentList = $(`#assignmentList-${subjectId}`);
+    
+    if (assignmentList.is(':empty')) {
+        $.ajax({
+            url: '{{ url_for("student.get_assignments") }}',
+            method: 'GET',
+            data: { subject_id: subjectId },
+            success: function(response) {
+                console.log("Assignments response:", response);  // Log the response
+                if (response.success) {
+                    let assignmentHtml = '<div class="list-group">';
+                    if (response.assignments.length === 0) {
+                        assignmentHtml += `
+                            <div class="list-group-item text-center">
+                                <i class="fas fa-inbox fa-2x mb-2 text-muted"></i>
+                                <p class="mb-0">No assignments found for this subject.</p>
+                            </div>`;
+                    } else {
+                        response.assignments.forEach(function(assignment) {
+                            let statusClass, statusText, statusIcon;
+                            let isOverdue = moment(assignment.due_date).isBefore(moment());
+                            let submissionClass = assignment.uploaded_file ? 'submitted-assignment' : '';
+                            
+                            // Determine status based on submission and due date
+                            if (assignment.uploaded_file) {
+                                statusClass = 'text-success';
+                                statusText = 'Submitted';
+                                statusIcon = 'fa-check-circle';
+                            } else if (assignment.status === 'Closed') {
+                                statusClass = 'text-danger';
+                                statusText = 'Closed';
+                                statusIcon = 'fa-times-circle';
+                            } else if (isOverdue) {
+                                statusClass = 'text-danger';
+                                statusText = 'Overdue';
+                                statusIcon = 'fa-exclamation-circle';
+                            } else {
+                                statusClass = 'text-warning';
+                                statusText = 'Pending';
+                                statusIcon = 'fa-clock';
+                            }
+                            
+                            // Add status indicator class to the list item
+                            let statusIndicatorClass = `${submissionClass} ${assignment.status === 'Closed' ? 'closed-assignment' : ''}`;
+                            
+                            assignmentHtml += `
+                                <div class="list-group-item assignment-item ${statusIndicatorClass}">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <h6 class="mb-1">${assignment.title}</h6>
+                                        <div class="action-icons">
+                                            ${assignment.uploaded_file ? 
+                                                `<i class="fas fa-eye ml-2 view-uploaded-file" data-assignment-id="${assignment.id}" title="View uploaded file"></i>` :
+                                                assignment.status !== 'Closed' ? 
+                                                    `<i class="fas fa-upload ml-2 upload-assignment" data-assignment-id="${assignment.id}" title="Upload Assignment${isOverdue ? ' (Overdue)' : ''}"></i>` :
+                                                    ''
+                                            }
+                                        </div>
+                                    </div>
+                                    <p class="mb-1 text-muted">${assignment.description}</p>
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <small class="text-muted">
+                                            <i class="far fa-calendar-alt mr-1"></i>
+                                            Due: ${moment(assignment.due_date).format('MMM DD, YYYY')}
+                                        </small>
+                                        <div>
+                                            <small class="${statusClass}">
+                                                <i class="fas ${statusIcon} mr-1"></i>${statusText}
+                                            </small>
+                                            ${assignment.mark !== null ? 
+                                                `<span class="mark-badge"><i class="fas fa-star mr-1"></i>${assignment.mark}</span>` : 
+                                                ''}
+                                        </div>
+                                    </div>
+                                </div>
+                            `;
+                        });
+                    }
+                    assignmentHtml += '</div>';
+                    assignmentList.html(assignmentHtml).slideDown();
+                } else {
+                    console.error("Failed to fetch assignments:", response.message);
+                    assignmentList.html('<p>Error loading assignments. Please try again later.</p>').slideDown();
+                }
+            },
+            error: function(xhr, status, error) {
+                console.error("AJAX error:", status, error);
+                assignmentList.html('<p>Error loading assignments. Please try again later.</p>').slideDown();
+            }
+        });
+    } else {
+        assignmentList.slideToggle();
+    }
+});
+
+        
+                // Handle upload icon click
+                $(document).on('click', '.upload-assignment', function() {
+                    const assignmentId = $(this).data('assignment-id');
+                    $('#assignmentId').val(assignmentId);
+                    $('#uploadModal').modal('show');
+                });
+
+                // Handle assignment upload
+                $('#submitUpload').click(function() {
+                    const formData = new FormData($('#uploadForm')[0]);
+                    $.ajax({
+                        url: '{{ url_for("student.upload_assignment") }}',
+                        method: 'POST',
+                        data: formData,
+                        processData: false,
+                        contentType: false,
+                        success: function(response) {
+                            if (response.success) {
+                                Swal.fire({
+                                    icon: 'success',
+                                    title: 'Success!',
+                                    text: 'Assignment uploaded successfully!',
+                                }).then((result) => {
+                                    $('#uploadModal').modal('hide');
+                                    // Refresh the entire page instead of just the assignment list
+                                    window.location.reload();
+                                });
+                            } else {
+                                Swal.fire({
+                                    icon: 'error',
+                                    title: 'Oops...',
+                                    text: 'Failed to upload assignment. Please try again.',
+                                });
+                            }
+                        },
+                        error: function(xhr, status, error) {
+                            Swal.fire({
+                                icon: 'error',
+                                title: 'Oops...',
+                                text: 'An error occurred while uploading the assignment. Please try again.',
+                            });
+                        }
+                    });
+                });
+
+                // Add event listener for viewing uploaded files
+                $(document).on('click', '.view-uploaded-file', function(e) {
+                    e.preventDefault();
+                    const assignmentId = $(this).data('assignment-id');
+                    window.open(`/view_uploaded_file/${assignmentId}`, '_blank');
+                });
+            });
+        </script>
+        <script>
+            document.addEventListener('DOMContentLoaded', function() {
+                const socket = io();
+                const studentId = '{{ student._id }}';
+
+                socket.on('connect', function() {
+                    console.log('Connected to WebSocket');
+                    socket.emit('join', {room: studentId});
+                });
+
+                socket.on('new_notification', function(data) {
+                    updateNotifications(data.notification);
+                });
+
+                function updateNotifications(newNotification) {
+                    const notificationList = document.getElementById('notification-list');
+                    const notificationCount = document.getElementById('notification-count');
+                    const newNotificationsCount = document.getElementById('new-notifications-count');
+                    const totalNotificationsCount = document.getElementById('total-notifications-count');
+
+                    const li = document.createElement('li');
+                    li.className = 'notification-item';
+                    li.innerHTML = `
+                        <a href="{{ url_for('student.student_notifications') }}">
+                            <div class="d-flex align-items-center">
+                                <div class="avatar">
+                                    <i class="icon-bell"></i>
+                                </div>
+                                <div class="notification-content">
+                                    <h6 class="notification-heading">${newNotification.title}</h6>
+                                    <span class="notification-text">${newNotification.description.substring(0, 30)}...</span>
+                                </div>
+                            </div>
+                        </a>
+                    `;
+                    notificationList.insertBefore(li, notificationList.firstChild);
+
+                    let unreadCount = parseInt(notificationCount.textContent || '0') + 1;
+                    notificationCount.textContent = unreadCount;
+                    notificationCount.style.display = 'inline-block';
+                    newNotificationsCount.textContent = `${unreadCount} New Notifications`;
+
+                    let totalCount = parseInt(totalNotificationsCount.textContent || '0') + 1;
+                    totalNotificationsCount.textContent = totalCount;
+                }
+
+                function fetchNotifications() {
+                    fetch('{{ url_for("student.get_student_notifications") }}')
+                        .then(response => response.json())
+                        .then(data => {
+                            const notificationList = document.getElementById('notification-list');
+                            const notificationCount = document.getElementById('notification-count');
+                            const newNotificationsCount = document.getElementById('new-notifications-count');
+                            const totalNotificationsCount = document.getElementById('total-notifications-count');
+
+                            notificationList.innerHTML = '';
+                            const displayedNotifications = data.notifications.slice(0, 3);
+
+                            displayedNotifications.forEach(notification => {
+                                const li = document.createElement('li');
+                                li.className = 'notification-item';
+                                li.innerHTML = `
+                                    <a href="{{ url_for('student.student_notifications') }}">
+                                        <div class="d-flex align-items-center">
+                                            <div class="avatar">
+                                                <i class="icon-bell"></i>
+                                            </div>
+                                            <div class="notification-content">
+                                                <h6 class="notification-heading">${notification.title}</h6>
+                                                <span class="notification-text">${notification.description.substring(0, 30)}...</span>
+                                            </div>
+                                        </div>
+                                    </a>
+                                `;
+                                notificationList.appendChild(li);
+                            });
+
+                            const unreadCount = data.notifications.length;
+                            if (unreadCount > 0) {
+                                notificationCount.textContent = unreadCount;
+                                notificationCount.style.display = 'inline-block';
+                                newNotificationsCount.textContent = `${unreadCount} New Notifications`;
+                            } else {
+                                notificationCount.style.display = 'none';
+                                newNotificationsCount.textContent = 'No New Notifications';
+                            }
+                            totalNotificationsCount.textContent = unreadCount;
+                        })
+                        .catch(error => console.error('Error fetching notifications:', error));
+                }
+
+                fetchNotifications();
+
+                document.querySelector('.dropdown-notfication').addEventListener('click', function() {
+                    fetch('{{ url_for("student.mark_notifications_as_read") }}', { method: 'POST' })
+                        .then(response => response.json())
+                        .then(data => {
+                            if (data.success) {
+                                fetchNotifications();
+                            }
+                        })
+                        .catch(error => console.error('Error marking notifications as read:', error));
+                });
+            });
+        </script>
+</body>
+
+</html>

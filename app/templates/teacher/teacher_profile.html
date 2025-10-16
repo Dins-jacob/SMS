@@ -1,0 +1,809 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    
+    <!-- theme meta -->
+    <meta name="theme-name" content="quixlab" />
+  
+    <title>Scholarch</title>
+ <!-- Favicon icon -->
+<link rel="icon" type="image/png" sizes="16x16" href="{{ url_for('static', filename='static/admin/images/favicon.png') }}">
+<!-- Pignose Calendar -->
+<link href="{{ url_for('static', filename='static/admin/plugins/pg-calendar/css/pignose.calendar.min.css') }}" rel="stylesheet">
+<!-- Chartist -->
+<link rel="stylesheet" href="{{ url_for('static', filename='admin/plugins/chartist/css/chartist.min.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='admin/plugins/chartist-plugin-tooltips/css/chartist-plugin-tooltip.css') }}">
+<!-- Custom Stylesheet -->
+<link href="{{ url_for('static', filename='admin/css/style.css') }}" rel="stylesheet">
+<link href="{{ url_for('static', filename='admin/plugins/tables/css/datatable/dataTables.bootstrap4.min.css') }}" rel="stylesheet">
+
+<style>
+    .error {
+        color: red;
+        font-size: 0.875em;
+    }
+    /* Container for profile picture and edit icon */
+.profile-pic-container {
+    position: relative; /* Relative positioning for absolute positioning of the icon */
+    display: inline-block; /* Ensures the container fits around the profile picture */
+}
+
+/* Profile picture styling */
+.profile-pic {
+    display: block; /* Ensures the image takes up space in its container */
+    width: 80px; /* Fixed width */
+    height: 80px; /* Fixed height */
+    object-fit: cover; /* Ensures the image covers the container without stretching */
+    border-radius: 50%; /* Makes the image circular */
+}
+
+/* Edit icon styling */
+.edit-icon {
+    position: absolute; /* Position the icon absolutely within the container */
+    top: 50%; /* Center vertically */
+    left: 50%; /* Center horizontally */
+    transform: translate(-50%, -50%); /* Center the icon */
+    opacity: 0; /* Hide the icon by default */
+    transition: opacity 0.3s ease; /* Smooth transition for visibility */
+    width: 30px; /* Fixed width for the icon container */
+    height: 30px; /* Fixed height for the icon container */
+    display: flex; /* Flexbox to center the icon inside the container */
+    align-items: center; /* Center the icon vertically */
+    justify-content: center; /* Center the icon horizontally */
+}
+
+/* Show the edit icon when hovering over the profile picture container */
+.profile-pic-container:hover .edit-icon {
+    opacity: 1; /* Show the icon on hover */
+}
+
+.edit-icon button {
+    background-color: rgba(255, 255, 255, 0.8); /* Semi-transparent background */
+    border: none; /* Remove border */
+    border-radius: 50%; /* Round button */
+    padding: 0; /* Remove padding */
+    width: 100%; /* Fill container width */
+    height: 100%; /* Fill container height */
+}
+
+.edit-icon i {
+    font-size: 16px; /* Adjust icon size */
+    color: #000; /* Set icon color */
+}
+
+
+
+</style>
+
+</head>
+
+<body>
+
+    <!--*******************
+        Preloader start
+    ********************-->
+    <div id="preloader">
+        <div class="loader">
+            <svg class="circular" viewBox="25 25 50 50">
+                <circle class="path" cx="50" cy="50" r="20" fill="none" stroke-width="3" stroke-miterlimit="10" />
+            </svg>
+        </div>
+    </div>
+    <!--*******************
+        Preloader end
+    ********************-->
+
+    
+    <!--**********************************
+        Main wrapper start
+    ***********************************-->
+    <div id="main-wrapper">
+
+        {% include 'teacher/teacher_header.html' %}
+
+        <!--**********************************
+            Content body start
+        ***********************************-->
+        <div class="content-body">
+            <div class="row page-titles mx-0">
+                <div class="col p-md-0">
+                    <ol class="breadcrumb">
+                        <li class="breadcrumb-item"><a href="javascript:void(0)">Dashboard</a></li>
+                        <li class="breadcrumb-item active"><a href="javascript:void(0)">Profile</a></li>
+                    </ol>
+                </div>
+            </div>
+        
+            <!-- row -->
+            <div class="container-fluid mt-4">
+                <div class="row">
+                    <div class="col-lg-4 col-xl-3">
+                        <div class="card shadow-sm">
+                            <div class="card-body text-center">
+                                <!-- Profile Picture Container -->
+                                <div class="profile-pic-container">
+                                    <!-- Display the teacher’s profile image -->
+                                    <img class="rounded-circle profile-pic" src="static/uploads/{{ teacher.get('profile_picture') }}" width="80" height="80" alt="">
+                                    
+                                    <!-- Edit icon on hover -->
+                                    <div class="edit-icon">
+                                        <button type="button" class="btn btn-light btn-sm" data-toggle="modal" data-target="#editPicModal">
+                                            <i class="fa fa-edit"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                                
+                                <!-- Name and Subject -->
+                                <div class="media-body">
+                                    <h3 class="mb-0">{{ teacher.get('name', 'No Name') }}</h3>
+                                </div>
+                                
+                                <!-- Teacher ID -->
+                                <h4 class="mt-3">Teacher ID:</h4>
+                                <p class="text-muted">{{ teacher.get('teacher_id', 'No ID') }}</p>
+                                
+                                <!-- List of Additional Information -->
+                                <ul class="list-group list-group-flush">
+                                    <li class="list-group-item"><strong class="text-dark">Subject:</strong> <span>{{ teacher.get('subject', 'No Subject') }}</span></li>
+                                    <li class="list-group-item"><strong class="text-dark">Email:</strong> <span>{{ teacher.get('email', 'No Email') }}</span></li>
+                                </ul>
+                                
+                                <!-- Edit Button -->
+                                <button type="button" class="btn btn-primary mt-3" data-toggle="modal" data-target="#editModal">Edit</button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="col-lg-8 col-xl-9">
+                        <div class="card shadow-sm">
+                            <div class="card-body">
+                                <h2 class="mb-4">Basic Details</h2>
+                                <div class="row mb-3">
+                                    <div class="col-md-6">
+                                        <strong>Name:</strong>
+                                        <p>{{ teacher.get('name', 'No Name') }}</p>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <strong>Date of Birth:</strong>
+                                        <p>{{ teacher.get('dob', 'No Date of Birth') }}</p>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <strong>Phone Number:</strong>
+                                        <p>{{ teacher.get('phone', 'No Phone Number') }}</p>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <strong>Marital Status:</strong>
+                                        <p>{{ teacher.get('marital_status', 'No Marital Status') }}</p>
+                                    </div>
+                                </div>
+                                
+                                <h2 class="mb-4">Contact Details</h2>
+                                <div class="row mb-3">
+                                    <div class="col-md-6">
+                                        <strong>Address:</strong>
+                                        <p>{{ teacher.get('address', 'No Address') }}</p>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <strong>City:</strong>
+                                        <p>{{ teacher.get('city', 'No City') }}</p>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <strong>State:</strong>
+                                        <p>{{ teacher.get('state', 'No State') }}</p>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <strong>Pincode:</strong>
+                                        <p>{{ teacher.get('zip', 'No Pincode') }}</p>
+                                    </div>
+                                </div>
+                                
+                                <h2 class="mb-4">Professional Details</h2>
+                                <div class="row mb-3">
+                                    <div class="col-md-6">
+                                        <strong>Subject:</strong>
+                                        <p>{{ teacher.get('subject', 'No Subject') }}</p>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <strong>Experience:</strong>
+                                        <p>{{ teacher.get('experience', 'No Experience') }}</p>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <strong>Qualifications:</strong>
+                                        <p>{{ teacher.get('qualifications', 'No Qualifications') }}</p>
+                                    </div>
+                                </div>
+                                
+                                <h2 class="mb-4">Bank Details</h2>
+                                <div class="row mb-3">
+                                    <div class="col-md-6">
+                                        <strong>Account Holder Name:</strong>
+                                        <p>{{ teacher.get('account_holder_name', 'No Account Holder Name') }}</p>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <strong>Bank Account Number:</strong>
+                                        <p>{{ teacher.get('bank_account_number', 'No Bank Account Number') }}</p>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <strong>IFSC Code:</strong>
+                                        <p>{{ teacher.get('ifsc_code', 'No IFSC Code') }}</p>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <strong>Bank Branch:</strong>
+                                        <p>{{ teacher.get('bank_branch', 'No Bank Branch') }}</p>
+                                    </div>
+                                </div>
+                                
+                                <h2 class="mb-4">Personal Identification</h2>
+                                <div class="row mb-3">
+                                    <div class="col-md-6">
+                                        <strong>Aadhaar Number:</strong>
+                                        <p>{{ teacher.get('aadhaar_number', 'No Aadhaar Number') }}</p>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <strong>PAN Number:</strong>
+                                        <p>{{ teacher.get('pan_number', 'No PAN Number') }}</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                </div>
+            </div>
+        </div>
+        <!-- Edit Modal -->
+<div class="modal fade" id="editModal" tabindex="-1" role="dialog" aria-labelledby="editModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="editModalLabel">Edit Teacher Profile</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form id="editProfileForm" method="post" action="/update_teacher_profile">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h4 class="mb-3">Basic Details</h4>
+                            <div class="form-group">
+                                <label for="editDOB">Date of Birth</label>
+                                <input type="date" class="form-control" id="editDOB" name="dob" value="{{ teacher.get('dob', '') }}">
+                                <div id="dobError" class="error"></div>
+                            </div>
+                            <div class="form-group">
+                                <label for="editPhone">Phone Number</label>
+                                <input type="text" class="form-control" id="editPhone" name="phone" value="{{ teacher.get('phone', '') }}">
+                                <div id="phoneError" class="error"></div>
+                            </div>
+                            <div class="form-group">
+                                <label for="editAddress">Address</label>
+                                <input type="text" class="form-control" id="editAddress" name="address" value="{{ teacher.get('address', '') }}">
+                                <div id="addressError" class="error"></div>
+                            </div>
+                            <div class="form-group">
+                                <label for="editCity">City</label>
+                                <input type="text" class="form-control" id="editCity" name="city" value="{{ teacher.get('city', '') }}">
+                                <div id="cityError" class="error"></div>
+                            </div>
+                            <div class="form-group">
+                                <label for="editState">State</label>
+                                <input type="text" class="form-control" id="editState" name="state" value="{{ teacher.get('state', '') }}">
+                                <div id="stateError" class="error"></div>
+                            </div>
+                            <div class="form-group">
+                                <label for="editZip">Pincode</label>
+                                <input type="text" class="form-control" id="editZip" name="zip" value="{{ teacher.get('zip', '') }}">
+                                <div id="zipError" class="error"></div>
+                            </div>
+                            <div class="form-group">
+                                <label for="editMaritalStatus">Marital Status</label>
+                                <select class="form-control" id="editMaritalStatus" name="marital_status">
+                                    <option value="" disabled selected>Select marital status</option>
+                                    <option value="Single" {% if teacher.get('marital_status') == 'Single' %}selected{% endif %}>Single</option>
+                                    <option value="Married" {% if teacher.get('marital_status') == 'Married' %}selected{% endif %}>Married</option>
+                                </select>
+                                <div id="maritalStatusError" class="error"></div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <h4 class="mb-3">Professional Details</h4>
+                            <div class="form-group">
+                                <label for="editSubject">Subject</label>
+                                <input type="text" class="form-control" id="editSubject" name="subject" value="{{ teacher.get('subject', '') }}">
+                                <div id="subjectError" class="error"></div>
+                            </div>
+                            <div class="form-group">
+                                <label for="editExperience">Experience (years)</label>
+                                <input type="text" class="form-control" id="editExperience" name="experience" value="{{ teacher.get('experience', '') }}">
+                                <div id="experienceError" class="error"></div>
+                            </div>
+                            <div class="form-group">
+                                <label for="editQualifications">Qualifications</label>
+                                <input type="text" class="form-control" id="editQualifications" name="qualifications" value="{{ teacher.get('qualifications', '') }}">
+                                <div id="qualificationsError" class="error"></div>
+                            </div>
+                            <h4 class="mb-3">Bank Details</h4>
+                            <div class="form-group">
+                                <label for="editAccountHolderName">Account Holder Name</label>
+                                <input type="text" class="form-control" id="editAccountHolderName" name="account_holder_name" value="{{ teacher.get('account_holder_name', '') }}">
+                                <div id="accountHolderNameError" class="error"></div>
+                            </div>
+                            <div class="form-group">
+                                <label for="editBankAccountNumber">Bank Account Number</label>
+                                <input type="text" class="form-control" id="editBankAccountNumber" name="bank_account_number" value="{{ teacher.get('bank_account_number', '') }}">
+                                <div id="bankAccountNumberError" class="error"></div>
+                            </div>
+                            <div class="form-group">
+                                <label for="editIFSCCode">IFSC Code</label>
+                                <input type="text" class="form-control" id="editIFSCCode" name="ifsc_code" value="{{ teacher.get('ifsc_code', '') }}">
+                                <div id="ifscCodeError" class="error"></div>
+                            </div>
+                            <div class="form-group">
+                                <label for="editBankBranch">Bank Branch</label>
+                                <input type="text" class="form-control" id="editBankBranch" name="bank_branch" value="{{ teacher.get('bank_branch', '') }}">
+                                <div id="bankBranchError" class="error"></div>
+                            </div>
+                            <h4 class="mb-3">Personal Identification</h4>
+                            <div class="form-group">
+                                <label for="editAadhaarNumber">Aadhaar Number</label>
+                                <input type="text" class="form-control" id="editAadhaarNumber" name="aadhaar_number" value="{{ teacher.get('aadhaar_number', '') }}">
+                                <div id="aadhaarNumberError" class="error"></div>
+                            </div>
+                            <div class="form-group">
+                                <label for="editPANNumber">PAN Number</label>
+                                <input type="text" class="form-control" id="editPANNumber" name="pan_number" value="{{ teacher.get('pan_number', '') }}">
+                                <div id="panNumberError" class="error"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+                        <button type="submit" class="btn btn-primary" id="saveChangesBtn">Save changes</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- Edit Picture Modal -->
+<div class="modal fade" id="editPicModal" tabindex="-1" role="dialog" aria-labelledby="editPicModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="editPicModalLabel">Edit Profile Picture</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form id="editPicForm" method="post" action="{{ url_for('teacher.update_teacher_profile_picture') }}" enctype="multipart/form-data">                    <div class="form-group">
+                        <label for="profilePicture">Choose a new profile picture</label>
+                        <input type="file" class="form-control-file" id="profilePicture" name="profile_picture">
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+                        <button type="submit" class="btn btn-primary">Save changes</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+        
+<!-- jQuery -->
+<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
+<!-- Bootstrap JS -->
+<script src="https://maxcdn.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
+<script>
+    $(document).ready(function() {
+        // Disable submit button initially
+        $('#saveChangesBtn').prop('disabled', true);
+        $('#saveChangesBtn').removeClass('btn-primary').addClass('btn-secondary');
+
+        // Initialize validation state
+        var validationState = {
+            dob: false,
+            phone: false,
+            address: false,
+            city: false,
+            state: false,
+            zip: false,
+            maritalStatus: false,
+            subject: true, // Assuming subject is always valid
+            experience: false,
+            qualifications: true, // Assuming qualifications are always valid
+            accountHolderName: false,
+            bankAccountNumber: false,
+            ifscCode: false,
+            bankBranch: false,
+            aadhaarNumber: false,
+            panNumber: false
+        };
+
+        // Trigger validation on input change
+        $('#editDOB').on('input', validateDOB);
+        $('#editPhone').on('input', validatePhone);
+        $('#editAddress').on('input', validateAddress);
+        $('#editCity').on('input', validateCity);
+        $('#editState').on('input', validateState);
+        $('#editZip').on('input', validateZip);
+        $('#editMaritalStatus').on('input', validateMaritalStatus);
+        $('#editSubject').on('input', validateSubject);
+        $('#editExperience').on('input', validateExperience);
+        $('#editQualifications').on('input', validateQualifications);
+        $('#editAccountHolderName').on('input', validateAccountHolderName);
+        $('#editBankAccountNumber').on('input', validateBankAccountNumber);
+        $('#editIFSCCode').on('input', validateIFSCCode);
+        $('#editBankBranch').on('input', validateBankBranch);
+        $('#editAadhaarNumber').on('input', validateAadhaarNumber);
+        $('#editPANNumber').on('input', validatePANNumber);
+
+        function validateDOB() {
+            var dob = $('#editDOB').val();
+            var dateRegex = /^\d{4}-\d{2}-\d{2}$/; // YYYY-MM-DD format
+            if (dob === "") {
+                $('#dobError').html("<span class='error'>Enter your date of birth</span>");
+                validationState.dob = false;
+            } else if (!dateRegex.test(dob)) {
+                $('#dobError').html("<span class='error'>Date should be in the format YYYY-MM-DD</span>");
+                validationState.dob = false;
+            } else {
+                $('#dobError').html("");
+                validationState.dob = true;
+            }
+            enableSubmitButton();
+        }
+
+        function validatePhone() {
+            var phone = $('#editPhone').val();
+            var phoneRegex = /^[6-9]\d{9}$/; // 10-digit number starting with 6-9
+            if (phone === "") {
+                $('#phoneError').html("<span class='error'>Enter your phone number</span>");
+                validationState.phone = false;
+            } else if (!phoneRegex.test(phone)) {
+                $('#phoneError').html("<span class='error'>Not a valid phone number</span>");
+                validationState.phone = false;
+            } else {
+                $('#phoneError').html("");
+                validationState.phone = true;
+            }
+            enableSubmitButton();
+        }
+
+        function validateAddress() {
+            var address = $('#editAddress').val().trim();
+            var addressRegex = /^[a-zA-Z0-9\s,'-]+$/; // Allow letters, numbers, spaces, commas, apostrophes, and hyphens
+            if (address === "") {
+                $('#addressError').html("<span class='error'>Enter your address</span>");
+                validationState.address = false;
+            } else if (!addressRegex.test(address)) {
+                $('#addressError').html("<span class='error'>Address contains invalid characters</span>");
+                validationState.address = false;
+            } else {
+                $('#addressError').html("");
+                validationState.address = true;
+            }
+            enableSubmitButton();
+        }
+
+        function validateCity() {
+            var city = $('#editCity').val().trim();
+            var cityRegex = /^[a-zA-Z\s]+$/; // Only letters and spaces
+            if (city === "") {
+                $('#cityError').html("<span class='error'>Enter your city</span>");
+                validationState.city = false;
+            } else if (!cityRegex.test(city)) {
+                $('#cityError').html("<span class='error'>City name should contain only letters and spaces</span>");
+                validationState.city = false;
+            } else {
+                $('#cityError').html("");
+                validationState.city = true;
+            }
+            enableSubmitButton();
+        }
+
+        function validateState() {
+            var state = $('#editState').val().trim();
+            var stateRegex = /^[a-zA-Z\s]+$/; // Only letters and spaces
+            if (state === "") {
+                $('#stateError').html("<span class='error'>Enter your state</span>");
+                validationState.state = false;
+            } else if (!stateRegex.test(state)) {
+                $('#stateError').html("<span class='error'>State name should contain only letters and spaces</span>");
+                validationState.state = false;
+            } else {
+                $('#stateError').html("");
+                validationState.state = true;
+            }
+            enableSubmitButton();
+        }
+
+        function validateZip() {
+            var zip = $('#editZip').val();
+            var zipRegex = /^\d{6}$/; // 6-digit number
+            if (zip === "") {
+                $('#zipError').html("<span class='error'>Enter your pincode</span>");
+                validationState.zip = false;
+            } else if (!zip.match(zipRegex)) {
+                $('#zipError').html("<span class='error'>Not a valid pincode</span>");
+                validationState.zip = false;
+            } else {
+                $('#zipError').html("");
+                validationState.zip = true;
+            }
+            enableSubmitButton();
+        }
+
+        function validateMaritalStatus() {
+            var maritalStatus = $('#editMaritalStatus').val();
+            if (maritalStatus === null) {
+                $('#maritalStatusError').html("<span class='error'>Select your marital status</span>");
+                validationState.maritalStatus = false;
+            } else {
+                $('#maritalStatusError').html("");
+                validationState.maritalStatus = true;
+            }
+            enableSubmitButton();
+        }
+
+        function validateSubject() {
+            var subject = $('#editSubject').val().trim();
+            if (subject === "") {
+                $('#subjectError').html("<span class='error'>Enter the subject</span>");
+                validationState.subject = false;
+            } else {
+                $('#subjectError').html("");
+                validationState.subject = true;
+            }
+            enableSubmitButton();
+        }
+
+        function validateExperience() {
+            var experience = $('#editExperience').val();
+            var experienceRegex = /^\d+$/; // Only numbers
+            if (experience === "") {
+                $('#experienceError').html("<span class='error'>Enter your years of experience</span>");
+                validationState.experience = false;
+            } else if (!experience.match(experienceRegex)) {
+                $('#experienceError').html("<span class='error'>Experience should be a number</span>");
+                validationState.experience = false;
+            } else {
+                $('#experienceError').html("");
+                validationState.experience = true;
+            }
+            enableSubmitButton();
+        }
+
+        function validateQualifications() {
+            var qualifications = $('#editQualifications').val().trim();
+            if (qualifications === "") {
+                $('#qualificationsError').html("<span class='error'>Enter your qualifications</span>");
+                validationState.qualifications = false;
+            } else {
+                $('#qualificationsError').html("");
+                validationState.qualifications = true;
+            }
+            enableSubmitButton();
+        }
+
+        function validateAccountHolderName() {
+            var accountHolderName = $('#editAccountHolderName').val().trim();
+            var nameRegex = /^[a-zA-Z\s]+$/; // Only letters and spaces
+            if (accountHolderName === "") {
+                $('#accountHolderNameError').html("<span class='error'>Enter the account holder's name</span>");
+                validationState.accountHolderName = false;
+            } else if (!accountHolderName.match(nameRegex)) {
+                $('#accountHolderNameError').html("<span class='error'>Account holder name should contain only letters and spaces</span>");
+                validationState.accountHolderName = false;
+            } else {
+                $('#accountHolderNameError').html("");
+                validationState.accountHolderName = true;
+            }
+            enableSubmitButton();
+        }
+
+        function validateBankAccountNumber() {
+            var bankAccountNumber = $('#editBankAccountNumber').val();
+            var bankAccountNumberRegex = /^\d+$/; // Only numbers
+            if (bankAccountNumber === "") {
+                $('#bankAccountNumberError').html("<span class='error'>Enter your bank account number</span>");
+                validationState.bankAccountNumber = false;
+            } else if (!bankAccountNumber.match(bankAccountNumberRegex)) {
+                $('#bankAccountNumberError').html("<span class='error'>Bank account number should contain only numbers</span>");
+                validationState.bankAccountNumber = false;
+            } else {
+                $('#bankAccountNumberError').html("");
+                validationState.bankAccountNumber = true;
+            }
+            enableSubmitButton();
+        }
+
+        function validateIFSCCode() {
+            var ifscCode = $('#editIFSCCode').val().trim();
+            var ifscCodeRegex = /^[A-Za-z]{4}\d{7}$/; // Format like ABCD0001234
+            if (ifscCode === "") {
+                $('#ifscCodeError').html("<span class='error'>Enter your IFSC code</span>");
+                validationState.ifscCode = false;
+            } else if (!ifscCode.match(ifscCodeRegex)) {
+                $('#ifscCodeError').html("<span class='error'>IFSC code is invalid</span>");
+                validationState.ifscCode = false;
+            } else {
+                $('#ifscCodeError').html("");
+                validationState.ifscCode = true;
+            }
+            enableSubmitButton();
+        }
+
+        function validateBankBranch() {
+            var bankBranch = $('#editBankBranch').val().trim();
+            var bankBranchRegex = /^[a-zA-Z\s]+$/; // Only letters and spaces
+            if (bankBranch === "") {
+                $('#bankBranchError').html("<span class='error'>Enter your bank branch</span>");
+                validationState.bankBranch = false;
+            } else if (!bankBranch.match(bankBranchRegex)) {
+                $('#bankBranchError').html("<span class='error'>Bank branch should contain only letters and spaces</span>");
+                validationState.bankBranch = false;
+            } else {
+                $('#bankBranchError').html("");
+                validationState.bankBranch = true;
+            }
+            enableSubmitButton();
+        }
+
+        function validateAadhaarNumber() {
+            var aadhaarNumber = $('#editAadhaarNumber').val();
+            var aadhaarNumberRegex = /^\d{12}$/; // 12-digit number
+            if (aadhaarNumber === "") {
+                $('#aadhaarNumberError').html("<span class='error'>Enter your Aadhaar number</span>");
+                validationState.aadhaarNumber = false;
+            } else if (!aadhaarNumber.match(aadhaarNumberRegex)) {
+                $('#aadhaarNumberError').html("<span class='error'>Aadhaar number should be exactly 12 digits</span>");
+                validationState.aadhaarNumber = false;
+            } else {
+                $('#aadhaarNumberError').html("");
+                validationState.aadhaarNumber = true;
+            }
+            enableSubmitButton();
+        }
+
+        function validatePANNumber() {
+            var panNumber = $('#editPANNumber').val().trim();
+            var panNumberRegex = /^[A-Z]{5}\d{4}[A-Z]{1}$/; // Format like AAAAA1234A
+            if (panNumber === "") {
+                $('#panNumberError').html("<span class='error'>Enter your PAN number</span>");
+                validationState.panNumber = false;
+            } else if (!panNumber.match(panNumberRegex)) {
+                $('#panNumberError').html("<span class='error'>PAN number should be in the format AAAAA1234A</span>");
+                validationState.panNumber = false;
+            } else {
+                $('#panNumberError').html("");
+                validationState.panNumber = true;
+            }
+            enableSubmitButton();
+        }
+
+        function enableSubmitButton() {
+            // Check if all required fields are valid
+            var allValid = Object.values(validationState).every(function(value) {
+                return value === true;
+            });
+
+            // Get all required input values
+            var dob = $('#editDOB').val();
+            var phone = $('#editPhone').val();
+            var address = $('#editAddress').val();
+            var city = $('#editCity').val();
+            var state = $('#editState').val();
+            var zip = $('#editZip').val();
+            var maritalStatus = $('#editMaritalStatus').val();
+            var experience = $('#editExperience').val();
+            var accountHolderName = $('#editAccountHolderName').val();
+            var bankAccountNumber = $('#editBankAccountNumber').val();
+            var ifscCode = $('#editIFSCCode').val();
+            var bankBranch = $('#editBankBranch').val();
+            var aadhaarNumber = $('#editAadhaarNumber').val();
+            var panNumber = $('#editPANNumber').val();
+
+            // Check if all required fields have values
+            var allFieldsFilled = dob && phone && address && city && state && zip && 
+                                 maritalStatus && experience && accountHolderName && 
+                                 bankAccountNumber && ifscCode && bankBranch && 
+                                 aadhaarNumber && panNumber;
+
+            // Enable/disable submit button based on validation state and field values
+            if (allValid && allFieldsFilled) {
+                $('#saveChangesBtn').prop('disabled', false);
+                $('#saveChangesBtn').removeClass('btn-secondary').addClass('btn-primary');
+            } else {
+                $('#saveChangesBtn').prop('disabled', true);
+                $('#saveChangesBtn').removeClass('btn-primary').addClass('btn-secondary');
+            }
+        }
+
+        // Enable submit button on input change
+        $('input').on('input', function() {
+            enableSubmitButton();
+        });
+
+        // Trigger initial validation on page load
+        validateDOB();
+        validatePhone();
+        validateAddress();
+        validateCity();
+        validateState();
+        validateZip();
+        validateMaritalStatus();
+        validateSubject();
+        validateExperience();
+        validateQualifications();
+        validateAccountHolderName();
+        validateBankAccountNumber();
+        validateIFSCCode();
+        validateBankBranch();
+        validateAadhaarNumber();
+        validatePANNumber();
+    });
+</script>
+            
+            
+            
+            
+        <!--**********************************
+            Content body end
+        ***********************************-->
+        
+        
+         <!-- Footer start -->
+         <div class="footer">
+            <div class="copyright">
+                <p>&copy; Scholarch</p>
+            </div>
+        </div>
+        <!-- Footer end -->
+        </div>
+        <!--**********************************
+            Main wrapper end
+        ***********************************-->
+        
+        <!--**********************************
+            Scripts
+        ***********************************-->
+        <script src="{{ url_for('static', filename='admin/plugins/common/common.min.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/js/custom.min.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/js/settings.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/js/gleek.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/js/styleSwitcher.js') }}"></script>
+        
+        <!-- Chartjs -->
+        <script src="{{ url_for('static', filename='admin/plugins/chart.js/Chart.bundle.min.js') }}"></script>
+        <!-- Circle progress -->
+        <script src="{{ url_for('static', filename='admin/plugins/circle-progress/circle-progress.min.js') }}"></script>
+        <!-- Datamap -->
+        <script src="{{ url_for('static', filename='admin/plugins/d3v3/index.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/plugins/topojson/topojson.min.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/plugins/datamaps/datamaps.world.min.js') }}"></script>
+        <!-- Morrisjs -->
+        <script src="{{ url_for('static', filename='admin/plugins/raphael/raphael.min.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/plugins/morris/morris.min.js') }}"></script>
+        <!-- Pignose Calendar -->
+        <script src="{{ url_for('static', filename='admin/plugins/moment/moment.min.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/plugins/pg-calendar/js/pignose.calendar.min.js') }}"></script>
+        <!-- ChartistJS -->
+        <script src="{{ url_for('static', filename='admin/plugins/chartist/js/chartist.min.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/plugins/chartist-plugin-tooltips/js/chartist-plugin-tooltip.min.js') }}"></script>
+        
+        <script src="{{ url_for('static', filename='admin/js/dashboard/dashboard-1.js') }}"></script>
+        
+        <script src="{{ url_for('static', filename='admin/plugins/tables/js/jquery.dataTables.min.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/plugins/tables/js/datatable/dataTables.bootstrap4.min.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/plugins/tables/js/datatable-init/datatable-basic.min.js') }}"></script>
+
+</body>
+
+</html>

@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    
+    <!-- theme meta -->
+    <meta name="theme-name" content="quixlab" />
+  
+    <title>Scholarch</title>
+    <!-- Favicon icon -->
+    <link rel="icon" type="image/png" sizes="16x16" href="{{ url_for('static', filename='static/admin/images/favicon.png') }}">
+    <!-- Custom Stylesheet -->
+    <link href="{{ url_for('static', filename='admin/css/style.css') }}" rel="stylesheet">
+</head>
+
+<body>
+    <!--*******************
+        Preloader start
+    ********************-->
+    <div id="preloader">
+        <div class="loader">
+            <svg class="circular" viewBox="25 25 50 50">
+                <circle class="path" cx="50" cy="50" r="20" fill="none" stroke-width="3" stroke-miterlimit="10" />
+            </svg>
+        </div>
+    </div>
+    <!--*******************
+        Preloader end
+    ********************-->
+
+    <!--**********************************
+        Main wrapper start
+    ***********************************-->
+    <div id="main-wrapper">
+
+        {% include 'parent/parent_header.html' %}
+
+        <!--**********************************
+            Content body start
+        ***********************************-->
+        <div class="content-body">
+            <div class="container-fluid mt-3">
+                <div class="row">
+                    <div class="col-lg-12">
+                        <div class="card">
+                            <div class="card-body">
+                                <h4 class="card-title mb-4">Exam Results</h4>
+                                {% if exam_marks %}
+                                    <div class="table-responsive">
+                                        <table class="table table-striped table-bordered">
+                                            <thead>
+                                                <tr>
+                                                    <th>Exam Name</th>
+                                                    <th>Subject</th>
+                                                    <th>Marks Obtained</th>
+                                                    <th>Total Marks</th>
+                                                    <th>Percentage</th>
+                                                    <th>Remarks</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                {% for mark in exam_marks %}
+                                                    <tr>
+                                                        <td>{{ mark.exam_name }}</td>
+                                                        <td>{{ mark.subject_name }}</td>
+                                                        <td>{{ mark.marks }}</td>
+                                                        <td>{{ mark.total_marks }}</td>
+                                                        <td>{{ (mark.marks / mark.total_marks * 100) | round(2) }}%</td>
+                                                        <td>{{ mark.remarks }}</td>
+                                                    </tr>
+                                                {% endfor %}
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                {% else %}
+                                    <p>No exam results available.</p>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!--**********************************
+            Content body end
+        ***********************************-->
+
+        <!--**********************************
+            Footer start
+        ***********************************-->
+        <div class="footer">
+            <div class="copyright">
+                <p></p>
+            </div>
+        </div>
+        <!--**********************************
+            Footer end
+        ***********************************-->
+    </div>
+    <!--**********************************
+        Main wrapper end
+    ***********************************-->
+
+    <!--**********************************
+        Scripts
+    ***********************************-->
+    <script src="{{ url_for('static', filename='admin/plugins/common/common.min.js') }}"></script>
+    <script src="{{ url_for('static', filename='admin/js/custom.min.js') }}"></script>
+    <script src="{{ url_for('static', filename='admin/js/settings.js') }}"></script>
+    <script src="{{ url_for('static', filename='admin/js/gleek.js') }}"></script>
+    <script src="{{ url_for('static', filename='admin/js/styleSwitcher.js') }}"></script>
+</body>
+</html>

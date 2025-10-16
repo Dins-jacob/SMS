@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <link rel="icon" type="image/png" href="{{ url_for('static', filename='images/icon.png') }}">
+    <!-- theme meta -->
+    <meta name="theme-name" content="quixlab" />
+    <title>Scholarch</title>
+ <!-- Favicon icon -->
+<link rel="icon" type="image/png" sizes="16x16" href="{{ url_for('static', filename='static/admin/images/favicon.png') }}">
+<!-- Pignose Calendar -->
+<link href="{{ url_for('static', filename='static/admin/plugins/pg-calendar/css/pignose.calendar.min.css') }}" rel="stylesheet">
+<!-- Chartist -->
+<link rel="stylesheet" href="{{ url_for('static', filename='admin/plugins/chartist/css/chartist.min.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='admin/plugins/chartist-plugin-tooltips/css/chartist-plugin-tooltip.css') }}">
+<!-- Custom Stylesheet -->
+<link href="{{ url_for('static', filename='admin/css/style.css') }}" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css">
+
+
+</head>
+
+<body>
+
+    <!--*******************
+        Preloader start
+    ********************-->
+    <div id="preloader">
+        <div class="loader">
+            <svg class="circular" viewBox="25 25 50 50">
+                <circle class="path" cx="50" cy="50" r="20" fill="none" stroke-width="3" stroke-miterlimit="10" />
+            </svg>
+        </div>
+    </div>
+    <!--*******************
+        Preloader end
+    ********************-->
+
+    
+    <!--**********************************
+        Main wrapper start
+    ***********************************-->
+    <div id="main-wrapper">
+
+        
+       {% include 'admin/admin_header.html' %}
+
+        <!--**********************************
+            Content body start
+        ***********************************-->
+        
+
+                <div class="content-body">
+                    <div class="container-fluid">
+                        <div class="row page-titles mx-0">
+                            <div class="col-sm-6 p-md-0">
+                                <div class="welcome-text">
+                                    <h4>Manage Parents</h4>
+                                    <span>View and edit parent information for students</span>
+                                </div>
+                            </div>
+                        </div>
+                
+                        <div class="row">
+                            <div class="col-12">
+                                <div class="card">
+                                    <div class="card-body">
+                                        <h4 class="card-title">Select Class</h4>
+                                        <form id="classSelectionForm">
+                                            <div class="form-row">
+                                                <div class="form-group col-md-6">
+                                                    <label for="classSelect">Class</label>
+                                                    <select class="form-control" id="classSelect" name="class">
+                                                        <option value="">Select Class</option>
+                                                        {% for class, divisions in grouped_classes|dictsort %}
+                                                            {% for division in divisions %}
+                                                                <option value="{{ class }}|{{ division }}">{{ class }} {{ division }}</option>
+                                                            {% endfor %}
+                                                        {% endfor %}
+                                                    </select>
+                                                </div>
+                                            </div>
+                                            <button type="submit" class="btn btn-primary">View Students</button>
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                
+                        <div id="studentList" style="display: none;">
+                            <div class="row">
+                                <div class="col-12">
+                                    <div class="card">
+                                        <div class="card-body">
+                                            <h4 class="card-title">Student List</h4>
+                                            <div class="table-responsive">
+                                                <table class="table table-striped table-bordered zero-configuration">
+                                                    <thead>
+                                                        <tr>
+                                                            <th>Roll No.</th>
+                                                            <th>Admission No.</th>
+                                                            <th>Student Name</th>
+                                                            <th>Parent Name</th>
+                                                            <th>Parent Email</th>
+                                                            <th>Relation</th>
+                                                            <th>Action</th>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody id="studentTableBody">
+                                                        <!-- Student data will be populated here -->
+                                                    </tbody>
+                                                </table>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <script>
+                    $(document).ready(function() {
+                        $('#classSelectionForm').submit(function(e) {
+                            e.preventDefault();
+                            var selectedClassAndDivision = $('#classSelect').val();
+                            
+                            if (selectedClassAndDivision) {
+                                var [selectedClass, selectedDivision] = selectedClassAndDivision.split('|');
+                                $.ajax({
+                                    url: '/get_students_with_parents',
+                                    data: { class: selectedClass, division: selectedDivision },
+                                    success: function(students) {
+                                        $('#studentTableBody').empty();
+                                        students.forEach(function(student) {
+                                            // Create table row with the correct structure
+                                            var row = `<tr>
+                                                <td>${student.roll_no || ''}</td>
+                                                <td>${student.adm_no || ''}</td>
+                                                <td>${student.name}</td>
+                                                <td>${student.parent.name}</td>
+                                                <td>${student.parent.email}</td>
+                                                <td>${student.parent.relation}</td>
+                                                <td>
+                                                    <button class="btn btn-info btn-sm view-btn" data-student-id="${student._id}">
+                                                        <i class="fa fa-eye"></i> View
+                                                    </button>
+                                                </td>
+                                            </tr>`;
+                                            $('#studentTableBody').append(row);
+                                        });
+                                        $('#studentList').show();
+                                    }
+                                });
+                            }
+                        });
+                    
+                        // Add click handler for view button
+                        $(document).on('click', '.view-btn', function() {
+                            const studentId = $(this).data('student-id');
+                            // Show modal or expand row to edit parent details
+                            const row = $(this).closest('tr');
+                            
+                            // Toggle edit mode for this row
+                            row.find('td:not(:first-child):not(:last-child)').each(function() {
+                                const currentText = $(this).text();
+                                $(this).html(`
+                                    <div class="view-mode">
+                                        <span>${currentText}</span>
+                                    </div>
+                                    <div class="edit-mode" style="display:none;">
+                                        <input type="text" class="form-control" value="${currentText}">
+                                    </div>
+                                `);
+                            });
+                    
+                            // Show edit buttons
+                            $(this).hide();
+                            const actionCell = $(this).parent();
+                            actionCell.append(`
+                                <button class="btn btn-success btn-sm save-btn">
+                                    <i class="fa fa-save"></i> Save
+                                </button>
+                                <button class="btn btn-danger btn-sm cancel-btn">
+                                    <i class="fa fa-times"></i> Cancel
+                                </button>
+                            `);
+                        });
+                    
+                        // Add handlers for save and cancel
+                        $(document).on('click', '.save-btn', function() {
+                            // Save logic here
+                            const row = $(this).closest('tr');
+                            // Update display and hide edit controls
+                            row.find('.view-mode').show();
+                            row.find('.edit-mode').hide();
+                            // Show view button again
+                            row.find('.view-btn').show();
+                            $(this).remove();
+                            row.find('.cancel-btn').remove();
+                        });
+                    
+                        $(document).on('click', '.cancel-btn', function() {
+                            // Cancel logic here
+                            const row = $(this).closest('tr');
+                            // Revert to view mode
+                            row.find('.view-mode').show();
+                            row.find('.edit-mode').hide();
+                            // Show view button again
+                            row.find('.view-btn').show();
+                            $(this).remove();
+                            row.find('.save-btn').remove();
+                        });
+                    });
+                    </script>
+                
+                        // Add the event handlers for edit, save, and cancel buttons
+                        $(document).on('click', '.edit-btn', function() {
+                            const row = $(this).closest('tr');
+                            
+                            // Hide display spans and show edit fields
+                            row.find('.parent-info').hide();
+                            row.find('.edit-field').show();
+                            
+                            // Populate edit fields with current values
+                            row.find('[name="parent_name"]').val(row.find('.parent-info').eq(0).text().trim());
+                            row.find('[name="parent_email"]').val(row.find('.parent-info').eq(1).text().trim());
+                            row.find('[name="relation"]').val(row.find('.parent-info').eq(2).text().toLowerCase());
+                            
+                            // Toggle buttons
+                            $(this).hide();
+                            row.find('.save-btn, .cancel-btn').show();
+                        });
+                    
+                        $(document).on('click', '.cancel-btn', function() {
+                            const row = $(this).closest('tr');
+                            
+                            // Show display spans and hide edit fields
+                            row.find('.parent-info').show();
+                            row.find('.edit-field').hide();
+                            
+                            // Toggle buttons
+                            row.find('.edit-btn').show();
+                            row.find('.save-btn, .cancel-btn').hide();
+                        });
+                    
+                        $(document).on('click', '.save-btn', function() {
+                            const row = $(this).closest('tr');
+                            const studentId = $(this).data('student-id');
+                            
+                            const data = {
+                                student_id: studentId,
+                                parent_name: row.find('[name="parent_name"]').val(),
+                                parent_email: row.find('[name="parent_email"]').val(),
+                                relation: row.find('[name="relation"]').val()
+                            };
+                    
+                            $.ajax({
+                                url: '/update_parent_info',
+                                method: 'POST',
+                                data: data,
+                                success: function(response) {
+                                    if (response.success) {
+                                        // Update display values
+                                        row.find('.parent-info').eq(0).text(data.parent_name);
+                                        row.find('.parent-info').eq(1).text(data.parent_email);
+                                        row.find('.parent-info').eq(2).text(data.relation);
+                                        
+                                        // Show display spans and hide edit fields
+                                        row.find('.parent-info').show();
+                                        row.find('.edit-field').hide();
+                                        
+                                        // Toggle buttons
+                                        row.find('.edit-btn').show();
+                                        row.find('.save-btn, .cancel-btn').hide();
+                                        
+                                        // Show success message
+                                        alert('Parent information updated successfully!');
+                                    } else {
+                                        alert('Failed to update parent information: ' + response.message);
+                                    }
+                                },
+                                error: function() {
+                                    alert('An error occurred while updating parent information.');
+                                }
+                            });
+                        });
+                    });
+                    </script>
+        <!--**********************************
+            Footer start
+        ***********************************-->
+        <div class="footer">
+            <div class="copyright">
+                <p></p>
+            </div>
+        </div>
+        <!--**********************************
+            Footer end
+        ***********************************-->
+        </div>
+        <!--**********************************
+            Main wrapper end
+        ***********************************-->
+        
+        <!--**********************************
+            Scripts
+        ***********************************-->
+        <script src="{{ url_for('static', filename='admin/plugins/common/common.min.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/js/custom.min.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/js/settings.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/js/gleek.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/js/styleSwitcher.js') }}"></script>
+        
+        <!-- Chartjs -->
+        <script src="{{ url_for('static', filename='admin/plugins/chart.js/Chart.bundle.min.js') }}"></script>
+        <!-- Circle progress -->
+        <script src="{{ url_for('static', filename='admin/plugins/circle-progress/circle-progress.min.js') }}"></script>
+        <!-- Datamap -->
+        <script src="{{ url_for('static', filename='admin/plugins/d3v3/index.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/plugins/topojson/topojson.min.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/plugins/datamaps/datamaps.world.min.js') }}"></script>
+        <!-- Morrisjs -->
+        <script src="{{ url_for('static', filename='admin/plugins/raphael/raphael.min.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/plugins/morris/morris.min.js') }}"></script>
+        <!-- Pignose Calendar -->
+        <script src="{{ url_for('static', filename='admin/plugins/moment/moment.min.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/plugins/pg-calendar/js/pignose.calendar.min.js') }}"></script>
+        <!-- ChartistJS -->
+        <script src="{{ url_for('static', filename='admin/plugins/chartist/js/chartist.min.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/plugins/chartist-plugin-tooltips/js/chartist-plugin-tooltip.min.js') }}"></script>
+        
+        <script src="{{ url_for('static', filename='admin/js/dashboard/dashboard-1.js') }}"></script>
+        
+        
+
+</body>
+
+</html>

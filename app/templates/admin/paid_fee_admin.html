@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <link rel="icon" type="image/png" href="{{ url_for('static', filename='images/icon.png') }}">
+    <!-- theme meta -->
+    <meta name="theme-name" content="quixlab" />
+  
+    <title>Scholarch</title>
+ <!-- Favicon icon -->
+<link rel="icon" type="image/png" sizes="16x16" href="{{ url_for('static', filename='static/admin/images/favicon.png') }}">
+<!-- Pignose Calendar -->
+<link href="{{ url_for('static', filename='static/admin/plugins/pg-calendar/css/pignose.calendar.min.css') }}" rel="stylesheet">
+<!-- Chartist -->
+<link rel="stylesheet" href="{{ url_for('static', filename='admin/plugins/chartist/css/chartist.min.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='admin/plugins/chartist-plugin-tooltips/css/chartist-plugin-tooltip.css') }}">
+<!-- Custom Stylesheet -->
+<link href="{{ url_for('static', filename='admin/css/style.css') }}" rel="stylesheet">
+
+
+</head>
+
+<body>
+
+    <!--*******************
+        Preloader start
+    ********************-->
+    <div id="preloader">
+        <div class="loader">
+            <svg class="circular" viewBox="25 25 50 50">
+                <circle class="path" cx="50" cy="50" r="20" fill="none" stroke-width="3" stroke-miterlimit="10" />
+            </svg>
+        </div>
+    </div>
+    <!--*******************
+        Preloader end
+    ********************-->
+
+    
+    <!--**********************************
+        Main wrapper start
+    ***********************************-->
+    <div id="main-wrapper">
+
+       
+        {% include 'admin/admin_header.html' %}
+
+        <!--**********************************
+            Content body start
+        ***********************************-->
+        <div class="content-body">
+            <div class="container-fluid mt-3">
+                <div class="row">
+                    <div class="col-12">
+                        <div class="card">
+                            <div class="card-body">
+                                <h4 class="card-title">Fee Payment Status</h4>
+                                <div class="container mt-4">
+                                    <div class="form-group">
+                                        <label for="classSelect">Select Class:</label>
+                                        <select id="classSelect" class="form-control">
+                                            <option value="">Select a class</option>
+                                            {% for class in classes %}
+                                                <option value="{{ class.class }}_{{ class.division }}">{{ class.class }} {{ class.division }}</option>
+                                            {% endfor %}
+                                        </select>
+                                    </div>
+                                    <div id="feeSelectContainer" style="display: none;">
+                                        <div class="form-group">
+                                            <label for="feeSelect">Select Fee:</label>
+                                            <select id="feeSelect" class="form-control"></select>
+                                        </div>
+                                    </div>
+                                    
+                                    <!-- Tabs navigation -->
+                                    <ul class="nav nav-tabs" id="feeTabs" role="tablist" style="display: none;">
+                                        <li class="nav-item">
+                                            <a class="nav-link active" id="table-tab" data-toggle="tab" href="#tableView" role="tab">Student List</a>
+                                        </li>
+                                        <li class="nav-item">
+                                            <a class="nav-link" id="report-tab" data-toggle="tab" href="#reportView" role="tab">Fee Report</a>
+                                        </li>
+                                    </ul>
+                                    
+                                    <!-- Tab content -->
+                                    <div class="tab-content" id="feeTabContent" style="display: none;">
+                                        <div class="tab-pane fade show active" id="tableView" role="tabpanel">
+                                            <table id="feeTable" class="table table-striped">
+                                                <thead>
+                                                    <tr>
+                                                        <th>Name</th>
+                                                        <th>Admission No.</th>
+                                                        <th>Payment Status</th>
+                                                        <th>Actions</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody id="feeTableBody">
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                        <div class="tab-pane fade" id="reportView" role="tabpanel">
+                                            <div id="feeReport" class="mt-4">
+                                                <h3>Fee Payment Report</h3>
+                                                <div id="feeReportContent"></div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!--**********************************
+            Content body end
+        ***********************************-->
+
+        <style>
+            .bg-gradient-primary {
+                background: linear-gradient(45deg, #4e73df, #224abe);
+            }
+            .bg-gradient-success {
+                background: linear-gradient(45deg, #1cc88a, #13855c);
+            }
+            .bg-gradient-warning {
+                background: linear-gradient(45deg, #f6c23e, #dd5e0a);
+            }
+            .hover-shadow-lg {
+                transition: all 0.3s ease;
+            }
+            .hover-shadow-lg:hover {
+                transform: translateY(-5px);
+                box-shadow: 0 1rem 3rem rgba(0,0,0,.175)!important;
+            }
+            .transition-300 {
+                transition: all 0.3s ease;
+            }
+            .response-details {
+                display: none;
+                margin-top: 10px;
+                padding: 10px;
+                border: 1px solid #ddd;
+                border-radius: 4px;
+            }
+        </style>
+        <script>
+            function setGreeting() {
+                var now = new Date();
+                var hour = now.getHours();
+                var greeting;
+                if (hour < 12) {
+                    greeting = "Good Morning";
+                } else if (hour < 18) {
+                    greeting = "Good Afternoon";
+                } else {
+                    greeting = "Good Evening";
+                }
+                document.getElementById('greeting').textContent = greeting + ", Admin!";
+            }
+            setGreeting();
+        </script>
+        <!--**********************************
+            Footer start
+        ***********************************-->
+        <div class="footer">
+            <div class="copyright">
+                <p></p>
+            </div>
+        </div>
+        <!--**********************************
+            Footer end
+        ***********************************-->
+        </div>
+        <!--**********************************
+            Main wrapper end
+        ***********************************-->
+        
+        <!--**********************************
+            Scripts
+        ***********************************-->
+        <script src="{{ url_for('static', filename='admin/plugins/common/common.min.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/js/custom.min.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/js/settings.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/js/gleek.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/js/styleSwitcher.js') }}"></script>
+        
+        <!-- Chartjs -->
+        <script src="{{ url_for('static', filename='admin/plugins/chart.js/Chart.bundle.min.js') }}"></script>
+        <!-- Circle progress -->
+        <script src="{{ url_for('static', filename='admin/plugins/circle-progress/circle-progress.min.js') }}"></script>
+        <!-- Datamap -->
+        <script src="{{ url_for('static', filename='admin/plugins/d3v3/index.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/plugins/topojson/topojson.min.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/plugins/datamaps/datamaps.world.min.js') }}"></script>
+        <!-- Morrisjs -->
+        <script src="{{ url_for('static', filename='admin/plugins/raphael/raphael.min.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/plugins/morris/morris.min.js') }}"></script>
+        <!-- Pignose Calendar -->
+        <script src="{{ url_for('static', filename='admin/plugins/moment/moment.min.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/plugins/pg-calendar/js/pignose.calendar.min.js') }}"></script>
+        <!-- ChartistJS -->
+        <script src="{{ url_for('static', filename='admin/plugins/chartist/js/chartist.min.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/plugins/chartist-plugin-tooltips/js/chartist-plugin-tooltip.min.js') }}"></script>
+        
+        <script src="{{ url_for('static', filename='admin/js/dashboard/dashboard-1.js') }}"></script>
+        
+
+        <script src="{{ url_for('static', filename='admin/js/feedback_responses.js') }}"></script>
+
+        <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.16.9/xlsx.full.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.23/jspdf.plugin.autotable.min.js"></script>
+        <script>
+        $(document).ready(function() {
+            $('#classSelect').change(function() {
+                var selectedClass = $(this).val();
+                
+                if (selectedClass) {
+                    // Split the selected value to get class and division
+                    var [classNum, division] = selectedClass.split('_');
+                    
+                    // Fetch fees for the selected class
+                    $.get('/get_fees_for_class', { class: classNum, division: division })
+                        .done(function(data) {
+                            console.log("Received data:", data);  // Log the received data
+                            var feeSelect = $('#feeSelect');
+                            feeSelect.empty();
+                            feeSelect.append('<option value="">Select a fee</option>');
+                            if (data.length > 0) {
+                                $.each(data, function(index, fee) {
+                                    var optionText = fee.category_name + ' - ₹' + fee.amount + ' (Due: ' + fee.due_date + ')';
+                                    feeSelect.append('<option value="' + fee._id + '">' + optionText + '</option>');
+                                });
+                                $('#feeSelectContainer').show();
+                            } else {
+                                feeSelect.append('<option value="" disabled>No fees available for this class</option>');
+                                $('#feeSelectContainer').show();
+                            }
+                        })
+                        .fail(function(jqXHR, textStatus, errorThrown) {
+                            console.error("Error fetching fees:", textStatus, errorThrown);
+                            console.log("Response:", jqXHR.responseText);  // Log the full response
+                            alert("Failed to fetch fees. Please try again.");
+                        });
+                } else {
+                    $('#feeSelectContainer').hide();
+                    $('#feeTabs').hide();
+                    $('#feeTabContent').hide();
+                }
+            });
+
+            $('#feeSelect').change(function() {
+                var selectedClass = $('#classSelect').val();
+                var selectedFee = $(this).val();
+                if (selectedFee) {
+                    $.get('/get_fee_status', { 
+                        class: selectedClass,
+                        fee_id: selectedFee 
+                    })
+                    .done(function(data) {
+                        console.log("Received fee status data:", data);  // Log the received data
+                        updateTableView(data);
+                        updateReportView(data);
+                        $('#feeTabs').show();
+                        $('#feeTabContent').show();
+                    })
+                    .fail(function(jqXHR, textStatus, errorThrown) {
+                        console.error("Error fetching fee status:", textStatus, errorThrown);
+                        alert("Failed to fetch fee status. Please try again.");
+                    });
+                } else {
+                    $('#feeTabs').hide();
+                    $('#feeTabContent').hide();
+                }
+            });
+
+            function updateTableView(data) {
+                var feeTableBody = $('#feeTableBody');
+                feeTableBody.empty();
+                
+                if (!data.students || data.students.length === 0) {
+                    feeTableBody.append('<tr><td colspan="4">No students found for this fee.</td></tr>');
+                    return;
+                }
+                
+                $.each(data.students, function(index, student) {
+                    var isPaid = student.payment && student.payment.status === "paid";
+                    var row = '<tr>' +
+                        '<td>' + (student.name || 'N/A') + '</td>' +
+                        '<td>' + (student.adm_no || 'N/A') + '</td>' +
+                        '<td>' + (isPaid ? 'Paid' : 'Unpaid') + '</td>' +
+                        '<td>';
+                    
+                    if (isPaid) {
+                        row += '<button class="btn btn-success btn-sm download-receipt" data-id="' + student.payment._id + '">Download Receipt</button>';
+                    } else {
+                        row += 'N/A';  // Or any other placeholder for unpaid fees
+                    }
+                    
+                    row += '</td></tr>';
+                    feeTableBody.append(row);
+                });
+                
+                $('#feeTable').show();
+
+                // Add click event listener for download receipt buttons
+                $('.download-receipt').click(function() {
+                    var paymentId = $(this).data('id');
+                    if (paymentId) {
+                        downloadReceipt(paymentId);
+                    }
+                });
+            }
+
+            function updateReportView(data) {
+                var feeReportContent = $('#feeReportContent');
+                feeReportContent.empty();
+                
+                var totalStudents = data.students.length;
+                var paidStudents = data.students.filter(student => student.payment).length;
+                var unpaidStudents = totalStudents - paidStudents;
+                
+                var reportHtml = '<p><strong>Total Students:</strong> ' + totalStudents + '</p>' +
+                                 '<p><strong>Paid Students:</strong> ' + paidStudents + '</p>' +
+                                 '<p><strong>Unpaid Students:</strong> ' + unpaidStudents + '</p>' +
+                                 '<p><strong>Collection Rate:</strong> ' + ((paidStudents / totalStudents) * 100).toFixed(2) + '%</p>';
+                
+                feeReportContent.html(reportHtml);
+            }
+
+            function markAsPaid(admNo) {
+                var selectedClass = $('#classSelect').val();
+                var selectedFee = $('#feeSelect').val();
+                
+                $.post('/mark_fee_as_paid', {
+                    class: selectedClass,
+                    fee_id: selectedFee,
+                    adm_no: admNo
+                }, function(response) {
+                    if (response.success) {
+                        // Refresh the fee status data
+                        $('#feeSelect').trigger('change');
+                    } else {
+                        alert('Failed to mark as paid. Please try again.');
+                    }
+                });
+            }
+
+            // Add this function to handle receipt download
+            function downloadReceipt(paymentId) {
+                window.location.href = '/download_receipt/' + paymentId;
+            }
+        });
+        </script>
+
+        <!-- Response Details Modal -->
+        <div class="modal fade" id="responseModal" tabindex="-1" role="dialog" aria-labelledby="responseModalLabel" aria-hidden="true">
+          <div class="modal-dialog" role="document">
+            <div class="modal-content">
+              <div class="modal-header">
+                <h5 class="modal-title" id="responseModalLabel">Response Details</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                  <span aria-hidden="true">&times;</span>
+                </button>
+              </div>
+              <div class="modal-body" id="responseModalBody">
+                <!-- Response details will be inserted here -->
+              </div>
+              <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+</body>
+
+</html>

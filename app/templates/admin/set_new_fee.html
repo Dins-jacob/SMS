@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <link rel="icon" type="image/png" href="{{ url_for('static', filename='images/icon.png') }}">
+    <!-- theme meta -->
+    <meta name="theme-name" content="quixlab" />
+  
+    <title>Scholarch</title>
+ <!-- Favicon icon -->
+<link rel="icon" type="image/png" sizes="16x16" href="{{ url_for('static', filename='static/admin/images/favicon.png') }}">
+<!-- Pignose Calendar -->
+<link href="{{ url_for('static', filename='static/admin/plugins/pg-calendar/css/pignose.calendar.min.css') }}" rel="stylesheet">
+<!-- Chartist -->
+<link rel="stylesheet" href="{{ url_for('static', filename='admin/plugins/chartist/css/chartist.min.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='admin/plugins/chartist-plugin-tooltips/css/chartist-plugin-tooltip.css') }}">
+<!-- Custom Stylesheet -->
+<link href="{{ url_for('static', filename='admin/css/style.css') }}" rel="stylesheet">
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+</head>
+
+<body>
+
+    <!--*******************
+        Preloader start
+    ********************-->
+    <div id="preloader">
+        <div class="loader">
+            <svg class="circular" viewBox="25 25 50 50">
+                <circle class="path" cx="50" cy="50" r="20" fill="none" stroke-width="3" stroke-miterlimit="10" />
+            </svg>
+        </div>
+    </div>
+    <!--*******************
+        Preloader end
+    ********************-->
+
+    
+    <!--**********************************
+        Main wrapper start
+    ***********************************-->
+    <div id="main-wrapper">
+
+      
+        {% include 'admin/admin_header.html' %}
+            <!--**********************************
+            Content body start
+        ***********************************-->
+        <div class="content-body">
+            <div class="container-fluid mt-3">
+                <div class="row">
+                    <div class="col-12">
+                        <div class="card">
+                            <div class="card-body">
+                                <h4 class="card-title mb-4">Set New Fee</h4>
+                                <div id="flash-messages"></div>
+                                <form id="setNewFeeForm">
+                                    <div class="form-group row">
+                                        <label class="col-sm-2 col-form-label" for="feeApplicability">Fee Applicability</label>
+                                        <div class="col-sm-10">
+                                            <select class="form-control" id="feeApplicability" required>
+                                                <option value="">Select Applicability</option>
+                                                <option value="all_students">All Students</option>
+                                                <option value="class_specific">Class Specific</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="form-group row" id="classSelectGroup" style="display: none;">
+                                        <label class="col-sm-2 col-form-label">Select Classes</label>
+                                        <div class="col-sm-10">
+                                            <div id="classButtons">
+                                                <!-- Class buttons will be populated here -->
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="form-group row">
+                                        <label class="col-sm-2 col-form-label" for="feeCategory">Fee Category</label>
+                                        <div class="col-sm-10">
+                                            <select class="form-control" id="feeCategory" required>
+                                                <!-- Fee categories will be populated here -->
+                                            </select>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="form-group row">
+                                        <label class="col-sm-2 col-form-label" for="feeDescription">Description</label>
+                                        <div class="col-sm-10">
+                                            <textarea class="form-control" id="feeDescription" rows="3"></textarea>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="form-group row">
+                                        <label class="col-sm-2 col-form-label" for="feeAmount">Amount</label>
+                                        <div class="col-sm-10">
+                                            <input type="number" class="form-control" id="feeAmount" required>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="form-group row">
+                                        <label class="col-sm-2 col-form-label" for="feeDueDate">Due Date</label>
+                                        <div class="col-sm-10">
+                                            <input type="date" class="form-control" id="feeDueDate" required>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="form-group row">
+                                        <div class="col-sm-10 offset-sm-2">
+                                            <button type="submit" class="btn btn-primary" id="submitBtn" disabled>Set Fee</button>
+                                        </div>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+        <script>
+            $(document).ready(function() {
+                function loadFeeCategories() {
+                    $.ajax({
+                        url: "{{ url_for('admin.get_fee_categories') }}",
+                        method: "GET",
+                        success: function(categories) {
+                            var categoryOptions = '<option value="">Select Fee Category</option>';
+                            categories.forEach(function(category) {
+                                categoryOptions += '<option value="' + category.id + '">' + category.name + '</option>';
+                            });
+                            $('#feeCategory').html(categoryOptions);
+                        },
+                        error: function(xhr, status, error) {
+                            console.error("Error loading fee categories:", error);
+                            showFlashMessage("Error loading fee categories. Please try again.", "error");
+                        }
+                    });
+                }
+
+                function loadClasses() {
+                    $.ajax({
+                        url: "{{ url_for('admin.get_classes') }}",
+                        method: "GET",
+                        success: function(classes) {
+                            // Sort classes properly
+                            classes.sort((a, b) => {
+                                // Extract the numeric and letter parts
+                                let [aNum, aLetter = ''] = a.name.match(/(\d+)([A-Z]*)/).slice(1);
+                                let [bNum, bLetter = ''] = b.name.match(/(\d+)([A-Z]*)/).slice(1);
+                                
+                                // Convert to numbers for proper comparison
+                                aNum = parseInt(aNum);
+                                bNum = parseInt(bNum);
+                                
+                                // Compare numbers first
+                                if (aNum !== bNum) {
+                                    return aNum - bNum;
+                                }
+                                
+                                // If numbers are same, compare letters
+                                return aLetter.localeCompare(bLetter);
+                            });
+
+                            var classButtons = '';
+                            classes.forEach(function(cls) {
+                                classButtons += '<button type="button" class="btn btn-outline-primary m-1 class-btn" data-name="' + cls.name + '">' + cls.name + '</button>';
+                            });
+                            $('#classButtons').html(classButtons);
+                            
+                            // Add click event for class buttons
+                            $('.class-btn').click(function() {
+                                $(this).toggleClass('active');
+                            });
+                        },
+                        error: function(xhr, status, error) {
+                            console.error("Error loading classes:", error);
+                            showFlashMessage("Error loading classes. Please try again.", "error");
+                        }
+                    });
+                }
+
+                loadFeeCategories();
+                loadClasses();
+
+                // Real-time validation
+                $('#feeApplicability').change(function() {
+                    validateField('feeApplicability');
+                    if ($(this).val() === 'class_specific') {
+                        $('#classSelectGroup').show();
+                    } else {
+                        $('#classSelectGroup').hide();
+                        clearInputError('classButtons');
+                    }
+                });
+
+                $('#feeCategory').change(function() {
+                    validateField('feeCategory');
+                });
+
+                $('#feeAmount').on('input', function() {
+                    validateField('feeAmount');
+                });
+
+                $('#feeDueDate').change(function() {
+                    validateField('feeDueDate');
+                });
+
+                $('.class-btn').click(function() {
+                    $(this).toggleClass('active');
+                    if ($('#feeApplicability').val() === 'class_specific') {
+                        validateField('classButtons');
+                    }
+                });
+
+                function validateField(fieldId) {
+                    switch(fieldId) {
+                        case 'feeApplicability':
+                            if ($('#feeApplicability').val() === '') {
+                                showInputError('feeApplicability', 'Please select fee applicability');
+                            } else {
+                                clearInputError('feeApplicability');
+                            }
+                            break;
+                        case 'classButtons':
+                            if ($('#feeApplicability').val() === 'class_specific' && $('.class-btn.active').length === 0) {
+                                showInputError('classButtons', 'Please select at least one class');
+                            } else {
+                                clearInputError('classButtons');
+                            }
+                            break;
+                        case 'feeCategory':
+                            if ($('#feeCategory').val() === '') {
+                                showInputError('feeCategory', 'Please select a fee category');
+                            } else {
+                                clearInputError('feeCategory');
+                            }
+                            break;
+                        case 'feeAmount':
+                            if ($('#feeAmount').val() === '' || parseFloat($('#feeAmount').val()) <= 0) {
+                                showInputError('feeAmount', 'Please enter a valid amount');
+                            } else {
+                                clearInputError('feeAmount');
+                            }
+                            break;
+                        case 'feeDueDate':
+                            if ($('#feeDueDate').val() === '') {
+                                showInputError('feeDueDate', 'Please select a due date');
+                            } else {
+                                var selectedDate = new Date($('#feeDueDate').val());
+                                var today = new Date();
+                                if (selectedDate < today) {
+                                    showInputError('feeDueDate', 'Due date cannot be in the past');
+                                } else {
+                                    clearInputError('feeDueDate');
+                                }
+                            }
+                            break;
+                    }
+                }
+
+                function showInputError(inputId, errorMessage) {
+                    $('#' + inputId).addClass('is-invalid');
+                    if (!$('#' + inputId + 'Error').length) {
+                        $('<div id="' + inputId + 'Error" class="invalid-feedback">' + errorMessage + '</div>').insertAfter('#' + inputId);
+                    } else {
+                        $('#' + inputId + 'Error').text(errorMessage);
+                    }
+                }
+
+                function clearInputError(inputId) {
+                    $('#' + inputId).removeClass('is-invalid');
+                    $('#' + inputId + 'Error').remove();
+                }
+
+                // Disable past dates in the date picker
+                var today = new Date().toISOString().split('T')[0];
+                $('#feeDueDate').attr('min', today);
+
+                // Function to check if all required fields are filled
+                function checkFormValidity() {
+                    const applicability = $('#feeApplicability').val();
+                    const category = $('#feeCategory').val();
+                    const amount = $('#feeAmount').val();
+                    const dueDate = $('#feeDueDate').val();
+                    
+                    let isValid = applicability && category && amount && dueDate;
+                    
+                    // Additional check for class-specific applicability
+                    if (applicability === 'class_specific') {
+                        isValid = isValid && $('.class-btn.active').length > 0;
+                    }
+                    
+                    $('#submitBtn').prop('disabled', !isValid);
+                }
+
+                // Add change event listeners to all required fields
+                $('#feeApplicability, #feeCategory, #feeAmount, #feeDueDate').on('change input', checkFormValidity);
+                $(document).on('click', '.class-btn', checkFormValidity);
+
+                // Replace showFlashMessage function with SweetAlert
+                function showFlashMessage(message, type) {
+                    Swal.fire({
+                        title: type === 'success' ? 'Success!' : 'Error!',
+                        text: message,
+                        icon: type,
+                        confirmButtonText: 'OK'
+                    });
+                }
+
+                // Update form submission success/error handling
+                $('#setNewFeeForm').submit(function(e) {
+                    e.preventDefault();
+                    
+                    // Validate all fields before submission
+                    validateField('feeApplicability');
+                    if ($('#feeApplicability').val() === 'class_specific') {
+                        validateField('classButtons');
+                    }
+                    validateField('feeCategory');
+                    validateField('feeAmount');
+                    validateField('feeDueDate');
+
+                    if ($('.is-invalid').length === 0) {
+                        var selectedClasses = $('.class-btn.active').map(function() {
+                            return $(this).data('name');
+                        }).get();
+                        var feeData = {
+                            applicability: $('#feeApplicability').val(),
+                            class_ids: $('#feeApplicability').val() === 'class_specific' ? selectedClasses : null,
+                            category_id: $('#feeCategory').val(),
+                            description: $('#feeDescription').val(),
+                            amount: $('#feeAmount').val(),
+                            due_date: $('#feeDueDate').val(),
+                            status: 'Active'
+                        };
+
+                        $.ajax({
+                            url: "{{ url_for('admin.set_new_fee') }}",
+                            method: "POST",
+                            data: JSON.stringify(feeData),
+                            contentType: "application/json",
+                            success: function(response) {
+                                Swal.fire({
+                                    title: 'Success!',
+                                    text: 'New fee set successfully!',
+                                    icon: 'success',
+                                    confirmButtonText: 'OK'
+                                }).then((result) => {
+                                    if (result.isConfirmed) {
+                                        window.location.reload(); // Reload the page after clicking OK
+                                    }
+                                });
+                            },
+                            error: function(xhr, status, error) {
+                                console.error("Error setting new fee:", error);
+                                Swal.fire({
+                                    title: 'Error!',
+                                    text: 'Error setting new fee. Please try again.',
+                                    icon: 'error',
+                                    confirmButtonText: 'OK'
+                                });
+                            }
+                        });
+                    }
+                });
+            });
+        </script>
+        <!--**********************************
+            Content body end
+        ***********************************-->
+        
+        
+        <!--**********************************
+            Footer start
+        ***********************************-->
+        <div class="footer">
+            <div class="copyright">
+                <p></p>
+            </div>
+        </div>
+        <!--**********************************
+            Footer end
+        ***********************************-->
+        </div>
+        <!--**********************************
+            Main wrapper end
+        ***********************************-->
+        
+        <!--**********************************
+            Scripts
+        ***********************************-->
+        <script src="{{ url_for('static', filename='admin/plugins/common/common.min.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/js/custom.min.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/js/settings.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/js/gleek.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/js/styleSwitcher.js') }}"></script>
+        
+        <!-- Chartjs -->
+        <script src="{{ url_for('static', filename='admin/plugins/chart.js/Chart.bundle.min.js') }}"></script>
+        <!-- Circle progress -->
+        <script src="{{ url_for('static', filename='admin/plugins/circle-progress/circle-progress.min.js') }}"></script>
+        <!-- Datamap -->
+        <script src="{{ url_for('static', filename='admin/plugins/d3v3/index.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/plugins/topojson/topojson.min.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/plugins/datamaps/datamaps.world.min.js') }}"></script>
+        <!-- Morrisjs -->
+        <script src="{{ url_for('static', filename='admin/plugins/raphael/raphael.min.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/plugins/morris/morris.min.js') }}"></script>
+        <!-- Pignose Calendar -->
+        <script src="{{ url_for('static', filename='admin/plugins/moment/moment.min.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/plugins/pg-calendar/js/pignose.calendar.min.js') }}"></script>
+        <!-- ChartistJS -->
+        <script src="{{ url_for('static', filename='admin/plugins/chartist/js/chartist.min.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/plugins/chartist-plugin-tooltips/js/chartist-plugin-tooltip.min.js') }}"></script>
+        
+        <script src="{{ url_for('static', filename='admin/js/dashboard/dashboard-1.js') }}"></script>
+        
+
+</body>
+
+</html>

@@ -1,0 +1,54 @@
+<br>
+
+<div class="table-responsive">
+    <h4>{{ quiz.name }}</h4>
+    <button id="valuateBtn" class="btn btn-primary mb-3">Valuate Quiz</button>
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>Admission No</th>
+                <th>Name</th>
+                <th>Status</th>
+                <th>Mark</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for student in students %}
+            <tr>
+                <td>{{ student.adm_no }}</td>
+                <td>{{ student.name }}</td>
+                <td>
+                    {% if student.submitted %}
+                        {% if student.status == 'valuated' %}
+                            <span class="badge badge-success">Valuated</span>
+                        {% else %}
+                            <span class="badge badge-warning">Submitted</span>
+                        {% endif %}
+                    {% else %}
+                        <span class="badge badge-danger">Not Submitted</span>
+                    {% endif %}
+                </td>
+                <td>
+                    {% if student.submitted and student.status == 'valuated' %}
+                        {{ student.correct_answers }}/{{ student.total_questions }} ({{ student.mark }} marks)
+                    {% else %}
+                        N/A
+                    {% endif %}
+                </td>
+                <td>
+                    {% if student.submitted %}
+                        <button class="btn btn-info btn-sm view-answers-btn" 
+                                data-student-id="{{ student._id }}" 
+                                data-quiz-id="{{ quiz._id }}">
+                            View Answers
+                        </button>
+                    {% else %}
+                        N/A
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div> 

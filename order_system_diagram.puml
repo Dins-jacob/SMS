@@ -1,0 +1,114 @@
+@startuml Order_System_Object_Diagram
+
+' Styling
+skinparam object {
+  BackgroundColor White
+  BorderColor Black
+  FontSize 10
+  AttributeFontSize 10
+}
+
+' Define objects
+object "Users_1" as users {
+  userid = 101
+  name = "John Doe"
+  email = "john@example.com"
+  phone = "1234567890" 
+  address = "New York"
+  user_role = "Customer"
+}
+
+object "Orders_1" as orders {
+  order_id = 2001
+  order_date = "2025-01-15"
+  delivery_date = "2025-01-18"
+  status = "Processing"
+  quantity = 2
+}
+
+object "Payment_1" as payment {
+  payment_id = 3001
+  payment_status = "Completed"
+  amount = 45.50
+  payment_mode = "Credit Card"
+}
+
+object "Shipping_1" as shipping {
+  shipping_id = 4001
+  shipping_address = "123 Bakery Street, NY"
+  delivery_date = "2025-01-18"
+  shipping_status = "Pending"
+}
+
+object "CakeCustomization_1" as customization {
+  cake_id = 9001
+  customization = "Heart Shape, Red Color"
+  quantity = 1
+  cake = "Red Velvet"
+  order_date = "2025-01-15"
+  delivery_date = "2025-01-18"
+  status = "Confirmed"
+}
+
+object "Stock_1" as stock {
+  stock_id = 7001
+  batch_no = "BATCH123"
+  stock_delivery_date = "2025-01-10"
+  amount = 100.00
+  exp_date = "2025-01-10"
+  item_name = "Chocolate Cake"
+  total_quantity = 50
+}
+
+object "Review_1" as review {
+  review_id = 5001
+  review = "Great product!"
+  review_date = "2025-01-10"
+}
+
+object "Recommendation_1" as recommendation {
+  recommendation_id = 1001
+  product_id = 7001
+  recommendation_type = "Weather-based"
+  weather_customer_id = 101
+  purchase_count = 3
+  weather_description = "Snowy"
+  temperature = 2.5
+  timestamp = "2025-01-14 10:00:00"
+}
+
+object "PreBook_1" as prebook {
+  pre_book_id = 1101
+  remarks = "Special Event Order"
+  quantity = 5
+  pre_book_status = "Pending"
+}
+
+object "VoiceOrderManagement_1" as voice {
+  operation_id = 1201
+  user_id = 101
+  operation_type = "Voice Order Placement"
+  order_id = 2001
+  date_time = "2025-01-14"
+  timestamp = "2025-01-14 11:30:00"
+  security_check = "Passed"
+  op_status = "Verified"
+  operation_status = "Successful"
+  remarks = "Voice order confirmed"
+}
+
+' Relationships
+users -- orders : places
+orders -- shipping : ships
+orders -- payment : pays
+orders -- customization : based_on
+stock -- orders : provides
+users -- review : reviews
+review -- orders : receives
+users -- recommendation : receives
+recommendation -- stock : contains
+stock -- recommendation : recommends
+prebook -- stock : reserved
+users -- voice : operates
+
+@enduml 

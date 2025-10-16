@@ -1,0 +1,1087 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    
+    <!-- theme meta -->
+    <meta name="theme-name" content="quixlab" />
+  
+    <title>Scholarch</title>
+ <!-- Favicon icon -->
+<link rel="icon" type="image/png" sizes="16x16" href="{{ url_for('static', filename='static/admin/images/favicon.png') }}">
+<!-- Pignose Calendar -->
+<link href="{{ url_for('static', filename='static/admin/plugins/pg-calendar/css/pignose.calendar.min.css') }}" rel="stylesheet">
+<!-- Chartist -->
+<link rel="stylesheet" href="{{ url_for('static', filename='admin/plugins/chartist/css/chartist.min.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='admin/plugins/chartist-plugin-tooltips/css/chartist-plugin-tooltip.css') }}">
+<!-- Custom Stylesheet -->
+<link href="{{ url_for('static', filename='admin/css/style.css') }}" rel="stylesheet">
+<!-- Add this line in the <head> section -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-datepicker/1.9.0/css/bootstrap-datepicker.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+
+</head>
+
+<style>
+    .status-badge {
+        display: inline-block;
+        padding: 6px 12px;
+        font-size: 11px;
+        font-weight: bold;
+        text-align: center;
+        white-space: nowrap;
+        vertical-align: baseline;
+        border-radius: 20px;
+        text-transform: uppercase;
+    }
+
+    .status-open {
+        color: #155724;
+        background-color: #d4edda;
+        border: 1px solid #c3e6cb;
+    }
+
+    .status-closed {
+        color: #b30012;
+        background-color: #f8d7da;
+        border: 1px solid #f5c6cb;
+    }
+    .error {
+        color: red;
+        font-size: 0.875em;
+    }
+    /* Container for profile picture and edit icon */
+.profile-pic-container {
+    position: relative; /* Relative positioning for absolute positioning of the icon */
+    display: inline-block; /* Ensures the container fits around the profile picture */
+}
+
+/* Profile picture styling */
+.profile-pic {
+    display: block; /* Ensures the image takes up space in its container */
+    width: 80px; /* Fixed width */
+    height: 80px; /* Fixed height */
+    object-fit: cover; /* Ensures the image covers the container without stretching */
+    border-radius: 50%; /* Makes the image circular */
+}
+
+/* Edit icon styling */
+.edit-icon {
+    position: absolute; /* Position the icon absolutely within the container */
+    top: 50%; /* Center vertically */
+    left: 50%; /* Center horizontally */
+    transform: translate(-50%, -50%); /* Center the icon */
+    opacity: 0; /* Hide the icon by default */
+    transition: opacity 0.3s ease; /* Smooth transition for visibility */
+    width: 30px; /* Fixed width for the icon container */
+    height: 30px; /* Fixed height for the icon container */
+    display: flex; /* Flexbox to center the icon inside the container */
+    align-items: center; /* Center the icon vertically */
+    justify-content: center; /* Center the icon horizontally */
+}
+
+/* Show the edit icon when hovering over the profile picture container */
+.profile-pic-container:hover .edit-icon {
+    opacity: 1; /* Show the icon on hover */
+}
+
+.edit-icon button {
+    background-color: rgba(255, 255, 255, 0.8); /* Semi-transparent background */
+    border: none; /* Remove border */
+    border-radius: 50%; /* Round button */
+    padding: 0; /* Remove padding */
+    width: 100%; /* Fill container width */
+    height: 100%; /* Fill container height */
+}
+
+.edit-icon i {
+    font-size: 16px; /* Adjust icon size */
+    color: #000; /* Set icon color */
+}
+
+.toggle-status {
+    min-width: 90px;
+    border-radius: 20px;
+    transition: all 0.3s ease;
+    font-weight: 600;
+    text-transform: uppercase;
+    font-size: 12px;
+}
+
+.toggle-status i {
+    margin-right: 5px;
+}
+
+.toggle-status.btn-success {
+    background-color: #28a745;
+    border-color: #28a745;
+    box-shadow: 0 2px 4px rgba(40, 167, 69, 0.2);
+}
+
+.toggle-status.btn-success:hover {
+    background-color: #218838;
+    border-color: #1e7e34;
+    box-shadow: 0 4px 8px rgba(40, 167, 69, 0.3);
+}
+
+.toggle-status.btn-danger {
+    background-color: #dc3545;
+    border-color: #dc3545;
+    box-shadow: 0 2px 4px rgba(220, 53, 69, 0.2);
+}
+
+.toggle-status.btn-danger:hover {
+    background-color: #c82333;
+    border-color: #bd2130;
+    box-shadow: 0 4px 8px rgba(220, 53, 69, 0.3);
+}
+
+/* SweetAlert customization */
+.swal2-input[type='date'] {
+    padding: 8px 12px;
+    border-radius: 4px;
+    border: 1px solid #ddd;
+    margin: 10px 0;
+    width: 100%;
+    max-width: 300px;
+}
+
+/* Style for the content textarea */
+#edit_content {
+    resize: vertical;
+    font-size: 14px;
+    line-height: 1.5;
+    padding: 10px;
+    background-color: #f8f9fa;
+    border: 1px solid #ced4da;
+}
+
+#edit_content:focus {
+    background-color: #fff;
+    border-color: #80bdff;
+    box-shadow: 0 0 0 0.2rem rgba(0,123,255,.25);
+}
+
+/* Make modal larger on bigger screens */
+@media (min-width: 992px) {
+    .modal-lg {
+        max-width: 900px;
+    }
+}
+
+/* Style for date columns */
+#quizzesTable td:nth-child(4),
+#quizzesTable td:nth-child(5) {
+    white-space: nowrap;
+    min-width: 150px;
+}
+
+/* Format date and time */
+.date-time {
+    display: inline-block;
+}
+.date-time .date {
+    font-weight: 500;
+}
+.date-time .time {
+    color: #666;
+    margin-left: 5px;
+}
+
+/* Add these styles to your existing CSS */
+.quiz-details .content-box {
+    background-color: #f8f9fa;
+    border: 1px solid #dee2e6;
+    padding: 15px;
+    margin: 10px 0;
+    max-height: 400px;
+    overflow-y: auto;
+}
+
+.quiz-details h4 {
+    color: #2c3e50;
+    margin-bottom: 15px;
+}
+
+.quiz-details .badge {
+    font-size: 0.9em;
+    padding: 8px 12px;
+}
+
+.quiz-details strong {
+    color: #495057;
+}
+
+.status-section {
+    margin-top: 20px;
+}
+
+.status-section .badge {
+    font-size: 1em;
+    padding: 8px 16px;
+}
+
+.status-scheduled {
+    color: #0056b3;
+    background-color: #cce5ff;
+    border: 1px solid #b8daff;
+}
+
+.toggle-status.btn-primary {
+    background-color: #007bff;
+    border-color: #007bff;
+    box-shadow: 0 2px 4px rgba(0, 123, 255, 0.2);
+}
+
+.toggle-status.btn-primary:hover {
+    background-color: #0056b3;
+    border-color: #004085;
+    box-shadow: 0 4px 8px rgba(0, 123, 255, 0.3);
+}
+</style>
+
+<body>
+
+    <!--*******************
+        Preloader start
+    ********************-->
+    <div id="preloader">
+        <div class="loader">
+            <svg class="circular" viewBox="25 25 50 50">
+                <circle class="path" cx="50" cy="50" r="20" fill="none" stroke-width="3" stroke-miterlimit="10" />
+            </svg>
+        </div>
+    </div>
+    <!--*******************
+        Preloader end
+    ********************-->
+
+    
+    <!--**********************************
+        Main wrapper start
+    ***********************************-->
+    <div id="main-wrapper">
+
+         {% include 'teacher/teacher_header.html' %}
+
+        <!--**********************************
+            Content body start
+        ***********************************-->
+        <div class="content-body">
+            <div class="container-fluid">
+                <div class="row page-titles mx-0">
+                    <div class="col p-md-0">
+                        <ol class="breadcrumb">
+                            <li class="breadcrumb-item"><a href="javascript:void(0)">Dashboard</a></li>
+                            <li class="breadcrumb-item active"><a href="javascript:void(0)">Quizzes</a></li>
+                        </ol>
+                    </div>
+                </div>
+        
+                <!-- Create Quiz Button -->
+                <button type="button" class="btn btn-primary mb-3" data-toggle="modal" data-target="#createQuizModal">
+                    Create New Quiz
+                </button>
+        
+                <!-- Create Quiz Modal -->
+                <div class="modal fade" id="createQuizModal" tabindex="-1" role="dialog">
+                    <div class="modal-dialog modal-lg" role="document">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h5 class="modal-title">Create New Quiz</h5>
+                                <button type="button" class="close" data-dismiss="modal">&times;</button>
+                            </div>
+                            <div class="modal-body">
+                                <form id="newQuizForm" method="POST" action="{{ url_for('teacher.create_quiz') }}">
+                                    <div class="form-group">
+                                        <label for="subject_id">Subject</label>
+                                        <select class="form-control" id="subject_id" name="subject_id" required>
+                                            <option value="">Select Subject</option>
+                                            {% for subject in teacher_subjects %}
+                                                <option value="{{ subject._id }}">
+                                                    {{ subject.subject_name }} - {{ subject.class_name }} {{ subject.section }}
+                                                </option>
+                                            {% endfor %}
+                                        </select>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="quiz_title">Quiz Title</label>
+                                        <input type="text" class="form-control" id="quiz_title" name="quiz_title" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="duration">Duration (minutes)</label>
+                                        <input type="number" class="form-control" id="duration" name="duration" required min="5">
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="scheduled_date">Scheduled Date</label>
+                                        <input type="date" class="form-control" id="scheduled_date" name="scheduled_date" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="scheduled_time">Scheduled Time</label>
+                                        <input type="time" class="form-control" id="scheduled_time" name="scheduled_time" required>
+                                    </div>
+                                    
+                                    <!-- Questions Section -->
+                                    <div id="questions-container">
+                                        <h5 class="mt-4">Questions</h5>
+                                        <div class="question-block mb-4">
+                                            <div class="form-group">
+                                                <label>Question 1</label>
+                                                <textarea class="form-control" name="questions[0][text]" required></textarea>
+                                            </div>
+                                            <div class="options-container">
+                                                <div class="form-group">
+                                                    <label>Option A</label>
+                                                    <input type="text" class="form-control" name="questions[0][options][]" required>
+                                                </div>
+                                                <div class="form-group">
+                                                    <label>Option B</label>
+                                                    <input type="text" class="form-control" name="questions[0][options][]" required>
+                                                </div>
+                                                <div class="form-group">
+                                                    <label>Option C</label>
+                                                    <input type="text" class="form-control" name="questions[0][options][]" required>
+                                                </div>
+                                                <div class="form-group">
+                                                    <label>Option D</label>
+                                                    <input type="text" class="form-control" name="questions[0][options][]" required>
+                                                </div>
+                                            </div>
+                                            <div class="form-group">
+                                                <label>Correct Answer</label>
+                                                <select class="form-control" name="questions[0][correct_answer]" required>
+                                                    <option value="A">A</option>
+                                                    <option value="B">B</option>
+                                                    <option value="C">C</option>
+                                                    <option value="D">D</option>
+                                                </select>
+                                            </div>
+                                            <div class="form-group">
+                                                <label>Explanation</label>
+                                                <textarea class="form-control" name="questions[0][explanation]" required></textarea>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    <button type="button" class="btn btn-info" id="add-question">Add Question</button>
+                                    <button type="submit" class="btn btn-primary">Create Quiz</button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+        
+                <!-- Edit Quiz Modal -->
+                <div class="modal fade" id="editQuizModal" tabindex="-1" role="dialog">
+                    <div class="modal-dialog modal-lg" role="document">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h5 class="modal-title">Edit Quiz</h5>
+                                <button type="button" class="close" data-dismiss="modal">&times;</button>
+                            </div>
+                            <div class="modal-body">
+                                <form id="editQuizForm" method="POST">
+                                    <input type="hidden" id="edit_quiz_id" name="quiz_id">
+                                    <div class="form-group">
+                                        <label for="edit_quiz_title">Quiz Title</label>
+                                        <input type="text" class="form-control" id="edit_quiz_title" name="name" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="edit_description">Description</label>
+                                        <textarea class="form-control" id="edit_description" name="description" rows="3"></textarea>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="edit_content">Questions</label>
+                                        <textarea class="form-control" id="edit_content" name="content" required rows="10"></textarea>
+                                    </div>
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <div class="form-group">
+                                                <label for="edit_start_date">Start Date</label>
+                                                <input type="date" class="form-control" id="edit_start_date" name="start_date" required>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <div class="form-group">
+                                                <label for="edit_start_time">Start Time</label>
+                                                <input type="time" class="form-control" id="edit_start_time" name="start_time" required>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <div class="form-group">
+                                                <label for="edit_end_date">End Date</label>
+                                                <input type="date" class="form-control" id="edit_end_date" name="end_date" required>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <div class="form-group">
+                                                <label for="edit_end_time">End Time</label>
+                                                <input type="time" class="form-control" id="edit_end_time" name="end_time" required>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <button type="submit" class="btn btn-primary">Save Changes</button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+        
+                <!-- View Quiz Details Modal -->
+                <div class="modal fade" id="viewQuizModal" tabindex="-1" role="dialog">
+                    <div class="modal-dialog modal-lg" role="document">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h5 class="modal-title">Quiz Details</h5>
+                                <button type="button" class="close" data-dismiss="modal">&times;</button>
+                            </div>
+                            <div class="modal-body" id="quiz-details-content">
+                                <!-- Content will be dynamically loaded -->
+                            </div>
+                            <div class="modal-footer">
+                                <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+        
+                <!-- Quizzes Table -->
+                <div class="table-responsive">
+                    <table id="quizzesTable" class="table table-striped table-bordered zero-configuration">
+                        <thead>
+                            <tr>
+                                <th>Title</th>
+                                <th>Subject</th>
+                                <th>Class</th>
+                                <th>Start Date & Time</th>
+                                <th>End Date & Time</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for quiz in quizzes %}
+                            <tr>
+                                <td>{{ quiz.name }}</td>
+                                <td>{{ quiz.subject_name }}</td>
+                                <td>{{ quiz.class_name }} {{ quiz.section }}</td>
+                                <td>
+                                    <div class="date-time">
+                                        <span class="date">{{ quiz.start_date }}</span>
+                                        <span class="time">{{ quiz.start_time }}</span>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="date-time">
+                                        <span class="date">{{ quiz.end_date }}</span>
+                                        <span class="time">{{ quiz.end_time }}</span>
+                                    </div>
+                                </td>
+                                <td>
+                                    <button class="btn btn-sm toggle-status 
+                                        {{ 'btn-danger' if quiz.status == 'Closed' else 'btn-success' if quiz.status == 'Open' else 'btn-primary' }}" 
+                                        data-quiz-id="{{ quiz.id }}"
+                                        data-status="{{ quiz.status }}"
+                                        data-end-date="{{ quiz.end_date }}">
+                                        <i class="fa {{ 'fa-lock' if quiz.status == 'Closed' else 'fa-unlock' if quiz.status == 'Open' else 'fa-clock' }}"></i>
+                                        {{ quiz.status }}
+                                    </button>
+                                </td>
+                                <td>
+                                    <button class="btn btn-sm btn-info view-quiz" data-id="{{ quiz.id }}">
+                                        <i class="fa fa-eye"></i>
+                                    </button>
+                                    {% if quiz.status != 'Completed' %}
+                                    <button class="btn btn-sm btn-primary edit-quiz" data-id="{{ quiz.id }}">
+                                        <i class="fa fa-edit"></i>
+                                    </button>
+                                    <button class="btn btn-sm btn-danger delete-quiz" data-id="{{ quiz.id }}">
+                                        <i class="fa fa-trash"></i>
+                                    </button>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+            <!-- #/ container -->
+        </div>
+        <!-- Content body end -->
+      <!-- Footer start -->
+      <div class="footer">
+        <div class="copyright">
+            <p>&copy; Scholarch</p>
+        </div>
+    </div>
+    <!-- Footer end -->
+    </div>
+    <!-- Main wrapper end -->
+
+    <!-- Scripts -->
+    <script src="{{ url_for('static', filename='admin/plugins/common/common.min.js') }}"></script>
+    <script src="{{ url_for('static', filename='admin/js/custom.min.js') }}"></script>
+    <script src="{{ url_for('static', filename='admin/js/settings.js') }}"></script>
+    <script src="{{ url_for('static', filename='admin/js/gleek.js') }}"></script>
+    <script src="{{ url_for('static', filename='admin/js/styleSwitcher.js') }}"></script>
+    <!-- Add this line before the closing </body> tag -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-datepicker/1.9.0/js/bootstrap-datepicker.min.js"></script>
+    <!-- DataTables -->
+    <script src="https://cdn.datatables.net/1.10.24/js/jquery.dataTables.min.js"></script>
+    <!-- DatePicker -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-datepicker/1.9.0/js/bootstrap-datepicker.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script>
+        // Add this at the top of your script
+        const API_BASE_URL = "{{ url_for('teacher.get_quiz', quiz_id='') }}".slice(0, -1);
+
+        $(document).ready(function() {
+            // Initialize DataTable
+            $('#quizzesTable').DataTable();
+        
+            // Add Question Button Handler
+            let questionCount = 1;
+            $('#add-question').click(function() {
+                const newQuestion = `
+                    <div class="question-block mb-4">
+                        <hr>
+                        <div class="form-group">
+                            <label>Question ${questionCount + 1}</label>
+                            <textarea class="form-control" name="questions[${questionCount}][text]" required></textarea>
+                        </div>
+                        <!-- Add options and other fields similar to the first question -->
+                    </div>
+                `;
+                $('#questions-container').append(newQuestion);
+                questionCount++;
+            });
+        
+            let currentQuizId = null;
+
+            // View Quiz Details
+            $('.view-quiz').click(function() {
+                const quizId = $(this).data('id');
+                
+                $.ajax({
+                    url: "{{ url_for('teacher.get_quiz', quiz_id='') }}" + quizId,
+                    method: 'GET',
+                    success: function(response) {
+                        if (response.success) {
+                            const quiz = response.quiz;
+                            let content = `
+                                <div class="quiz-details">
+                                    <h4 class="text-primary mb-3">${quiz.name}</h4>
+                                    <p class="text-muted mb-4">${quiz.description}</p>
+                                    
+                                    <div class="row mb-4">
+                                        <div class="col-md-6">
+                                            <div class="info-group mb-3">
+                                                <label class="text-muted">Subject</label>
+                                                <p class="mb-2"><strong>${quiz.subject_name || 'Not specified'}</strong></p>
+                                            </div>
+                                            <div class="info-group mb-3">
+                                                <label class="text-muted">Class</label>
+                                                <p class="mb-2"><strong>${quiz.class_name || 'Not specified'} ${quiz.section || ''}</strong></p>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <div class="info-group mb-3">
+                                                <label class="text-muted">Start Date & Time</label>
+                                                <p class="mb-2"><strong>${quiz.start_date} ${quiz.start_time}</strong></p>
+                                            </div>
+                                            <div class="info-group mb-3">
+                                                <label class="text-muted">End Date & Time</label>
+                                                <p class="mb-2"><strong>${quiz.end_date} ${quiz.end_time}</strong></p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="content-section mb-4">
+                                        <h5 class="text-primary mb-3">Quiz Content</h5>
+                                        <div class="content-box p-3 bg-light rounded">
+                                            ${formatContent(quiz.content)}
+                                        </div>
+                                    </div>
+
+                                    <div class="status-section">
+                                        <label class="text-muted">Status</label>
+                                        <div>
+                                            <span class="badge badge-${quiz.status === 'Scheduled' ? 'primary' : 'secondary'} px-3 py-2">
+                                                ${quiz.status}
+                                            </span>
+                                        </div>
+                                    </div>
+                                </div>
+                            `;
+                            
+                            $('#quiz-details-content').html(content);
+                            $('#viewQuizModal').modal('show');
+                        } else {
+                            Swal.fire({
+                                icon: 'error',
+                                title: 'Error',
+                                text: response.message || 'Failed to load quiz details'
+                            });
+                        }
+                    },
+                    error: function(xhr, status, error) {
+                        console.error('Error loading quiz details:', error);
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'Error',
+                            text: 'Failed to load quiz details'
+                        });
+                    }
+                });
+            });
+
+            // Delete Quiz
+            $('.delete-quiz').click(function() {
+                const quizId = $(this).data('id');
+                
+                Swal.fire({
+                    title: 'Are you sure?',
+                    text: "This action cannot be undone!",
+                    icon: 'warning',
+                    showCancelButton: true,
+                    confirmButtonColor: '#d33',
+                    cancelButtonColor: '#3085d6',
+                    confirmButtonText: 'Yes, delete it!'
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        $.ajax({
+                            url: "{{ url_for('teacher.delete_quiz', quiz_id='') }}" + quizId,
+                            method: 'DELETE',
+                            success: function(response) {
+                                if (response.success) {
+                                    Swal.fire(
+                                        'Deleted!',
+                                        'Quiz has been deleted successfully.',
+                                        'success'
+                                    ).then(() => {
+                                        location.reload();
+                                    });
+                                } else {
+                                    Swal.fire(
+                                        'Error!',
+                                        response.message || 'Failed to delete quiz',
+                                        'error'
+                                    );
+                                }
+                            },
+                            error: function(xhr, status, error) {
+                                console.error('Delete error:', {
+                                    status: status,
+                                    error: error,
+                                    response: xhr.responseText
+                                });
+                                Swal.fire(
+                                    'Error!',
+                                    'Failed to delete quiz. Please try again.',
+                                    'error'
+                                );
+                            }
+                        });
+                    }
+                });
+            });
+        
+            // Helper function to format content
+            function formatContent(content) {
+                return content
+                    .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+                    .replace(/\n/g, '<br>')
+                    .replace(/\r/g, '')
+                    .replace(/#{3}(.*?)#{3}/g, '<h3>$1</h3>')
+                    .replace(/#{2}(.*?)#{2}/g, '<h2>$1</h2>')
+                    .replace(/#{1}(.*?)#{1}/g, '<h1>$1</h1>');
+            }
+
+            // Function to handle edit quiz
+            function editQuiz(quizId) {
+                console.log('Editing quiz with ID:', quizId);
+                
+                $.ajax({
+                    url: `/teacher/quiz/${quizId}`,
+                    method: 'GET',
+                    success: function(response) {
+                        if (response.success) {
+                            const quiz = response.quiz;
+                            console.log('Quiz data:', quiz);
+                            
+                            // Populate form fields
+                            $('#edit_quiz_id').val(quiz.id);
+                            $('#edit_quiz_title').val(quiz.name);
+                            $('#edit_description').val(quiz.description);
+                            $('#edit_content').val(quiz.content);
+                            
+                            // Handle dates
+                            if (quiz.start_date) {
+                                $('#edit_start_date').val(quiz.start_date);
+                                $('#edit_start_time').val(quiz.start_time);
+                            }
+                            
+                            if (quiz.end_date) {
+                                $('#edit_end_date').val(quiz.end_date);
+                                $('#edit_end_time').val(quiz.end_time);
+                            }
+                            
+                            // Show the modal
+                            $('#editQuizModal').modal('show');
+                        } else {
+                            // Only show error if the response was not successful
+                            Swal.fire({
+                                icon: 'error',
+                                title: 'Error',
+                                text: response.message || 'Failed to load quiz details'
+                            });
+                        }
+                    },
+                    error: function(xhr) {
+                        console.error('Load error:', xhr);
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'Error',
+                            text: xhr.responseJSON?.message || 'Failed to load quiz'
+                        });
+                    }
+                });
+            }
+        
+            // Handle edit button click
+            $(document).on('click', '.edit-quiz', function(e) {
+                e.preventDefault();
+                const quizId = $(this).data('id');
+                console.log('Edit button clicked for quiz ID:', quizId);
+                editQuiz(quizId);
+            });
+        
+            // Update the form submission handler
+            $('#editQuizForm').submit(function(e) {
+                e.preventDefault();
+                
+                if (!validateEditForm()) {
+                    return false;
+                }
+
+                const quizId = $('#edit_quiz_id').val();
+                const formData = new FormData(this);
+
+                // Show loading state
+                Swal.fire({
+                    title: 'Updating...',
+                    text: 'Please wait',
+                    allowOutsideClick: false,
+                    didOpen: () => {
+                        Swal.showLoading();
+                    }
+                });
+
+                $.ajax({
+                    url: `/quiz/edit_details/${quizId}`,
+                    method: 'POST',
+                    data: formData,
+                    processData: false,
+                    contentType: false,
+                    success: function(response) {
+                        if (response.success) {
+                            Swal.fire({
+                                icon: 'success',
+                                title: 'Success!',
+                                text: response.message,
+                                showConfirmButton: false,
+                                timer: 1500
+                            }).then(() => {
+                                location.reload();
+                            });
+                        } else {
+                            Swal.fire({
+                                icon: 'error',
+                                title: 'Error',
+                                text: response.message || 'Failed to update quiz'
+                            });
+                        }
+                    },
+                    error: function(xhr) {
+                        console.error('Update error:', xhr);
+                        let errorMessage = 'Failed to update quiz';
+                        if (xhr.responseJSON && xhr.responseJSON.message) {
+                            errorMessage = xhr.responseJSON.message;
+                        }
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'Error',
+                            text: errorMessage
+                        });
+                    }
+                });
+            });
+
+            // Update the validation function
+            function validateEditForm() {
+                const startDate = $('#edit_start_date').val();
+                const startTime = $('#edit_start_time').val();
+                const endDate = $('#edit_end_date').val();
+                const endTime = $('#edit_end_time').val();
+
+                // Create Date objects for comparison
+                const startDateTime = new Date(`${startDate} ${startTime}`);
+                const endDateTime = new Date(`${endDate} ${endTime}`);
+
+                // When editing, we only need to ensure end date is after start date
+                if (endDateTime <= startDateTime) {
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Invalid End Date',
+                        text: 'End date/time must be after start date/time'
+                    });
+                    return false;
+                }
+
+                return true;
+            }
+
+            // Add change event handlers for date/time inputs
+            $('#edit_start_date, #edit_start_time').change(function() {
+                const startDate = $('#edit_start_date').val();
+                const startTime = $('#edit_start_time').val();
+                if (startDate && startTime) {
+                    const minEndDate = new Date(`${startDate} ${startTime}`);
+                    minEndDate.setMinutes(minEndDate.getMinutes() + 5);
+                    $('#edit_end_date').attr('min', minEndDate.toISOString().split('T')[0]);
+                }
+            });
+
+            // Debug: Log all quiz buttons and their IDs
+            $('.toggle-status').each(function() {
+                const quizId = $(this).data('quiz-id');
+                console.log('Found quiz button:', {
+                    id: quizId,
+                    status: $(this).data('status'),
+                    endDate: $(this).data('end-date')
+                });
+            });
+
+            // Handle status toggle
+            $(document).on('click', '.toggle-status', function(e) {
+                e.preventDefault();
+                const $button = $(this);
+                const quizId = $button.data('quiz-id');
+                const currentStatus = $button.data('status');
+                const endDateStr = $button.data('end-date');
+                const endDate = endDateStr ? new Date(endDateStr) : null;
+                const today = new Date();
+
+                console.log('Toggle clicked:', {
+                    quizId: quizId,
+                    currentStatus: currentStatus,
+                    endDate: endDate,
+                    endDateStr: endDateStr
+                });
+
+                if (!quizId) {
+                    console.error('Quiz ID not found on button');
+                    Swal.fire('Error', 'Quiz ID not found', 'error');
+                    return;
+                }
+
+                if (currentStatus === 'Open') {
+                    updateQuizStatus($button, quizId, 'Closed');
+                } else if (currentStatus === 'Closed') {
+                    if (!endDate || endDate < today) {
+                        showDateTimePrompt($button, quizId);
+                    } else {
+                        updateQuizStatus($button, quizId, 'Open');
+                    }
+                }
+            });
+
+            function updateQuizStatus($button, quizId, newStatus, newEndDate = null, newEndTime = null) {
+                // Create form data
+                const formData = new FormData();
+                formData.append('new_status', newStatus);
+                if (newEndDate) {
+                    formData.append('new_end_date', newEndDate);
+                    formData.append('new_end_time', newEndTime || '23:59');
+                }
+
+                // Show loading state
+                $button.prop('disabled', true);
+                const originalHtml = $button.html();
+                $button.html('<i class="fa fa-spinner fa-spin"></i> Updating...');
+
+                // Make the AJAX request
+                $.ajax({
+                    url: "{{ url_for('teacher.toggle_quiz_status', quiz_id='') }}" + quizId,
+                    method: 'POST',
+                    data: formData,
+                    processData: false,
+                    contentType: false,
+                    success: function(response) {
+                        console.log('Success response:', response);
+                        if (response.success) {
+                            // Update button appearance
+                            $button.data('status', newStatus);
+                            $button.removeClass('btn-success btn-danger btn-primary')
+                                  .addClass(newStatus === 'Open' ? 'btn-success' : 'btn-danger');
+                            
+                            const icon = newStatus === 'Open' ? 'fa-unlock' : 'fa-lock';
+                            $button.html(`<i class="fa ${icon}"></i> ${newStatus}`);
+
+                            // Update the status cell
+                            const $statusCell = $button.closest('td');
+                            $statusCell.removeClass('status-open status-closed status-scheduled')
+                                     .addClass(newStatus === 'Open' ? 'status-open' : 'status-closed');
+
+                            // If end date was updated, update the data attribute and display
+                            if (newEndDate) {
+                                const formattedDateTime = `${newEndDate} ${newEndTime || '23:59'}`;
+                                $button.data('end-date', formattedDateTime);
+                                
+                                // Update the end date display in the table
+                                const $endDateCell = $button.closest('tr').find('td:nth-child(5)');
+                                $endDateCell.find('.date').text(newEndDate);
+                                $endDateCell.find('.time').text(newEndTime || '23:59');
+                            }
+
+                            // Show success toast notification
+                            const Toast = Swal.mixin({
+                                toast: true,
+                                position: 'top-end',
+                                showConfirmButton: false,
+                                timer: 3000,
+                                timerProgressBar: true
+                            });
+
+                            Toast.fire({
+                                icon: 'success',
+                                title: 'Quiz status updated successfully'
+                            });
+                        } else {
+                            handleStatusUpdateError($button, originalHtml);
+                        }
+                    },
+                    error: function(xhr, status, error) {
+                        console.error('Error:', {xhr, status, error});
+                        handleStatusUpdateError($button, originalHtml);
+                    },
+                    complete: function() {
+                        $button.prop('disabled', false);
+                    }
+                });
+            }
+
+            function handleStatusUpdateError($button, originalHtml) {
+                $button.prop('disabled', false);
+                $button.html(originalHtml);
+                
+                // Show error toast notification
+                const Toast = Swal.mixin({
+                    toast: true,
+                    position: 'top-end',
+                    showConfirmButton: false,
+                    timer: 3000,
+                    timerProgressBar: true
+                });
+
+                Toast.fire({
+                    icon: 'error',
+                    title: 'Failed to update quiz status'
+                });
+            }
+
+            function showDateTimePrompt($button, quizId) {
+                Swal.fire({
+                    title: 'Set new end date and time',
+                    html: `
+                        <div class="form-group">
+                            <label for="newEndDate">End Date</label>
+                            <input type="date" id="newEndDate" class="swal2-input" min="${formatDate(new Date())}">
+                        </div>
+                        <div class="form-group">
+                            <label for="newEndTime">End Time</label>
+                            <input type="time" id="newEndTime" class="swal2-input" value="23:59">
+                        </div>
+                    `,
+                    focusConfirm: false,
+                    showCancelButton: true,
+                    confirmButtonText: 'Update',
+                    preConfirm: () => {
+                        const newDate = document.getElementById('newEndDate').value;
+                        const newTime = document.getElementById('newEndTime').value;
+                        
+                        if (!newDate || !newTime) {
+                            Swal.showValidationMessage('Please select both date and time');
+                            return false;
+                        }
+                        
+                        const selectedDateTime = new Date(`${newDate}T${newTime}`);
+                        if (selectedDateTime <= new Date()) {
+                            Swal.showValidationMessage('End date and time must be in the future');
+                            return false;
+                        }
+                        
+                        return { date: newDate, time: newTime };
+                    }
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        updateQuizStatus($button, quizId, 'Open', result.value.date, result.value.time);
+                    }
+                });
+            }
+
+            function formatDate(date) {
+                return date.toISOString().split('T')[0];
+            }
+
+            // Check for automatic status changes every minute
+            setInterval(checkQuizStatuses, 60000);
+            checkQuizStatuses(); // Initial check
+
+            function checkQuizStatuses() {
+                const now = new Date();
+                console.log('Checking quiz statuses at:', now);
+                
+                $('.toggle-status').each(function() {
+                    const button = $(this);
+                    const status = button.data('status');
+                    const endDateStr = button.data('end-date');
+                    const endDate = endDateStr ? new Date(endDateStr) : null;
+                    
+                    console.log('Quiz:', {
+                        status: status,
+                        endDate: endDate,
+                        now: now
+                    });
+
+                    // If quiz is scheduled and end time has arrived
+                    if (status === 'Scheduled' && now >= endDate) {
+                        console.log('Closing scheduled quiz');
+                        updateQuizStatus(button, button.data('quiz-id'), 'Closed');
+                    }
+                    // If quiz is open and end time has passed
+                    else if (status === 'Open' && now >= endDate) {
+                        console.log('Closing quiz due to end time');
+                        updateQuizStatus(button, button.data('quiz-id'), 'Closed');
+                    }
+                });
+            }
+        });
+    </script>
+    <script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Debug: Print all quiz IDs
+        const quizIds = [];
+        document.querySelectorAll('.edit-quiz').forEach(button => {
+            quizIds.push(button.getAttribute('data-id'));
+        });
+        console.log('Available quiz IDs:', quizIds);
+    });
+    </script>

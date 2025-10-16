@@ -1,0 +1,262 @@
+
+
+        <!--**********************************
+            Nav header start
+        ***********************************-->
+        <div class="nav-header">
+            <div class="brand-logo">
+                <a href="{{ url_for('admin.admin_index') }}">
+                    <b class="logo-abbr"><img src="{{ url_for('static', filename='images/icon2.png') }}" alt=""></b>
+                    <span class="logo-compact"><img src="{{ url_for('static', filename='admin/images/logo-compact.png') }}" alt=""></span>
+                    <span class="brand-title">
+                        <h1 style="color: white; font-size: 25px; font-weight: bold; font-family: 'Arial', sans-serif;">Scholarch</h1>
+                    </span>
+                </a>
+            </div>
+        </div>
+        
+        <!--**********************************
+            Nav header end
+        ***********************************-->
+
+        <!--**********************************
+            Header start
+        ***********************************-->
+        <div class="header">    
+            <div class="header-content clearfix">
+                
+                <div class="nav-control">
+                    <div class="hamburger">
+                        <span class="toggle-icon"><i class="icon-menu"></i></span>
+                    </div>
+                </div>
+                <div class="header-left">
+                    <div class="input-group icons">
+                        <!-- <div class="input-group-prepend">
+                            <span class="input-group-text bg-transparent border-0 pr-2 pr-sm-3" id="basic-addon1"><i class="mdi mdi-magnify"></i></span>
+                        </div> -->
+                    </div>
+                </div>
+                <div class="header-right">
+                    <ul class="clearfix">
+                        <li class="icons dropdown">
+                            <div class="drop-down animated fadeIn dropdown-menu">
+                                <div class="dropdown-content-heading d-flex justify-content-between">
+                                    <span class="">3 New Messages</span>  
+                                    <a href="javascript:void()" class="d-inline-block">
+                                        <span class="badge badge-pill gradient-1">3</span>
+                                    </a>
+                                </div>
+                                <div class="dropdown-content-body">
+                                    <ul>
+                                        <li class="notification-unread">
+                                            <a href="javascript:void()">
+                                                <img class="float-left mr-3 avatar-img" src="{{ url_for('static', filename='admin/images/avatar/234.jpg') }}" alt="">
+                                                <div class="notification-content">
+                                                    <div class="notification-heading">Saiful Islam</div>
+                                                    <div class="notification-timestamp">08 Hours ago</div>
+                                                    <div class="notification-text">Hi Teddy, Just wanted to let you ...</div>
+                                                </div>
+                                            </a>
+                                        </li>
+                                        <li class="notification-unread">
+                                            <a href="javascript:void()">
+                                                <img class="float-left mr-3 avatar-img" src="images/avatar/2.jpg" alt="">
+                                                <div class="notification-content">
+                                                    <div class="notification-heading">Adam Smith</div>
+                                                    <div class="notification-timestamp">08 Hours ago</div>
+                                                    <div class="notification-text">Can you do me a favour?</div>
+                                                </div>
+                                            </a>
+                                        </li>
+                                        <li>
+                                            <a href="javascript:void()">
+                                                <img class="float-left mr-3 avatar-img" src="images/avatar/3.jpg" alt="">
+                                                <div class="notification-content">
+                                                    <div class="notification-heading">Barak Obama</div>
+                                                    <div class="notification-timestamp">08 Hours ago</div>
+                                                    <div class="notification-text">Hi Teddy, Just wanted to let you ...</div>
+                                                </div>
+                                            </a>
+                                        </li>
+                                        <li>
+                                            <a href="javascript:void()">
+                                                <img class="float-left mr-3 avatar-img" src="images/avatar/4.jpg" alt="">
+                                                <div class="notification-content">
+                                                    <div class="notification-heading">Hilari Clinton</div>
+                                                    <div class="notification-timestamp">08 Hours ago</div>
+                                                    <div class="notification-text">Hello</div>
+                                                </div>
+                                            </a>
+                                        </li>
+                                    </ul>
+                                    
+                                </div>
+                            </div>
+                        </li>
+                        
+                        <li class="icons dropdown">
+                            <div class="user-img c-pointer position-relative"   data-toggle="dropdown">
+                                <span class="activity active"></span>
+                                <img src="{{ url_for('static', filename='admin/images/user/234.jpg') }}" height="40" width="40" alt="">
+
+                            </div>
+                            <div class="drop-down dropdown-profile animated fadeIn dropdown-menu">
+                                <div class="dropdown-content-body">
+                                    <ul>
+                                        <li class="text-center py-2">
+                                            <i class="fas fa-user-shield fa-lg mr-1" style="vertical-align: middle;"></i>
+                                            <strong>Admin</strong>
+                                        </li>
+                                        <hr class="my-2">
+                                        <li><a href="{{ url_for('auth.logout') }}"><i class="icon-key"></i> <span>Logout</span></a></li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        <!--**********************************
+            Header end ti-comment-alt
+        ***********************************-->
+<!--**********************************
+            Sidebar start
+        ***********************************-->
+<div class="nk-sidebar">           
+    <div class="nk-nav-scroll">
+        <ul class="metismenu" id="menu">
+            <li class="nav-label">Dashboard</li>
+            <li>
+                <a class="has-arrow" href="javascript:void()" aria-expanded="false">
+                    <i class="icon-speedometer menu-icon"></i><span class="nav-text">Dashboard</span>
+                </a>
+                <ul aria-expanded="false">
+                    <li><a href="{{ url_for('admin.home_page_details') }}">Home</a></li>
+                    <li><a href="{{ url_for('admin.academic_year') }}">Academic Year</a></li>
+                </ul>
+            </li>
+            <li class="nav-label">STUDENT</li>
+            <li>
+                <a class="has-arrow" href="javascript:void()" aria-expanded="false">
+                    <i class="icon-graduation menu-icon"></i> <span class="nav-text">Student</span>
+                </a>
+                <ul aria-expanded="false">
+                    <li><a href="{{ url_for('admin.new_student') }}">New Student</a></li>
+                    <li><a href="{{ url_for('admin.view_students_admin') }}">View Students</a></li>
+                </ul>
+            </li>
+            <li class="nav-label">Teacher</li>
+            <li>
+                <a class="has-arrow" href="javascript:void()" aria-expanded="false">
+                    <i class="icon-people menu-icon"></i> <span class="nav-text">Teacher</span>
+                </a>
+                <ul aria-expanded="false">
+                    <li><a href="{{ url_for('admin.new_teacher') }}">New Teacher</a></li>
+                    <li><a href="{{ url_for('admin.view_teachers') }}">Manage Teachers</a></li>
+                </ul>
+            </li>
+            <li class="nav-label">Parents</li>
+            <li>
+                <a class="has-arrow" href="javascript:void()" aria-expanded="false">
+                    <i class="fa fa-users menu-icon"></i> <span class="nav-text">Manage Parents</span>
+                </a>
+                <ul aria-expanded="false">
+                  
+                    <li><a href="{{ url_for('admin.parent_credentials') }}">Parent Credentials</a></li>
+                </ul>
+            </li>
+            <li class="nav-label">Class</li>
+            <li>
+                <a class="has-arrow" href="javascript:void()" aria-expanded="false">
+                    <i class="icon-notebook menu-icon"></i> <span class="nav-text">Manage Class</span>
+                </a>
+                <ul aria-expanded="false">
+                    <li><a href="{{ url_for('admin.view_class') }}">Manage Class</a></li>
+                    <li><a href="{{ url_for('admin.assign_class_teacher') }}">Assign Class Teacher</a></li>
+                </ul>
+            </li>
+            <li class="nav-label">Fees</li>
+            <li>
+                <a class="has-arrow" href="javascript:void()" aria-expanded="false">
+                    <i class="icon-wallet menu-icon"></i> <span class="nav-text">Manage Fees</span>
+                </a>
+                <ul aria-expanded="false">
+                    <li><a href="{{ url_for('admin.fee_categories') }}">Fee Categories</a></li>
+                    <li><a href="{{ url_for('admin.set_new_fees') }}">Set New Fee</a></li>
+                    <li><a href="{{ url_for('admin.view_all_fees') }}">View All Fees</a></li>
+                    <li><a href="{{ url_for('admin.paid_fee_admin') }}">Manage Student Fees</a></li>
+                </ul>
+            </li>
+            <li class="nav-label">Subject</li>
+            <li>
+                <a class="has-arrow" href="javascript:void()" aria-expanded="false">
+                    <i class="icon-book-open menu-icon"></i> <span class="nav-text">Manage Subjects</span>
+                </a>
+                <ul aria-expanded="false">
+                    <li><a href="{{ url_for('admin.add_subject') }}">Add Subject</a></li>
+                    <li><a href="{{ url_for('admin.assign_subject_teachers') }}">Assign Subject Teacher</a></li>
+                </ul>
+            </li>
+            <li class="nav-label">Exam</li>
+            <li>
+                <a class="has-arrow" href="javascript:void()" aria-expanded="false">
+                    <i class="icon-pencil menu-icon"></i> <span class="nav-text">Manage Exams</span>
+                </a>
+                <ul aria-expanded="false">
+                    <li><a href="{{ url_for('admin.add_exam_category') }}">Add Exam Categories</a></li>
+                    <li><a href="{{ url_for('admin.assign_exam') }}">Assign Exams</a></li>
+                    <li><a href="{{ url_for('admin.view_all_exams') }}">View All Exams</a></li>
+                </ul>
+            </li>
+
+            <li class="nav-label">Events</li>
+            <li>
+                <a class="has-arrow" href="javascript:void()" aria-expanded="false">
+                    <i class="fa fa-calendar menu-icon"></i> <span class="nav-text">Manage Events</span>
+                </a>
+                <ul aria-expanded="false">
+                    <li><a href="{{ url_for('admin.manage_events') }}">Manage Events</a></li>
+                </ul>
+            </li>
+            <li class="nav-label">Notifications</li>
+            <li>
+                <a class="has-arrow" href="javascript:void()" aria-expanded="false">
+                    <i class="fa fa-bell menu-icon"></i> <span class="nav-text">Manage Notifications</span>
+                </a>
+                <ul aria-expanded="false">
+                    <li><a href="{{ url_for('admin.manage_notifications') }}">Manage Notifications</a></li>
+                </ul>
+            </li>
+
+            <li class="nav-label">Feedback</li>
+            <li>
+                <a class="has-arrow" href="javascript:void()" aria-expanded="false">
+                    <i class="fa fa-comments menu-icon"></i> <span class="nav-text">Manage Feedback</span>
+                </a>
+                <ul aria-expanded="false">
+                    <li><a href="{{ url_for('admin.manage_feedback') }}">Manage Feedback</a></li>
+                    <li><a href="{{ url_for('admin.feedback_responses') }}">Feedback Responses</a></li>
+                </ul>
+            </li>
+
+            <li class="nav-label">Certificates</li>
+            <li>
+                <a class="has-arrow" href="javascript:void()" aria-expanded="false">
+                    <i class="fa fa-certificate menu-icon"></i> <span class="nav-text">Manage Certificates</span>
+                </a>
+                <ul aria-expanded="false">
+                    <li><a href="{{ url_for('admin.manage_certificates') }}">Manage Certificates</a></li>
+                </ul>
+            </li>
+
+            
+        </ul>
+    </div>
+</div>
+<!--**********************************
+            Sidebar end
+        ***********************************-->
+
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>

@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <link rel="icon" type="image/png" href="{{ url_for('static', filename='images/icon.png') }}">
+    <!-- theme meta -->
+    <meta name="theme-name" content="quixlab" />
+  
+    <title>Scholarch</title>
+ <!-- Favicon icon -->
+<link rel="icon" type="image/png" sizes="16x16" href="{{ url_for('static', filename='static/admin/images/favicon.png') }}">
+<!-- Pignose Calendar -->
+<link href="{{ url_for('static', filename='static/admin/plugins/pg-calendar/css/pignose.calendar.min.css') }}" rel="stylesheet">
+<!-- Chartist -->
+<link rel="stylesheet" href="{{ url_for('static', filename='admin/plugins/chartist/css/chartist.min.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='admin/plugins/chartist-plugin-tooltips/css/chartist-plugin-tooltip.css') }}">
+<!-- Custom Stylesheet -->
+<link href="{{ url_for('static', filename='admin/css/style.css') }}" rel="stylesheet">
+
+<!-- Add SweetAlert2 CSS and JS in the head section -->
+<link href="https://cdn.jsdelivr.net/npm/sweetalert2@11.7.32/dist/sweetalert2.min.css" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.7.32/dist/sweetalert2.all.min.js"></script>
+
+</head>
+
+<body>
+
+    <!--*******************
+        Preloader start
+    ********************-->
+    <div id="preloader">
+        <div class="loader">
+            <svg class="circular" viewBox="25 25 50 50">
+                <circle class="path" cx="50" cy="50" r="20" fill="none" stroke-width="3" stroke-miterlimit="10" />
+            </svg>
+        </div>
+    </div>
+    <!--*******************
+        Preloader end
+    ********************-->
+
+    
+    <!--**********************************
+        Main wrapper start
+    ***********************************-->
+    <div id="main-wrapper">
+
+        
+       {% include 'admin/admin_header.html' %}
+            <!--**********************************
+            Content body start
+        ***********************************-->
+        <div class="content-body">
+            <div class="container-fluid mt-3">
+                <div id="flash-messages"></div>
+                <div class="row mb-3">
+                    <div class="col-md-4">
+                        <button id="lpstaBtn" class="btn btn-primary btn-block">LPSTA</button>
+                    </div>
+                    <div class="col-md-4">
+                        <button id="upstaBtn" class="btn btn-primary btn-block">UPSTA</button>
+                    </div>
+                    <div class="col-md-4">
+                        <button id="hstaBtn" class="btn btn-primary btn-block">HSTA</button>
+                    </div>
+                </div>
+
+                <div id="classList" class="row mb-3">
+                    <!-- Class list will be populated here -->
+                </div>
+            </div>
+        </div>
+
+        <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+        <script>
+            $(document).ready(function() {
+                function showFlashMessage(message, type) {
+                    const iconMap = {
+                        'success': 'success',
+                        'error': 'error',
+                        'warning': 'warning',
+                        'info': 'info'
+                    };
+                    
+                    return Swal.fire({
+                        title: type.charAt(0).toUpperCase() + type.slice(1),
+                        text: message,
+                        icon: iconMap[type] || 'info',
+                        confirmButtonColor: '#3085d6',
+                        confirmButtonText: 'OK'
+                    });
+                }
+
+                function loadClassesAndTeachers(designation) {
+                    $.ajax({
+                        url: "{{ url_for('admin.get_classes_by_range') }}",
+                        method: "GET",
+                        data: { designation: designation },
+                        success: function(classes) {
+                            console.log("Classes received:", classes);
+                            $.ajax({
+                                url: "{{ url_for('admin.get_teachers_by_designation') }}",
+                                method: "GET",
+                                data: { designation: designation },
+                                success: function(teachers) {
+                                    console.log("Teachers received:", teachers);
+                                    var classList = '';
+                                    if (classes.length === 0) {
+                                        classList = '<div class="col-12"><div class="alert alert-info">No classes found for this designation.</div></div>';
+                                    } else {
+                                        var groupedClasses = {};
+                                        classes.forEach(function(classInfo) {
+                                            if (!groupedClasses[classInfo.class]) {
+                                                groupedClasses[classInfo.class] = [];
+                                            }
+                                            groupedClasses[classInfo.class].push(classInfo);
+                                        });
+                                        
+                                        Object.keys(groupedClasses).forEach(function(className) {
+                                            classList += '<div class="col-12 mb-4"><h4>Class ' + className + '</h4><div class="row">';
+                                            groupedClasses[className].forEach(function(classInfo) {
+                                                classList += '<div class="col-md-4 mb-3">';
+                                                classList += '<div class="card">';
+                                                classList += '<div class="card-body">';
+                                                classList += '<h5 class="card-title">Division ' + classInfo.division + '</h5>';
+                                                classList += '<p class="card-text">Current Teacher: <span id="currentTeacher-' + classInfo.id + '">' + 
+                                                    (classInfo.teacher_name ? classInfo.teacher_name + ' (ID: ' + classInfo.teacher_id + ')' : 'Not Assigned') + '</span></p>';
+                                                classList += '<button class="btn btn-primary btn-sm mt-2 toggle-teacher-select" data-class-id="' + classInfo.id + '">Change Teacher</button>';
+                                                classList += '<div class="teacher-select-container mt-2" style="display:none;">';
+                                                classList += '<select class="form-control teacher-select" data-class-id="' + classInfo.id + '">';
+                                                classList += '<option value="">Select Teacher</option>';
+                                                teachers.forEach(function(teacher) {
+                                                    classList += '<option value="' + teacher.teacher_id + '" data-email="' + teacher.email + '">' + teacher.name + ' (ID: ' + teacher.teacher_id + ')</option>';
+                                                });
+                                                classList += '</select>';
+                                                classList += '<button class="btn btn-success btn-sm mt-2 assign-teacher" data-class-id="' + classInfo.id + '" data-class="' + classInfo.class + '" data-division="' + classInfo.division + '">Assign Teacher</button>';
+                                                classList += '</div>';
+                                                classList += '</div>';
+                                                classList += '</div>';
+                                                classList += '</div>';
+                                            });
+                                            classList += '</div></div>';
+                                        });
+                                    }
+                                    $('#classList').html(classList);
+                                },
+                                error: function(xhr, status, error) {
+                                    console.error("Error loading teachers:", error);
+                                    showFlashMessage("Error loading teachers. Please try again.", "error");
+                                }
+                            });
+                        },
+                        error: function(xhr, status, error) {
+                            console.error("Error loading classes:", error);
+                            $('#classList').html('<div class="alert alert-danger">Error loading classes. Please try again.</div>');
+                        }
+                    });
+                }
+
+                $('#lpstaBtn, #upstaBtn, #hstaBtn').click(function() {
+                    var designation = $(this).text();
+                    $('.btn-primary').removeClass('active');
+                    $(this).addClass('active');
+                    loadClassesAndTeachers(designation);
+                });
+
+                $(document).on('click', '.toggle-teacher-select', function() {
+                    $(this).siblings('.teacher-select-container').toggle();
+                });
+
+                $(document).on('click', '.assign-teacher', function() {
+                    var classId = $(this).data('class-id');
+                    var teacherSelect = $(this).siblings('.teacher-select');
+                    var teacherId = teacherSelect.val();
+                    var teacherEmail = teacherSelect.find('option:selected').data('email');
+                    var className = $(this).data('class');
+                    var division = $(this).data('division');
+                    
+                    if (!teacherId) {
+                        showFlashMessage('Please select a teacher.', 'error');
+                        return;
+                    }
+
+                    assignTeacher(classId, teacherId, teacherEmail, className, division);
+                });
+
+                function assignTeacher(classId, teacherId, teacherEmail, className, division) {
+                    const currentDesignation = $('.btn-primary.active').text();
+                    
+                    $.ajax({
+                        url: "{{ url_for('admin.assign_class_teacher') }}",
+                        method: "POST",
+                        data: { 
+                            class_id: classId,
+                            teacher_id: teacherId,
+                            teacher_email: teacherEmail,
+                            class: className,
+                            division: division
+                        },
+                        success: function(response) {
+                            if (response.success) {
+                                showFlashMessage('Teacher assigned successfully!', 'success').then(() => {
+                                    // Reload the page and trigger the correct button click
+                                    window.location.href = window.location.pathname + '?designation=' + currentDesignation;
+                                });
+                            } else {
+                                console.error("Failed to assign teacher:", response);
+                                showFlashMessage('Failed to assign teacher: ' + (response.error || 'Unknown error'), 'error');
+                            }
+                        },
+                        error: function(xhr, status, error) {
+                            if (xhr.status === 409) {
+                                try {
+                                    var response = JSON.parse(xhr.responseText);
+                                    if (response.requireConfirmation) {
+                                        let confirmButtonText = 'Yes, assign!';
+                                        let icon = 'warning';
+
+                                        Swal.fire({
+                                            title: response.confirmationType === 'new_assignment' ? 
+                                                  'Confirm Assignment' : 'Existing Assignment',
+                                            text: response.error,
+                                            icon: icon,
+                                            showCancelButton: true,
+                                            confirmButtonColor: '#3085d6',
+                                            cancelButtonColor: '#d33',
+                                            confirmButtonText: confirmButtonText,
+                                            cancelButtonText: 'Cancel'
+                                        }).then((result) => {
+                                            if (result.isConfirmed) {
+                                                $.ajax({
+                                                    url: "{{ url_for('admin.assign_class_teacher') }}",
+                                                    method: "POST",
+                                                    data: { 
+                                                        class_id: classId,
+                                                        teacher_id: teacherId,
+                                                        teacher_email: teacherEmail,
+                                                        class: className,
+                                                        division: division,
+                                                        force: true
+                                                    },
+                                                    success: function(response) {
+                                                        if (response.success) {
+                                                            showFlashMessage(
+                                                                response.confirmationType === 'new_assignment' ? 
+                                                                'Teacher assigned successfully!' : 
+                                                                'Teacher reassigned successfully!', 
+                                                                'success'
+                                                            ).then(() => {
+                                                                // Reload the page and trigger the correct button click
+                                                                window.location.href = window.location.pathname + '?designation=' + currentDesignation;
+                                                            });
+                                                        }
+                                                    },
+                                                    error: function(xhr, status, error) {
+                                                        showFlashMessage("Error assigning teacher: " + error, "error");
+                                                    }
+                                                });
+                                            }
+                                        });
+                                        return;
+                                    }
+                                } catch (e) {
+                                    console.error("Error parsing error response:", e);
+                                }
+                            }
+                            showFlashMessage("Error assigning teacher: " + error, "error");
+                        }
+                    });
+                }
+
+                // Get the designation from URL parameters
+                const urlParams = new URLSearchParams(window.location.search);
+                const designation = urlParams.get('designation');
+
+                // If there's a designation in the URL, click the corresponding button
+                if (designation) {
+                    $(`#${designation.toLowerCase()}Btn`).click();
+                } else {
+                    // Default to LPSTA if no designation is specified
+                    $('#lpstaBtn').click();
+                }
+            });
+        </script>
+        <!--**********************************
+            Content body end
+        ***********************************-->
+        
+        
+        <!--**********************************
+            Footer start
+        ***********************************-->
+        <div class="footer">
+            <div class="copyright">
+                <p></p>
+            </div>
+        </div>
+        <!--**********************************
+            Footer end
+        ***********************************-->
+        </div>
+        <!--**********************************
+            Main wrapper end
+        ***********************************-->
+        
+        <!--**********************************
+            Scripts
+        ***********************************-->
+        <script src="{{ url_for('static', filename='admin/plugins/common/common.min.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/js/custom.min.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/js/settings.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/js/gleek.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/js/styleSwitcher.js') }}"></script>
+        
+        <!-- Chartjs -->
+        <script src="{{ url_for('static', filename='admin/plugins/chart.js/Chart.bundle.min.js') }}"></script>
+        <!-- Circle progress -->
+        <script src="{{ url_for('static', filename='admin/plugins/circle-progress/circle-progress.min.js') }}"></script>
+        <!-- Datamap -->
+        <script src="{{ url_for('static', filename='admin/plugins/d3v3/index.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/plugins/topojson/topojson.min.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/plugins/datamaps/datamaps.world.min.js') }}"></script>
+        <!-- Morrisjs -->
+        <script src="{{ url_for('static', filename='admin/plugins/raphael/raphael.min.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/plugins/morris/morris.min.js') }}"></script>
+        <!-- Pignose Calendar -->
+        <script src="{{ url_for('static', filename='admin/plugins/moment/moment.min.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/plugins/pg-calendar/js/pignose.calendar.min.js') }}"></script>
+        <!-- ChartistJS -->
+        <script src="{{ url_for('static', filename='admin/plugins/chartist/js/chartist.min.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/plugins/chartist-plugin-tooltips/js/chartist-plugin-tooltip.min.js') }}"></script>
+        
+        <script src="{{ url_for('static', filename='admin/js/dashboard/dashboard-1.js') }}"></script>
+        
+
+</body>
+
+</html>

@@ -1,0 +1,300 @@
+<link rel="icon" type="image/png" sizes="16x16" href="{{ url_for('static', filename='static/admin/images/favicon.png') }}">
+<!-- Pignose Calendar -->
+<link href="{{ url_for('static', filename='static/admin/plugins/pg-calendar/css/pignose.calendar.min.css') }}" rel="stylesheet">
+<!-- Chartist -->
+<link rel="stylesheet" href="{{ url_for('static', filename='admin/plugins/chartist/css/chartist.min.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='admin/plugins/chartist-plugin-tooltips/css/chartist-plugin-tooltip.css') }}">
+<!-- Custom Stylesheet -->
+<link href="{{ url_for('static', filename='admin/css/style.css') }}" rel="stylesheet">
+
+<!-- Add this in the <head> section -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.0.1/socket.io.js"></script>
+
+<!-- Add this line for Font Awesome -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+<style>
+.notification-list {
+    max-height: 300px;
+    overflow-y: auto;
+}
+.notification-item {
+    padding: 10px;
+    border-bottom: 1px solid #e9ecef;
+}
+.notification-item:last-child {
+    border-bottom: none;
+}
+.notification-item:hover {
+    background-color: #f8f9fa;
+}
+.avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: #e9ecef;
+    margin-right: 15px;
+}
+.avatar i {
+    font-size: 20px;
+    color: #6c757d;
+}
+.dropdown-content-footer {
+    padding: 10px;
+    text-align: center;
+}
+.view-all-link {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+    color: #333;
+    font-weight: bold;
+}
+.view-all-text {
+    margin-right: 10px;
+}
+.view-all-arrow {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background-color: #007bff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.view-all-arrow i {
+    color: white;
+    font-size: 14px;
+}
+.view-all-link:hover .view-all-arrow {
+    background-color: #0056b3;
+}
+</style>
+
+        <!--**********************************
+            Nav header start
+        ***********************************-->
+        <div class="nav-header">
+            <div class="brand-logo">
+                <a href="{{ url_for('parent.parent_index', student_id=request.view_args.get('student_id', '')) }}">
+                    <b class="logo-abbr"><img src="{{ url_for('static', filename='images/icon2.png') }}" alt=""></b>
+                    <span class="logo-compact"><img src="{{ url_for('static', filename='admin/images/logo-compact.png') }}" alt=""></span>
+                    <span class="brand-title">
+                        <h1 style="color: white; font-size: 25px; font-weight: bold; font-family: 'Arial', sans-serif;">Scholarch</h1>
+                    </span>
+                </a>
+            </div>
+        </div>  
+        <!--**********************************
+            Nav header end
+        ***********************************-->
+
+        <!--**********************************
+            Header start
+        ***********************************-->
+        <div class="header">    
+            <div class="header-content clearfix">
+                
+                <div class="nav-control">
+                    <div class="hamburger">
+                        <span class="toggle-icon"><i class="icon-menu"></i></span>
+                    </div>
+                </div>
+                <div class="header-left">
+                    <div class="input-group icons">
+                        <!-- <div class="input-group-prepend">
+                            <span class="input-group-text bg-transparent border-0 pr-2 pr-sm-3" id="basic-addon1"><i class="mdi mdi-magnify"></i></span>
+                        </div> -->
+                    </div>
+                </div>
+                <div class="header-right">
+                    <ul class="clearfix">
+                        <li class="icons dropdown">
+                            <a href="javascript:void(0)" data-toggle="dropdown">
+                                <i class="mdi mdi-bell-outline"></i>
+                                <span class="badge badge-pill gradient-2" id="notification-count" style="display: none;">0</span>
+                            </a>
+                            <div class="drop-down animated fadeIn dropdown-menu dropdown-notfication">
+                                <div class="dropdown-content-heading d-flex justify-content-between">
+                                    <span id="new-notifications-count">Notifications</span>  
+                                    <a href="{{ url_for('teacher.teacher_notifications') }}" class="d-inline-block">
+                                        <span class="badge badge-pill gradient-2" id="total-notifications-count">0</span>
+                                    </a>
+                                </div>
+                                <div class="dropdown-content-body">
+                                    <ul id="notification-list" class="notification-list">
+                                        <!-- Notifications will be dynamically inserted here -->
+                                    </ul>
+                                </div>
+                                <div class="dropdown-content-footer">
+                                    <a href="{{ url_for('teacher.teacher_notifications') }}" class="view-all-link">
+                                        <span class="view-all-text">View All</span>
+                                        <span class="view-all-arrow"><i class="icon-arrow-right"></i></span>
+                                    </a>
+                                </div>
+                            </div>
+                        </li>
+                        
+                        <li class="icons dropdown">
+                            <div class="user-img c-pointer position-relative" data-toggle="dropdown">
+                                <span class="activity active"></span>
+                                <img src="{{ url_for('static', filename='admin/images/user/234.jpg') }}" height="40" width="40" alt="">
+                            </div> 
+                            <div class="drop-down dropdown-profile animated fadeIn dropdown-menu">
+                                <div class="dropdown-content-body">
+                                    <ul>
+                                        <li class="text-center py-2">
+                                            <i class="fas fa-user-circle fa-lg mr-1" style="vertical-align: middle;"></i>
+                                            <strong>{{ parent.name if parent and parent.name else 'Parent' }}</strong><br>
+                                        </li>
+                                        <hr class="my-2">
+                                        <li><a href="{{ url_for('auth.logout') }}"><i class="icon-key"></i> <span>Logout</span></a></li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        <!--**********************************
+            Header end ti-comment-alt
+        ***********************************-->
+        <!--**********************************
+            Sidebar start
+        ***********************************-->
+       
+    
+        <div class="nk-sidebar">           
+            <div class="nk-nav-scroll">
+                <ul class="metismenu" id="menu">
+                    <!-- Dashboard -->
+                    <li class="nav-label">Dashboard</li>
+                    <li>
+                        <a href="{{ url_for('parent.parent_index', student_id=request.view_args.get('student_id', '')) }}">
+                            <i class="icon-speedometer menu-icon"></i>
+                            <span class="nav-text">Overview</span>
+                        </a>
+                    </li>
+
+                    <!-- Attendance Management -->
+                    <li class="nav-label">Attendance Management</li>
+                    <li>
+                        <a href="{{ url_for('parent.parent_attendance', student_id=request.view_args.get('student_id', '')) }}">
+                            <i class="fas fa-calendar menu-icon"></i>
+                            <span class="nav-text">View Attendance</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{{ url_for('parent.parent_leave', student_id=request.view_args.get('student_id', '')) }}">
+                            <i class="fas fa-calendar-minus menu-icon"></i>
+                            <span class="nav-text">Leave Applications</span>
+                        </a>
+                    </li>
+
+                    <!-- Financial Management -->
+                    <li class="nav-label">Financial Management</li>
+                    <li>
+                        <a href="{{ url_for('parent.parent_fees_student', student_id=request.view_args.get('student_id', '')) }}">
+                            <i class="fas fa-money-bill menu-icon"></i>
+                            <span class="nav-text">View Fees</span>
+                        </a>
+                    </li>
+
+                    <!-- Academic Management -->
+                    <li class="nav-label">Academic Management</li>
+                    <li>
+                        <a href="{{ url_for('parent.parent_exam_results', student_id=request.view_args.get('student_id', '')) }}">
+                            <i class="fas fa-graduation-cap menu-icon"></i>
+                            <span class="nav-text">Exam Results</span>
+                        </a>
+                    </li>
+
+                    <!-- School Activities -->
+                    <li class="nav-label">School Activities</li>
+                    <li>
+                        <a href="{{ url_for('parent.parent_events', student_id=request.view_args.get('student_id', '')) }}">
+                            <i class="fa fa-calendar menu-icon"></i>
+                            <span class="nav-text">Events</span>
+                        </a>
+                    </li>
+
+                    <!-- Community -->
+                    
+                </ul>
+            </div>
+        </div>
+        
+
+        <!--**********************************
+            Sidebar end
+        ***********************************-->
+
+        <script>
+            document.addEventListener('DOMContentLoaded', function() {
+                function fetchNotifications() {
+                    fetch('{{ url_for("teacher.get_teacher_notifications") }}?show_all=false')
+                        .then(response => response.json())
+                        .then(data => {
+                            const notificationList = document.getElementById('notification-list');
+                            const notificationCount = document.getElementById('notification-count');
+                            const newNotificationsCount = document.getElementById('new-notifications-count');
+                            const totalNotificationsCount = document.getElementById('total-notifications-count');
+                
+                            notificationList.innerHTML = '';
+                            const displayedNotifications = data.notifications.slice(0, 3); // Show only the latest 3 notifications
+                
+                            displayedNotifications.forEach(notification => {
+                                const li = document.createElement('li');
+                                li.className = 'notification-item';
+                                li.innerHTML = `
+                                    <a href="{{ url_for('teacher.teacher_notifications') }}">
+                                        <div class="d-flex align-items-center">
+                                            <div class="avatar">
+                                                <i class="icon-bell"></i>
+                                            </div>
+                                            <div class="notification-content">
+                                                <h6 class="notification-heading">${notification.title}</h6>
+                                                <span class="notification-text">${notification.description.substring(0, 30)}...</span>
+                                            </div>
+                                        </div>
+                                    </a>
+                                `;
+                                notificationList.appendChild(li);
+                            });
+                
+                            const unreadCount = data.notifications.length;
+                            if (unreadCount > 0) {
+                                notificationCount.textContent = unreadCount;
+                                notificationCount.style.display = 'inline-block';
+                                newNotificationsCount.textContent = `${unreadCount} New Notifications`;
+                            } else {
+                                notificationCount.style.display = 'none';
+                                newNotificationsCount.textContent = 'No New Notifications';
+                            }
+                            totalNotificationsCount.textContent = unreadCount;
+                        })
+                        .catch(error => console.error('Error fetching notifications:', error));
+                }
+            
+                fetchNotifications();
+        
+                // Add click event listener to mark notifications as read
+                document.querySelector('.dropdown-notfication').addEventListener('click', function() {
+                    fetch('{{ url_for("teacher.mark_teacher_notifications_as_read") }}', { method: 'POST' })
+                        .then(response => response.json())
+                        .then(data => {
+                            if (data.success) {
+                                fetchNotifications(); // Refresh notifications after marking as read
+                            }
+                        })
+                        .catch(error => console.error('Error marking notifications as read:', error));
+                });
+        
+                // Optionally, you can set up a timer to fetch notifications periodically
+                // setInterval(fetchNotifications, 60000); // Fetch every minute
+            });
+        </script>

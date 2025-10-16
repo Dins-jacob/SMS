@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <link rel="icon" type="image/png" href="{{ url_for('static', filename='images/icon.png') }}">
+    <!-- theme meta -->
+    <meta name="theme-name" content="quixlab" />
+  
+    <title>Scholarch</title>
+ <!-- Favicon icon -->
+<link rel="icon" type="image/png" sizes="16x16" href="{{ url_for('static', filename='static/admin/images/favicon.png') }}">
+<!-- Pignose Calendar -->
+<link href="{{ url_for('static', filename='static/admin/plugins/pg-calendar/css/pignose.calendar.min.css') }}" rel="stylesheet">
+<!-- Chartist -->
+<link rel="stylesheet" href="{{ url_for('static', filename='admin/plugins/chartist/css/chartist.min.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='admin/plugins/chartist-plugin-tooltips/css/chartist-plugin-tooltip.css') }}">
+<!-- Custom Stylesheet -->
+<link href="{{ url_for('static', filename='admin/css/style.css') }}" rel="stylesheet">
+
+<!-- Add SweetAlert2 CSS and JS -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11.0.19/dist/sweetalert2.min.css">
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.0.19/dist/sweetalert2.all.min.js"></script>
+
+</head>
+
+<body>
+
+    <!--*******************
+        Preloader start
+    ********************-->
+    <div id="preloader">
+        <div class="loader">
+            <svg class="circular" viewBox="25 25 50 50">
+                <circle class="path" cx="50" cy="50" r="20" fill="none" stroke-width="3" stroke-miterlimit="10" />
+            </svg>
+        </div>
+    </div>
+    <!--*******************
+        Preloader end
+    ********************-->
+
+    
+    <!--**********************************
+        Main wrapper start
+    ***********************************-->
+    <div id="main-wrapper">
+
+       {% include 'admin/admin_header.html' %}
+            <!--**********************************
+            Content body start
+        ***********************************-->
+        <div class="content-body">
+            <div class="container-fluid mt-3">
+                <div class="row">
+                    <div class="col-12">
+                        <div class="card">
+                            <div class="card-body">
+                                <h4 class="card-title">Exam Categories</h4>
+                                <div id="flash-messages"></div>
+                                <button type="button" class="btn btn-primary mb-3" data-toggle="modal" data-target="#addExamCategoryModal">
+                                    Add Exam Category
+                                </button>
+                                <div class="table-responsive">
+                                    <table class="table table-striped table-bordered">
+                                        <thead>
+                                            <tr>
+                                                <th>Category Name</th>
+                                                <th>Actions</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="examCategoryList">
+                                            <!-- Exam categories will be populated here -->
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Add Exam Category Modal -->
+        <div class="modal fade" id="addExamCategoryModal" tabindex="-1" role="dialog" aria-labelledby="addExamCategoryModalLabel" aria-hidden="true">
+            <div class="modal-dialog" role="document">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="addExamCategoryModalLabel">Add Exam Category</h5>
+                        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                            <span aria-hidden="true">&times;</span>
+                        </button>
+                    </div>
+                    <div class="modal-body">
+                        <form id="addExamCategoryForm">
+                            <div class="form-group">
+                                <label for="categoryName">Category Name</label>
+                                <input type="text" class="form-control" id="categoryName" required>
+                                <small class="text-danger" id="categoryNameError"></small>
+                            </div>
+                        </form>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+                        <button type="button" class="btn btn-primary" id="submitExamCategory" disabled>Add Category</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Edit Exam Category Modal -->
+        <div class="modal fade" id="editExamCategoryModal" tabindex="-1" role="dialog" aria-labelledby="editExamCategoryModalLabel" aria-hidden="true">
+            <div class="modal-dialog" role="document">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="editExamCategoryModalLabel">Edit Exam Category</h5>
+                        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                            <span aria-hidden="true">&times;</span>
+                        </button>
+                    </div>
+                    <div class="modal-body">
+                        <form id="editExamCategoryForm">
+                            <input type="hidden" id="editCategoryId">
+                            <div class="form-group">
+                                <label for="editCategoryName">Category Name</label>
+                                <input type="text" class="form-control" id="editCategoryName" required>
+                                <small class="text-danger" id="editCategoryNameError"></small>
+                            </div>
+                        </form>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+                        <button type="button" class="btn btn-primary" id="updateExamCategory" disabled>Update Category</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+        <script>
+            $(document).ready(function() {
+                let isNameValid = false;
+                let isDuplicateChecked = false;
+
+                function loadExamCategories() {
+                    $.ajax({
+                        url: "{{ url_for('admin.get_exam_categories') }}",
+                        method: "GET",
+                        success: function(response) {
+                            if (response.success) {
+                                displayExamCategories(response.categories);
+                            } else {
+                                Swal.fire({
+                                    icon: 'error',
+                                    title: 'Error',
+                                    text: 'Error loading exam categories: ' + response.message
+                                });
+                            }
+                        },
+                        error: function(xhr, status, error) {
+                            console.error("Error loading exam categories:", error);
+                            Swal.fire({
+                                icon: 'error',
+                                title: 'Error',
+                                text: 'Error loading exam categories. Please try again.'
+                            });
+                        }
+                    });
+                }
+
+                function displayExamCategories(categories) {
+                    var categoryList = '';
+                    if (categories.length > 0) {
+                        categories.forEach(function(category) {
+                            categoryList += '<tr>';
+                            categoryList += '<td>' + category.name + '</td>';
+                            categoryList += '<td>';
+                            categoryList += '<button class="btn btn-sm btn-primary edit-category mr-2" data-id="' + category._id + '">Edit</button>';
+                            categoryList += '<button class="btn btn-sm btn-danger delete-category" data-id="' + category._id + '">Delete</button>';
+                            categoryList += '</td>';
+                            categoryList += '</tr>';
+                        });
+                    } else {
+                        categoryList = '<tr><td colspan="2" class="text-center">No exam categories found</td></tr>';
+                    }
+                    $('#examCategoryList').html(categoryList);
+                }
+
+                loadExamCategories();
+
+                // Add validation for add form
+                $('#categoryName').on('input', function() {
+                    validateAddForm();
+                });
+
+                // Add debounce function to prevent too many API calls
+                function debounce(func, wait) {
+                    let timeout;
+                    return function executedFunction(...args) {
+                        const later = () => {
+                            clearTimeout(timeout);
+                            func(...args);
+                        };
+                        clearTimeout(timeout);
+                        timeout = setTimeout(later, wait);
+                    };
+                }
+
+                // Check if category exists
+                const checkCategoryExists = debounce(function(categoryName) {
+                    $.ajax({
+                        url: "{{ url_for('admin.check_exam_category') }}",
+                        method: "POST",
+                        data: { name: categoryName },
+                        success: function(response) {
+                            isDuplicateChecked = true;
+                            if (response.exists) {
+                                $('#categoryNameError').text('This category already exists');
+                                isNameValid = false;
+                            } else {
+                                isNameValid = true;
+                            }
+                            updateSubmitButton();
+                        },
+                        error: function(xhr, status, error) {
+                            console.error("Error checking category:", error);
+                            isDuplicateChecked = true;
+                            isNameValid = false;
+                            updateSubmitButton();
+                        }
+                    });
+                }, 300);
+
+                function validateAddForm() {
+                    const categoryName = $('#categoryName').val().trim();
+                    
+                    // Reset error message
+                    $('#categoryNameError').text('');
+                    
+                    if (categoryName === '') {
+                        $('#categoryNameError').text('Category name is required');
+                        isNameValid = false;
+                    } else if (categoryName.length < 3) {
+                        $('#categoryNameError').text('Category name must be at least 3 characters');
+                        isNameValid = false;
+                    } else if (categoryName.length > 50) {
+                        $('#categoryNameError').text('Category name must not exceed 50 characters');
+                        isNameValid = false;
+                    } else {
+                        // Check for duplicate category only if other validations pass
+                        checkCategoryExists(categoryName);
+                        return;
+                    }
+
+                    isDuplicateChecked = true;
+                    updateSubmitButton();
+                }
+
+                function updateSubmitButton() {
+                    const shouldEnable = isNameValid && isDuplicateChecked;
+                    $('#submitExamCategory').prop('disabled', !shouldEnable);
+                }
+
+                // Reset validation states when modal is closed
+                $('#addExamCategoryModal').on('hidden.bs.modal', function () {
+                    isNameValid = false;
+                    isDuplicateChecked = false;
+                    $('#categoryName').val('');
+                    $('#categoryNameError').text('');
+                    updateSubmitButton();
+                });
+
+                $('#submitExamCategory').click(function() {
+                    var categoryName = $('#categoryName').val();
+
+                    Swal.fire({
+                        title: 'Are you sure?',
+                        text: "Do you want to add this exam category?",
+                        icon: 'question',
+                        showCancelButton: true,
+                        confirmButtonColor: '#3085d6',
+                        cancelButtonColor: '#d33',
+                        confirmButtonText: 'Yes, add it!'
+                    }).then((result) => {
+                        if (result.isConfirmed) {
+                            $.ajax({
+                                url: "{{ url_for('admin.add_exam_category') }}",
+                                method: "POST",
+                                data: {
+                                    name: categoryName
+                                },
+                                success: function(response) {
+                                    if (response.success) {
+                                        $('#addExamCategoryForm')[0].reset();
+                                        $('#addExamCategoryModal').modal('hide');
+                                        Swal.fire({
+                                            icon: 'success',
+                                            title: 'Success',
+                                            text: 'Exam category added successfully!'
+                                        });
+                                        loadExamCategories();
+                                    } else {
+                                        $('#categoryNameError').text(response.message);
+                                        Swal.fire({
+                                            icon: 'error',
+                                            title: 'Error',
+                                            text: response.message
+                                        });
+                                    }
+                                },
+                                error: function(xhr, status, error) {
+                                    console.error("Error adding exam category:", error);
+                                    Swal.fire({
+                                        icon: 'error',
+                                        title: 'Error',
+                                        text: 'Error adding exam category. Please try again.'
+                                    });
+                                }
+                            });
+                        }
+                    });
+                });
+
+                // Add validation for edit form
+                $('#editCategoryName').on('input', function() {
+                    validateEditForm();
+                });
+
+                function validateEditForm() {
+                    const categoryName = $('#editCategoryName').val().trim();
+                    let isValid = true;
+                    
+                    // Reset error message
+                    $('#editCategoryNameError').text('');
+                    
+                    if (categoryName === '') {
+                        $('#editCategoryNameError').text('Category name is required');
+                        isValid = false;
+                    } else if (categoryName.length < 3) {
+                        $('#editCategoryNameError').text('Category name must be at least 3 characters');
+                        isValid = false;
+                    } else if (categoryName.length > 50) {
+                        $('#editCategoryNameError').text('Category name must not exceed 50 characters');
+                        isValid = false;
+                    }
+
+                    // Enable/disable update button based on validation
+                    $('#updateExamCategory').prop('disabled', !isValid);
+                }
+
+                // Update the edit category click handler
+                $(document).on('click', '.edit-category', function() {
+                    var categoryId = $(this).data('id');
+                    $.ajax({
+                        url: "{{ url_for('admin.get_exam_category') }}",
+                        method: "GET",
+                        data: { id: categoryId },
+                        success: function(response) {
+                            if (response.success) {
+                                $('#editCategoryId').val(response.category._id);
+                                $('#editCategoryName').val(response.category.name);
+                                validateEditForm(); // Validate initial form state
+                                $('#editExamCategoryModal').modal('show');
+                            } else {
+                                Swal.fire({
+                                    icon: 'error',
+                                    title: 'Error',
+                                    text: response.message
+                                });
+                            }
+                        },
+                        error: function(xhr, status, error) {
+                            console.error("Error fetching exam category:", error);
+                            Swal.fire({
+                                icon: 'error',
+                                title: 'Error',
+                                text: 'Error fetching exam category. Please try again.'
+                            });
+                        }
+                    });
+                });
+
+                // Update the update category click handler
+                $('#updateExamCategory').click(function() {
+                    var categoryId = $('#editCategoryId').val();
+                    var categoryName = $('#editCategoryName').val();
+
+                    Swal.fire({
+                        title: 'Are you sure?',
+                        text: "Do you want to update this exam category?",
+                        icon: 'question',
+                        showCancelButton: true,
+                        confirmButtonColor: '#3085d6',
+                        cancelButtonColor: '#d33',
+                        confirmButtonText: 'Yes, update it!'
+                    }).then((result) => {
+                        if (result.isConfirmed) {
+                            $.ajax({
+                                url: "{{ url_for('admin.update_exam_category') }}",
+                                method: "POST",
+                                data: {
+                                    id: categoryId,
+                                    name: categoryName
+                                },
+                                success: function(response) {
+                                    if (response.success) {
+                                        $('#editExamCategoryModal').modal('hide');
+                                        Swal.fire({
+                                            icon: 'success',
+                                            title: 'Success',
+                                            text: 'Exam category updated successfully!'
+                                        });
+                                        loadExamCategories();
+                                    } else {
+                                        Swal.fire({
+                                            icon: 'error',
+                                            title: 'Error',
+                                            text: response.message
+                                        });
+                                    }
+                                },
+                                error: function(xhr, status, error) {
+                                    console.error("Error updating exam category:", error);
+                                    Swal.fire({
+                                        icon: 'error',
+                                        title: 'Error',
+                                        text: 'Error updating exam category. Please try again.'
+                                    });
+                                }
+                            });
+                        }
+                    });
+                });
+
+                // Update the delete category click handler
+                $(document).on('click', '.delete-category', function() {
+                    var categoryId = $(this).data('id');
+                    
+                    Swal.fire({
+                        title: 'Are you sure?',
+                        text: "You won't be able to revert this!",
+                        icon: 'warning',
+                        showCancelButton: true,
+                        confirmButtonColor: '#3085d6',
+                        cancelButtonColor: '#d33',
+                        confirmButtonText: 'Yes, delete it!'
+                    }).then((result) => {
+                        if (result.isConfirmed) {
+                            $.ajax({
+                                url: "{{ url_for('admin.delete_exam_category') }}",
+                                method: "POST",
+                                data: { id: categoryId },
+                                success: function(response) {
+                                    if (response.success) {
+                                        Swal.fire({
+                                            icon: 'success',
+                                            title: 'Deleted!',
+                                            text: 'Exam category has been deleted.'
+                                        });
+                                        loadExamCategories();
+                                    } else {
+                                        Swal.fire({
+                                            icon: 'error',
+                                            title: 'Error',
+                                            text: response.message
+                                        });
+                                    }
+                                },
+                                error: function(xhr, status, error) {
+                                    console.error("Error deleting exam category:", error);
+                                    Swal.fire({
+                                        icon: 'error',
+                                        title: 'Error',
+                                        text: 'Error deleting exam category. Please try again.'
+                                    });
+                                }
+                            });
+                        }
+                    });
+                });
+            });
+        </script>
+        <!--**********************************
+            Content body end
+        ***********************************-->
+        
+        
+        <!--**********************************
+            Footer start
+        ***********************************-->
+        <div class="footer">
+            <div class="copyright">
+                <p></p>
+            </div>
+        </div>
+        <!--**********************************
+            Footer end
+        ***********************************-->
+        </div>
+        <!--**********************************
+            Main wrapper end
+        ***********************************-->
+        
+        <!--**********************************
+            Scripts
+        ***********************************-->
+        <script src="{{ url_for('static', filename='admin/plugins/common/common.min.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/js/custom.min.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/js/settings.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/js/gleek.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/js/styleSwitcher.js') }}"></script>
+        
+        <!-- Chartjs -->
+        <script src="{{ url_for('static', filename='admin/plugins/chart.js/Chart.bundle.min.js') }}"></script>
+        <!-- Circle progress -->
+        <script src="{{ url_for('static', filename='admin/plugins/circle-progress/circle-progress.min.js') }}"></script>
+        <!-- Datamap -->
+        <script src="{{ url_for('static', filename='admin/plugins/d3v3/index.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/plugins/topojson/topojson.min.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/plugins/datamaps/datamaps.world.min.js') }}"></script>
+        <!-- Morrisjs -->
+        <script src="{{ url_for('static', filename='admin/plugins/raphael/raphael.min.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/plugins/morris/morris.min.js') }}"></script>
+        <!-- Pignose Calendar -->
+        <script src="{{ url_for('static', filename='admin/plugins/moment/moment.min.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/plugins/pg-calendar/js/pignose.calendar.min.js') }}"></script>
+        <!-- ChartistJS -->
+        <script src="{{ url_for('static', filename='admin/plugins/chartist/js/chartist.min.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/plugins/chartist-plugin-tooltips/js/chartist-plugin-tooltip.min.js') }}"></script>
+        
+        <script src="{{ url_for('static', filename='admin/js/dashboard/dashboard-1.js') }}"></script>
+        
+
+</body>
+
+</html>

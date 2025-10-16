@@ -1,0 +1,922 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    
+    <!-- theme meta -->
+    <meta name="theme-name" content="quixlab" />
+  
+    <title>Scholarch</title>
+ <!-- Favicon icon -->
+<link rel="icon" type="image/png" sizes="16x16" href="{{ url_for('static', filename='static/admin/images/favicon.png') }}">
+<!-- Pignose Calendar -->
+<link href="{{ url_for('static', filename='static/admin/plugins/pg-calendar/css/pignose.calendar.min.css') }}" rel="stylesheet">
+<!-- Chartist -->
+<link rel="stylesheet" href="{{ url_for('static', filename='admin/plugins/chartist/css/chartist.min.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='admin/plugins/chartist-plugin-tooltips/css/chartist-plugin-tooltip.css') }}">
+<!-- Custom Stylesheet -->
+<link href="{{ url_for('static', filename='admin/css/style.css') }}" rel="stylesheet">
+<!-- Add this line in the <head> section -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-datepicker/1.9.0/css/bootstrap-datepicker.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+    <link href="https://cdn.jsdelivr.net/npm/@sweetalert2/theme-bootstrap-4/bootstrap-4.css" rel="stylesheet">
+
+</head>
+
+<style>
+    .status-badge {
+        display: inline-block;
+        padding: 6px 12px;
+        font-size: 11px;
+        font-weight: bold;
+        text-align: center;
+        white-space: nowrap;
+        vertical-align: baseline;
+        border-radius: 20px;
+        text-transform: uppercase;
+    }
+
+    .status-open {
+        color: #155724;
+        background-color: #d4edda;
+        border: 1px solid #c3e6cb;
+    }
+
+    .status-closed {
+        color: #b30012;
+        background-color: #f8d7da;
+        border: 1px solid #f5c6cb;
+    }
+    .error {
+        color: red;
+        font-size: 0.875em;
+    }
+    /* Container for profile picture and edit icon */
+.profile-pic-container {
+    position: relative; /* Relative positioning for absolute positioning of the icon */
+    display: inline-block; /* Ensures the container fits around the profile picture */
+}
+
+/* Profile picture styling */
+.profile-pic {
+    display: block; /* Ensures the image takes up space in its container */
+    width: 80px; /* Fixed width */
+    height: 80px; /* Fixed height */
+    object-fit: cover; /* Ensures the image covers the container without stretching */
+    border-radius: 50%; /* Makes the image circular */
+}
+
+/* Edit icon styling */
+.edit-icon {
+    position: absolute; /* Position the icon absolutely within the container */
+    top: 50%; /* Center vertically */
+    left: 50%; /* Center horizontally */
+    transform: translate(-50%, -50%); /* Center the icon */
+    opacity: 0; /* Hide the icon by default */
+    transition: opacity 0.3s ease; /* Smooth transition for visibility */
+    width: 30px; /* Fixed width for the icon container */
+    height: 30px; /* Fixed height for the icon container */
+    display: flex; /* Flexbox to center the icon inside the container */
+    align-items: center; /* Center the icon vertically */
+    justify-content: center; /* Center the icon horizontally */
+}
+
+/* Show the edit icon when hovering over the profile picture container */
+.profile-pic-container:hover .edit-icon {
+    opacity: 1; /* Show the icon on hover */
+}
+
+.edit-icon button {
+    background-color: rgba(255, 255, 255, 0.8); /* Semi-transparent background */
+    border: none; /* Remove border */
+    border-radius: 50%; /* Round button */
+    padding: 0; /* Remove padding */
+    width: 100%; /* Fill container width */
+    height: 100%; /* Fill container height */
+}
+
+.edit-icon i {
+    font-size: 16px; /* Adjust icon size */
+    color: #000; /* Set icon color */
+}
+
+.toggle-status {
+    min-width: 90px;
+    border-radius: 20px;
+    transition: all 0.3s ease;
+    font-weight: 600;
+    text-transform: uppercase;
+    font-size: 12px;
+}
+
+.toggle-status i {
+    margin-right: 5px;
+}
+
+.toggle-status.btn-success {
+    background-color: #28a745;
+    border-color: #28a745;
+    box-shadow: 0 2px 4px rgba(40, 167, 69, 0.2);
+}
+
+.toggle-status.btn-success:hover {
+    background-color: #218838;
+    border-color: #1e7e34;
+    box-shadow: 0 4px 8px rgba(40, 167, 69, 0.3);
+}
+
+.toggle-status.btn-danger {
+    background-color: #dc3545;
+    border-color: #dc3545;
+    box-shadow: 0 2px 4px rgba(220, 53, 69, 0.2);
+}
+
+.toggle-status.btn-danger:hover {
+    background-color: #c82333;
+    border-color: #bd2130;
+    box-shadow: 0 4px 8px rgba(220, 53, 69, 0.3);
+}
+
+/* SweetAlert customization */
+.swal2-input[type='date'] {
+    padding: 8px 12px;
+    border-radius: 4px;
+    border: 1px solid #ddd;
+    margin: 10px 0;
+    width: 100%;
+    max-width: 300px;
+}
+
+.online-class-card {
+    border-radius: 10px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    transition: transform 0.2s;
+}
+
+.online-class-card:hover {
+    transform: translateY(-5px);
+}
+
+.join-button {
+    background: #4CAF50;
+    color: white;
+    border: none;
+    padding: 8px 16px;
+    border-radius: 5px;
+    transition: background 0.3s;
+}
+
+.join-button:hover {
+    background: #45a049;
+}
+
+.class-status {
+    padding: 5px 10px;
+    border-radius: 15px;
+    font-size: 12px;
+    font-weight: bold;
+}
+
+.status-upcoming {
+    background: #e3f2fd;
+    color: #1976d2;
+}
+
+.status-ongoing {
+    background: #e8f5e9;
+    color: #2e7d32;
+}
+
+.status-completed {
+    background: #ffebee;
+    color: #c62828;
+}
+
+.nav-tabs .nav-link {
+    color: #6c757d;
+    font-weight: 500;
+    padding: 1rem 1.5rem;
+    transition: all 0.3s ease;
+    border: none;
+    border-bottom: 2px solid transparent;
+}
+
+.nav-tabs .nav-link.active {
+    color: #007bff;
+    background: transparent;
+    border-bottom: 2px solid #007bff;
+}
+
+.nav-tabs .nav-link:hover {
+    color: #007bff;
+    border-color: transparent;
+    border-bottom: 2px solid #007bff;
+}
+
+.card-header {
+    background-color: #f8f9fa !important;
+    border-bottom: 1px solid rgba(0,0,0,.125);
+}
+
+.online-class-card {
+    transition: all 0.3s ease;
+    border: none;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+}
+
+.online-class-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+}
+
+.btn-link {
+    padding: 0.25rem 0.5rem;
+}
+
+.btn-link:hover {
+    background-color: rgba(0,0,0,0.05);
+    border-radius: 4px;
+}
+
+.class-status {
+    padding: 0.35rem 0.75rem;
+    border-radius: 50px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+}
+
+.status-upcoming {
+    background-color: #e3f2fd;
+    color: #1976d2;
+}
+
+.status-ongoing {
+    background-color: #e8f5e9;
+    color: #2e7d32;
+}
+
+.status-completed {
+    background-color: #f5f5f5;
+    color: #616161;
+}
+
+.card-title {
+    font-size: 1.1rem;
+    font-weight: 600;
+}
+
+.text-muted {
+    color: #6c757d !important;
+}
+
+</style>
+
+<body>
+
+    <!--*******************
+        Preloader start
+    ********************-->
+    <div id="preloader">
+        <div class="loader">
+            <svg class="circular" viewBox="25 25 50 50">
+                <circle class="path" cx="50" cy="50" r="20" fill="none" stroke-width="3" stroke-miterlimit="10" />
+            </svg>
+        </div>
+    </div>
+    <!--*******************
+        Preloader end
+    ********************-->
+
+    
+    <!--**********************************
+        Main wrapper start
+    ***********************************-->
+    <div id="main-wrapper">
+
+         {% include 'student/student_header.html' %}
+
+        <!--**********************************
+            Content body start
+        ***********************************-->
+        <div class="content-body">
+            <div class="container-fluid">
+                <div class="row page-titles mx-0">
+                    <div class="col p-md-0">
+                        <h4>Online Classes</h4>
+                    </div>
+                </div>
+                <!-- row -->
+
+                
+
+                <!-- After the Schedule Class Button and before the Schedule Class Modal -->
+                <div class="card">
+                    <div class="card-body">
+                        <ul class="nav nav-tabs nav-fill mb-4" id="classesTab" role="tablist">
+                            <li class="nav-item">
+                                <a class="nav-link active" id="upcoming-tab" data-toggle="tab" href="#upcoming" role="tab">
+                                    <i class="fa fa-calendar-plus mr-2"></i>Upcoming Classes
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" id="completed-tab" data-toggle="tab" href="#completed" role="tab">
+                                    <i class="fa fa-check-circle mr-2"></i>Completed Classes
+                                </a>
+                            </li>
+                        </ul>
+
+                        <div class="tab-content" id="classesTabContent">
+                            <!-- Upcoming Classes Tab -->
+                            <div class="tab-pane fade show active" id="upcoming" role="tabpanel">
+                                <div class="row" id="upcomingClassesList">
+                                    {% for class in online_classes %}
+                                    {% if class.status != 'Completed' %}
+                                    <div class="col-md-6 col-lg-4 mb-4">
+                                        <div class="card online-class-card h-100">
+                                            <div class="card-header bg-light d-flex justify-content-between align-items-center py-2">
+                                                <span class="class-status status-{{ class.status.lower() }}">
+                                                    <i class="fa {% if class.status == 'Upcoming' %}fa-clock{% else %}fa-play-circle{% endif %} mr-1"></i>
+                                                    {{ class.status }}
+                                                </span>
+                                            </div>
+                                            <div class="card-body">
+                                                <h5 class="card-title text-primary mb-3">{{ class.topic }}</h5>
+                                                <div class="card-text">
+                                                    <div class="d-flex align-items-center mb-2">
+                                                        <i class="fa fa-book text-muted mr-2"></i>
+                                                        <span>{{ class.subject_name }}</span>
+                                                    </div>
+                                                    <div class="d-flex align-items-center mb-2">
+                                                        <i class="fa fa-user text-muted mr-2"></i>
+                                                        <span>{{ class.teacher_name }}</span>
+                                                    </div>
+                                                    <div class="d-flex align-items-center mb-2">
+                                                        <i class="fa fa-calendar text-muted mr-2"></i>
+                                                        <span>{{ class.date }}</span>
+                                                    </div>
+                                                    <div class="d-flex align-items-center mb-2">
+                                                        <i class="fa fa-clock text-muted mr-2"></i>
+                                                        <span>{{ class.start_time }} - {{ class.end_time }} ({{ class.duration }} mins)</span>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            {% if class.status == 'Upcoming' or class.status == 'Ongoing' %}
+                                            <div class="card-footer bg-transparent border-0">
+                                                <a href="{{ class.meeting_link }}" target="_blank" class="btn btn-primary btn-block">
+                                                    <i class="fa fa-video-camera mr-2"></i>Join Class
+                                                </a>
+                                            </div>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                    {% endif %}
+                                    {% endfor %}
+                                </div>
+                            </div>
+
+                            <!-- Completed Classes Tab -->
+                            <div class="tab-pane fade" id="completed" role="tabpanel">
+                                <div class="row" id="completedClassesList">
+                                    {% for class in online_classes %}
+                                    {% if class.status == 'Completed' %}
+                                    <div class="col-md-6 col-lg-4 mb-4">
+                                        <div class="card online-class-card h-100">
+                                            <div class="card-header bg-light d-flex justify-content-between align-items-center py-2">
+                                                <span class="class-status status-completed">
+                                                    <i class="fa fa-check-circle mr-1"></i>Completed
+                                                </span>
+                                            </div>
+                                            <div class="card-body">
+                                                <h5 class="card-title text-primary mb-3">{{ class.topic }}</h5>
+                                                <div class="card-text">
+                                                    <div class="d-flex align-items-center mb-2">
+                                                        <i class="fa fa-book text-muted mr-2"></i>
+                                                        <span>{{ class.subject_name }}</span>
+                                                    </div>
+                                                    <div class="d-flex align-items-center mb-2">
+                                                        <i class="fa fa-user text-muted mr-2"></i>
+                                                        <span>{{ class.teacher_name }}</span>
+                                                    </div>
+                                                    <div class="d-flex align-items-center mb-2">
+                                                        <i class="fa fa-calendar text-muted mr-2"></i>
+                                                        <span>{{ class.date }}</span>
+                                                    </div>
+                                                    <div class="d-flex align-items-center mb-2">
+                                                        <i class="fa fa-clock text-muted mr-2"></i>
+                                                        <span>{{ class.start_time }} - {{ class.end_time }} ({{ class.duration }} mins)</span>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    {% endif %}
+                                    {% endfor %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Schedule Class Modal -->
+                <div class="modal fade" id="scheduleClassModal" tabindex="-1" role="dialog">
+                    <div class="modal-dialog" role="document">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h5 class="modal-title">Schedule Online Class</h5>
+                                <button type="button" class="close" data-dismiss="modal">&times;</button>
+                            </div>
+                            <form id="scheduleClassForm">
+                                <div class="modal-body">
+                                    <div class="form-group">
+                                        <label>Subject</label>
+                                        <select class="form-control" id="subject_id" name="subject_id" required>
+                                            <option value="">Select Subject</option>
+                                            {% for subject in teacher_subjects %}
+                                                <option value="{{ subject['_id'] }}">
+                                                    {{ subject['subject_name'] }} - {{ subject['class_name'] }} {{ subject['section'] }}
+                                                </option>
+                                            {% endfor %}
+                                        </select>
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Topic</label>
+                                        <input type="text" class="form-control" name="topic" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Date</label>
+                                        <input type="date" class="form-control" name="date" required>
+                                    </div>
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <div class="form-group">
+                                                <label>Start Time</label>
+                                                <input type="time" class="form-control" name="start_time" required>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <div class="form-group">
+                                                <label>End Time</label>
+                                                <input type="time" class="form-control" name="end_time" required>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Duration (minutes)</label>
+                                        <input type="text" class="form-control" name="duration" readonly>
+                                    </div>
+                                </div>
+                                <div class="modal-footer">
+                                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+                                    <button type="submit" class="btn btn-primary">Schedule Class</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Edit Class Modal -->
+                <div class="modal fade" id="editClassModal" tabindex="-1" role="dialog">
+                    <div class="modal-dialog" role="document">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h5 class="modal-title">Edit Online Class</h5>
+                                <button type="button" class="close" data-dismiss="modal">&times;</button>
+                            </div>
+                            <form id="editClassForm">
+                                <input type="hidden" name="class_id" id="edit_class_id">
+                                <div class="modal-body">
+                                    <div class="form-group">
+                                        <label>Subject</label>
+                                        <select class="form-control" id="edit_subject_id" name="subject_id" required>
+                                            {% for subject in teacher_subjects %}
+                                                <option value="{{ subject['_id'] }}">
+                                                    {{ subject['subject_name'] }} - {{ subject['class_name'] }} {{ subject['section'] }}
+                                                </option>
+                                            {% endfor %}
+                                        </select>
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Topic</label>
+                                        <input type="text" class="form-control" id="edit_topic" name="topic" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Date</label>
+                                        <input type="date" class="form-control" id="edit_date" name="date" required>
+                                    </div>
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <div class="form-group">
+                                                <label>Start Time</label>
+                                                <input type="time" class="form-control" id="edit_start_time" name="start_time" required>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <div class="form-group">
+                                                <label>End Time</label>
+                                                <input type="time" class="form-control" id="edit_end_time" name="end_time" required>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Duration (minutes)</label>
+                                        <input type="text" class="form-control" id="edit_duration" name="duration" readonly>
+                                    </div>
+                                </div>
+                                <div class="modal-footer">
+                                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+                                    <button type="submit" class="btn btn-primary">Save Changes</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+                
+            </div>
+            <!-- #/ container -->
+        </div>
+        <!-- Content body end -->
+      <!-- Footer start -->
+      <div class="footer">
+        <div class="copyright">
+            <p>&copy; Scholarch</p>
+        </div>
+    </div>
+    <!-- Footer end -->
+    </div>
+    <!-- Main wrapper end -->
+
+    <!-- Scripts -->
+    <script src="{{ url_for('static', filename='admin/plugins/common/common.min.js') }}"></script>
+    <script src="{{ url_for('static', filename='admin/js/custom.min.js') }}"></script>
+    <script src="{{ url_for('static', filename='admin/js/settings.js') }}"></script>
+    <script src="{{ url_for('static', filename='admin/js/gleek.js') }}"></script>
+    <script src="{{ url_for('static', filename='admin/js/styleSwitcher.js') }}"></script>
+    <!-- Add this line before the closing </body> tag -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-datepicker/1.9.0/js/bootstrap-datepicker.min.js"></script>
+    <!-- DataTables -->
+    <script src="https://cdn.datatables.net/1.10.24/js/jquery.dataTables.min.js"></script>
+    <!-- DatePicker -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-datepicker/1.9.0/js/bootstrap-datepicker.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script>
+        $(document).ready(function() {
+            // Function to validate date is not in the past
+            function validateDate(dateStr) {
+                if (!dateStr) return true;
+                
+                const selectedDate = new Date(dateStr);
+                selectedDate.setHours(0, 0, 0, 0); // Reset time part for date comparis on
+                
+                const today = new Date();
+                today.setHours(0, 0, 0, 0); // Reset time part for date comparison
+                
+                return selectedDate >= today;
+            }
+
+            // Function to validate time order and calculate duration
+            function validateTimeOrder(startTime, endTime) {
+                if (!startTime || !endTime) return true;
+                
+                const start = new Date(`2000-01-01T${startTime}`);
+                const end = new Date(`2000-01-01T${endTime}`);
+                
+                return end > start;
+            }
+
+            // Function to calculate and update duration
+            function updateDuration(formId) {
+                const form = $(`#${formId}`);
+                const startTime = form.find('input[name="start_time"]').val();
+                const endTime = form.find('input[name="end_time"]').val();
+                
+                if (startTime && endTime) {
+                    const start = new Date(`2000-01-01T${startTime}`);
+                    const end = new Date(`2000-01-01T${endTime}`);
+                    
+                    if (end > start) {
+                        const duration = Math.round((end - start) / (1000 * 60));
+                        form.find('input[name="duration"]').val(duration);
+                        return true;
+                    } else {
+                        form.find('input[name="duration"]').val('');
+                        Swal.fire({
+                            icon: 'warning',
+                            title: 'Invalid Time',
+                            text: 'End time must be after start time'
+                        });
+                        form.find('button[type="submit"]').prop('disabled', true);
+                        return false;
+                    }
+                }
+                return true;
+            }
+
+            // Function to check schedule conflicts
+            function checkScheduleConflict(formData, classId = null) {
+                const date = formData.get('date');
+                const startTime = formData.get('start_time');
+                const endTime = formData.get('end_time');
+                
+                // First validate date
+                if (!validateDate(date)) {
+                    return Promise.reject('Cannot schedule classes for past dates');
+                }
+                
+                // Then validate time order
+                if (!validateTimeOrder(startTime, endTime)) {
+                    return Promise.reject('End time must be after start time');
+                }
+                
+                const data = {
+                    date: date,
+                    start_time: startTime,
+                    end_time: endTime,
+                    subject_id: formData.get('subject_id'),
+                    class_id: classId
+                };
+                
+                return $.ajax({
+                    url: "{{ url_for('teacher.check_class_schedule_conflict') }}",
+                    method: 'POST',
+                    contentType: 'application/json',
+                    data: JSON.stringify(data)
+                });
+            }
+            
+            // Function to validate all inputs
+            function validateTimeInputs(formId) {
+                const form = $(`#${formId}`);
+                const date = form.find('input[name="date"]').val();
+                const startTime = form.find('input[name="start_time"]').val();
+                const endTime = form.find('input[name="end_time"]').val();
+                const subjectId = form.find('select[name="subject_id"]').val();
+                
+                // Reset submit button state
+                form.find('button[type="submit"]').prop('disabled', false);
+                
+                // Validate date first
+                if (date && !validateDate(date)) {
+                    Swal.fire({
+                        icon: 'warning',
+                        title: 'Invalid Date',
+                        text: 'Cannot schedule classes for past dates'
+                    });
+                    form.find('button[type="submit"]').prop('disabled', true);
+                    return;
+                }
+                
+                // Validate time order
+                if (startTime && endTime && !validateTimeOrder(startTime, endTime)) {
+                    Swal.fire({
+                        icon: 'warning',
+                        title: 'Invalid Time',
+                        text: 'End time must be after start time'
+                    });
+                    form.find('button[type="submit"]').prop('disabled', true);
+                    return;
+                }
+                
+                // Update duration
+                updateDuration(formId);
+                
+                if (date && startTime && endTime && subjectId) {
+                    const formData = new FormData(form[0]);
+                    const classId = form.find('input[name="class_id"]').val();
+                    
+                    checkScheduleConflict(formData, classId)
+                        .done(function(response) {
+                            if (!response.success) {
+                                Swal.fire({
+                                    icon: 'warning',
+                                    title: 'Schedule Conflict',
+                                    text: response.message
+                                });
+                                form.find('button[type="submit"]').prop('disabled', true);
+                            } else {
+                                form.find('button[type="submit"]').prop('disabled', false);
+                            }
+                        })
+                        .fail(function(error) {
+                            if (typeof error === 'string') {
+                                Swal.fire({
+                                    icon: 'warning',
+                                    title: 'Invalid Input',
+                                    text: error
+                                });
+                            } else {
+                                Swal.fire({
+                                    icon: 'error',
+                                    title: 'Error',
+                                    text: 'Failed to check schedule conflicts'
+                                });
+                            }
+                            form.find('button[type="submit"]').prop('disabled', true);
+                        });
+                }
+            }
+            
+            // Set minimum date for date inputs to today
+            const today = new Date().toISOString().split('T')[0];
+            $('input[type="date"]').attr('min', today);
+            
+            // Add validation to schedule form
+            $('#scheduleClassForm input[name="date"], #scheduleClassForm input[name="start_time"], #scheduleClassForm input[name="end_time"], #scheduleClassForm select[name="subject_id"]')
+                .change(function() {
+                    validateTimeInputs('scheduleClassForm');
+                });
+            
+            // Add validation to edit form
+            $('#editClassForm input[name="date"], #editClassForm input[name="start_time"], #editClassForm input[name="end_time"], #editClassForm select[name="subject_id"]')
+                .change(function() {
+                    validateTimeInputs('editClassForm');
+                });
+            
+            // Existing form submission handlers
+            $('#scheduleClassForm').submit(function(e) {
+                e.preventDefault();
+                const formData = new FormData(this);
+                
+                checkScheduleConflict(formData)
+                    .done(function(response) {
+                        if (response.success) {
+                            // Proceed with scheduling
+                            $.ajax({
+                                url: "{{ url_for('teacher.schedule_online_class') }}",
+                                method: 'POST',
+                                data: formData,
+                                processData: false,
+                                contentType: false,
+                                success: function(response) {
+                                    if (response.success) {
+                                        Swal.fire({
+                                            icon: 'success',
+                                            title: 'Success',
+                                            text: 'Class scheduled successfully!',
+                                            showConfirmButton: false,
+                                            timer: 1500
+                                        }).then(() => {
+                                            location.reload();
+                                        });
+                                    } else {
+                                        Swal.fire({
+                                            icon: 'error',
+                                            title: 'Error',
+                                            text: response.message || 'Failed to schedule class'
+                                        });
+                                    }
+                                },
+                                error: function() {
+                                    Swal.fire({
+                                        icon: 'error',
+                                        title: 'Error',
+                                        text: 'An error occurred while scheduling the class'
+                                    });
+                                }
+                            });
+                        } else {
+                            Swal.fire({
+                                icon: 'warning',
+                                title: 'Schedule Conflict',
+                                text: response.message
+                            });
+                        }
+                    });
+            });
+
+            // Update edit form submission handler similarly
+            $('#editClassForm').submit(function(e) {
+                e.preventDefault();
+                const formData = new FormData(this);
+                const classId = formData.get('class_id');
+                
+                checkScheduleConflict(formData, classId)
+                    .done(function(response) {
+                        if (response.success) {
+                            // Proceed with editing
+                            $.ajax({
+                                url: "{{ url_for('teacher.edit_online_class') }}",
+                                method: 'POST',
+                                data: formData,
+                                processData: false,
+                                contentType: false,
+                                success: function(response) {
+                                    if (response.success) {
+                                        Swal.fire({
+                                            icon: 'success',
+                                            title: 'Success',
+                                            text: 'Class updated successfully!',
+                                            showConfirmButton: false,
+                                            timer: 1500
+                                        }).then(() => {
+                                            location.reload();
+                                        });
+                                    } else {
+                                        Swal.fire({
+                                            icon: 'error',
+                                            title: 'Error',
+                                            text: response.message || 'Failed to update class'
+                                        });
+                                    }
+                                },
+                                error: function() {
+                                    Swal.fire({
+                                        icon: 'error',
+                                        title: 'Error',
+                                        text: 'An error occurred while updating the class'
+                                    });
+                                }
+                            });
+                        } else {
+                            Swal.fire({
+                                icon: 'warning',
+                                title: 'Schedule Conflict',
+                                text: response.message
+                            });
+                        }
+                    });
+            });
+
+            // Handle edit button click
+            $('.edit-class-btn').click(function() {
+                const classId = $(this).data('class-id');
+                const topic = $(this).data('topic');
+                const subjectId = $(this).data('subject-id');
+                const date = $(this).data('date');
+                const startTime = $(this).data('start-time');
+                const endTime = $(this).data('end-time');
+                const duration = $(this).data('duration');
+
+                // Populate edit modal
+                $('#edit_class_id').val(classId);
+                $('#edit_subject_id').val(subjectId);
+                $('#edit_topic').val(topic);
+                $('#edit_date').val(date);
+                $('#edit_start_time').val(startTime);
+                $('#edit_end_time').val(endTime);
+                $('#edit_duration').val(duration);
+
+                // Show modal
+                $('#editClassModal').modal('show');
+            });
+
+            // Handle delete button click
+            $('.delete-class-btn').click(function() {
+                const classId = $(this).data('class-id');
+                const topic = $(this).data('topic');
+                
+                Swal.fire({
+                    title: 'Are you sure?',
+                    text: `Do you want to delete the class "${topic}"?`,
+                    icon: 'warning',
+                    showCancelButton: true,
+                    confirmButtonColor: '#3085d6',
+                    cancelButtonColor: '#d33',
+                    confirmButtonText: 'Yes, delete it!'
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        $.ajax({
+                            url: "{{ url_for('teacher.delete_online_class', class_id='') }}" + classId,
+                            method: 'POST',
+                            dataType: 'json',
+                            success: function(response) {
+                                if (response.success) {
+                                    Swal.fire({
+                                        icon: 'success',
+                                        title: 'Deleted!',
+                                        text: response.message,
+                                        showConfirmButton: false,
+                                        timer: 1500
+                                    }).then(() => {
+                                        location.reload();
+                                    });
+                                } else {
+                                    Swal.fire({
+                                        icon: 'error',
+                                        title: 'Error',
+                                        text: response.message || 'Failed to delete class'
+                                    });
+                                }
+                            },
+                            error: function(xhr) {
+                                let errorMessage = 'An error occurred while deleting the class';
+                                if (xhr.responseJSON && xhr.responseJSON.message) {
+                                    errorMessage = xhr.responseJSON.message;
+                                }
+                                Swal.fire({
+                                    icon: 'error',
+                                    title: 'Error',
+                                    text: errorMessage
+                                });
+                            }
+                        });
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+</html>

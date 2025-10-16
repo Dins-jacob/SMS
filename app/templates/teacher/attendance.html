@@ -1,0 +1,991 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    
+    <!-- theme meta -->
+    <meta name="theme-name" content="Scholarch" />
+  
+    <title>Scholarch</title>
+ <!-- Favicon icon -->
+<link rel="icon" type="image/png" sizes="16x16" href="{{ url_for('static', filename='static/admin/images/favicon.png') }}">
+<!-- Pignose Calendar -->
+<link href="{{ url_for('static', filename='static/admin/plugins/pg-calendar/css/pignose.calendar.min.css') }}" rel="stylesheet">
+<!-- Chartist -->
+<link rel="stylesheet" href="{{ url_for('static', filename='admin/plugins/chartist/css/chartist.min.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='admin/plugins/chartist-plugin-tooltips/css/chartist-plugin-tooltip.css') }}">
+<!-- Custom Stylesheet -->
+<link href="{{ url_for('static', filename='admin/css/style.css') }}" rel="stylesheet">
+
+<!-- Add SweetAlert2 CSS and JS -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11.0.19/dist/sweetalert2.min.css">
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.0.19/dist/sweetalert2.all.min.js"></script>
+
+</head>
+
+<style>
+    .error {
+        color: red;
+        font-size: 0.875em;
+    }
+    /* Container for profile picture and edit icon */
+.profile-pic-container {
+    position: relative; /* Relative positioning for absolute positioning of the icon */
+    display: inline-block; /* Ensures the container fits around the profile picture */
+}
+
+/* Profile picture styling */
+.profile-pic {
+    display: block; /* Ensures the image takes up space in its container */
+    width: 80px; /* Fixed width */
+    height: 80px; /* Fixed height */
+    object-fit: cover; /* Ensures the image covers the container without stretching */
+    border-radius: 50%; /* Makes the image circular */
+}
+
+/* Edit icon styling */
+.edit-icon {
+    position: absolute; /* Position the icon absolutely within the container */
+    top: 50%; /* Center vertically */
+    left: 50%; /* Center horizontally */
+    transform: translate(-50%, -50%); /* Center the icon */
+    opacity: 0; /* Hide the icon by default */
+    transition: opacity 0.3s ease; /* Smooth transition for visibility */
+    width: 30px; /* Fixed width for the icon container */
+    height: 30px; /* Fixed height for the icon container */
+    display: flex; /* Flexbox to center the icon inside the container */
+    align-items: center; /* Center the icon vertically */
+    justify-content: center; /* Center the icon horizontally */
+}
+
+/* Show the edit icon when hovering over the profile picture container */
+.profile-pic-container:hover .edit-icon {
+    opacity: 1; /* Show the icon on hover */
+}
+
+.edit-icon button {
+    background-color: rgba(255, 255, 255, 0.8); /* Semi-transparent background */
+    border: none; /* Remove border */
+    border-radius: 50%; /* Round button */
+    padding: 0; /* Remove padding */
+    width: 100%; /* Fill container width */
+    height: 100%; /* Fill container height */
+}
+
+.edit-icon i {
+    font-size: 16px; /* Adjust icon size */
+    color: #000; /* Set icon color */
+}
+
+/* Make the modal body scrollable if content overflows */
+#markAttendanceModal .modal-body {
+    max-height: 60vh;
+    overflow-y: auto;
+}
+
+</style>
+
+<body>
+
+    <!--*******************
+        Preloader start
+    ********************-->
+    <div id="preloader">
+        <div class="loader">
+            <svg class="circular" viewBox="25 25 50 50">
+                <circle class="path" cx="50" cy="50" r="20" fill="none" stroke-width="3" stroke-miterlimit="10" />
+            </svg>
+        </div>
+    </div>
+    <!--*******************
+        Preloader end
+    ********************-->
+
+    
+    <!--**********************************
+        Main wrapper start
+    ***********************************-->
+    <div id="main-wrapper">
+
+        {% include 'teacher/teacher_header.html' %}
+
+        <!--**********************************
+            Content body start
+        ***********************************-->
+        <div class="content-body">
+            <div class="container-fluid mt-3">
+                <!-- Flash Messages -->
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                    {% if messages %}
+                        {% for category, message in messages %}
+                            <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+                                {{ message }}
+                                <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                                    <span aria-hidden="true">&times;</span>
+                                </button>
+                            </div>
+                        {% endfor %}
+                    {% endif %}
+                {% endwith %}
+                <h2 class="text-center mb-4">Attendance</h2>
+                {% if class_info %}
+                    <h3 class="text-center mb-3">Class {{ class_info.class }} - Division {{ class_info.division }}</h3>
+                {% endif %}
+                
+                <div class="row">
+                    <div class="col-12">
+                        <div class="card">
+                            <div class="card-body">
+                                <div class="mb-3">
+                                    <p id="lastAttendanceDate">Last attendance date: {{ last_attendance_date }}</p>
+                                    <button id="viewAttendanceDatesBtn" class="btn btn-primary">View Attendance Dates</button>
+
+                                </div>
+                                <div class="form-group">
+                                    <label for="date">Date:</label>
+                                    <input type="date" id="date" name="date" class="form-control" value="{{ current_date }}">
+                                </div>
+                                <button id="goButton" class="btn btn-success mr-2">Go</button>
+                                <button id="editButton" class="btn btn-primary">Edit</button>
+                                <div class="mt-3">
+                                    <a href="#" id="downloadConsolidatedAttendance" class="btn btn-success">
+                                        <i class="fa fa-file-pdf-o"></i> Click here to download consolidated attendance
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!--**********************************
+            Content body end
+        ***********************************-->
+
+        <!-- Modal for attendance options -->
+        <div class="modal fade" id="attendanceOptionsModal" tabindex="-1" role="dialog" aria-labelledby="attendanceOptionsModalLabel" aria-hidden="true">
+            <div class="modal-dialog" role="document">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="attendanceOptionsModalLabel">Attendance Options</h5>
+                        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                            <span aria-hidden="true">&times;</span>
+                        </button>
+                    </div>
+                    <div class="modal-body">
+                        <button id="markAttendanceBtn" class="btn btn-primary btn-block mb-2">Mark Attendance</button>
+                        <button id="uploadAttendanceBtn" class="btn btn-secondary btn-block">Upload Attendance Sheet</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Modal for marking attendance -->
+        <div class="modal fade" id="markAttendanceModal" tabindex="-1" role="dialog" aria-labelledby="markAttendanceModalLabel" aria-hidden="true">
+            <div class="modal-dialog modal-lg" role="document">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="markAttendanceModalLabel">Mark Attendance for <span id="selectedDate"></span></h5>
+                        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                            <span aria-hidden="true">&times;</span>
+                        </button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="mb-3">
+                            <button id="toggleAllAttendance" class="btn btn-primary mr-2">Mark All Present</button>
+                        </div>
+                        <table class="table table-bordered">
+                            <thead>
+                                <tr>
+                                    <th>Adm No</th>
+                                    <th>Roll No</th>
+                                    <th>Name</th>
+                                    <th>FN</th>
+                                    <th>AN</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="attendanceTableBody">
+                                <!-- Student rows will be dynamically added here -->
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+                        <button type="button" class="btn btn-primary" id="saveAttendance">Save Attendance</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Modal for uploading attendance sheet -->
+        <div class="modal fade" id="uploadAttendanceModal" tabindex="-1" role="dialog" aria-labelledby="uploadAttendanceModalLabel" aria-hidden="true">
+            <div class="modal-dialog" role="document">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="uploadAttendanceModalLabel">Upload Attendance Sheet</h5>
+                        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                            <span aria-hidden="true">&times;</span>
+                        </button>
+                    </div>
+                    <div class="modal-body">
+                        <form id="uploadAttendanceForm" enctype="multipart/form-data">
+                            <div class="form-group">
+                                <label for="attendanceFile">Select Attendance Sheet (Excel):</label>
+                                <input type="file" class="form-control-file" id="attendanceFile" name="attendanceFile" accept=".xlsx, .xls" required>
+                            </div>
+                            <button type="submit" class="btn btn-primary">Upload</button>
+                        </form>
+                        <hr>
+                        <button id="downloadTemplateBtn" class="btn btn-info btn-block mt-2">Download Excel Template</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Modal for editing attendance -->
+        <div class="modal fade" id="editAttendanceModal" tabindex="-1" role="dialog" aria-labelledby="editAttendanceModalLabel" aria-hidden="true">
+            <div class="modal-dialog modal-lg" role="document">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="editAttendanceModalLabel">Edit Attendance</h5>
+                        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                            <span aria-hidden="true">&times;</span>
+                        </button>
+                    </div>
+                    <div class="modal-body">
+                        <h6 id="editingDate" class="mb-3">Editing attendance for: <span></span></h6>
+                        <div id="editAttendanceContent">
+                            <!-- Attendance data will be loaded here -->
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+                        <button type="button" class="btn btn-primary" id="saveEditedAttendance">Save Changes</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+       <!-- Add this modal for displaying attendance dates -->
+       <div class="modal fade" id="attendanceDatesModal" tabindex="-1" role="dialog" aria-labelledby="attendanceDatesModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="attendanceDatesModalLabel">Attendance Dates</h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <table class="table table-bordered">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="attendanceDatesTableBody">
+                            <!-- Attendance dates will be dynamically added here -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+        <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+        <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.29.1/moment.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/fullcalendar/3.10.2/fullcalendar.min.js"></script>
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/fullcalendar/3.10.2/fullcalendar.min.css" />
+        <script>
+        $(document).ready(function() {
+            // Set min and max date for the date input
+            var today = new Date();
+            var sevenDaysAgo = new Date(today);
+            sevenDaysAgo.setDate(today.getDate() - 7);
+            
+            $('#date').attr('min', sevenDaysAgo.toISOString().split('T')[0]);
+            $('#date').attr('max', today.toISOString().split('T')[0]);
+
+            $('#goButton').on('click', function() {
+                var selectedDate = $('#date').val();
+                if (!selectedDate) {
+                    Swal.fire({
+                        title: 'Error!',
+                        text: 'Please select a date first.',
+                        icon: 'error',
+                        confirmButtonText: 'OK'
+                    });
+                    return;
+                }
+                
+                var selectedDateObj = new Date(selectedDate);
+                if (selectedDateObj < sevenDaysAgo || selectedDateObj > today) {
+                    Swal.fire({
+                        title: 'Error!',
+                        text: 'Please select a date within the last 7 days.',
+                        icon: 'error',
+                        confirmButtonText: 'OK'
+                    });
+                    return;
+                }
+                
+                $('#attendanceOptionsModal').modal('show');
+            });
+
+            $('#editButton').on('click', function() {
+                var selectedDate = $('#date').val();
+                if (!selectedDate) {
+                    alert('Please select a date first.');
+                    return;
+                }
+                
+                loadAttendanceForEdit(selectedDate);
+            });
+
+            function loadAttendanceForEdit(date) {
+                $.ajax({
+                    url: '{{ url_for("teacher.get_attendance_for_edit") }}',
+                    method: 'GET',
+                    data: {
+                        date: date,
+                        class: '{{ class_info.class }}',
+                        division: '{{ class_info.division }}'
+                    },
+                    success: function(response) {
+                        if (response.success) {
+                            $('#editingDate span').text(moment(date).format('MMMM D, YYYY'));
+                            if (response.attendance && response.attendance.length > 0) {
+                                var attendanceData = response.attendance;
+                                var tableHtml = '<table class="table table-bordered">' +
+                                    '<thead><tr><th>Adm No</th><th>Name</th><th>FN</th><th>AN</th></tr></thead>' +
+                                    '<tbody>';
+                                
+                                attendanceData.forEach(function(student) {
+                                    tableHtml += '<tr>' +
+                                        '<td>' + student.admission_no + '</td>' +
+                                        '<td>' + student.name + '</td>' +
+                                        '<td><select class="form-control attendance-select" data-student-id="' + student.student_id + '" data-session="fn">' +
+                                        '<option value="X" ' + (student.fn_status === 'X' ? 'selected' : '') + '>Present (X)</option>' +
+                                        '<option value="A" ' + (student.fn_status === 'A' ? 'selected' : '') + '>Absent (A)</option>' +
+                                        '</select></td>' +
+                                        '<td><select class="form-control attendance-select" data-student-id="' + student.student_id + '" data-session="an">' +
+                                        '<option value="X" ' + (student.an_status === 'X' ? 'selected' : '') + '>Present (X)</option>' +
+                                        '<option value="A" ' + (student.an_status === 'A' ? 'selected' : '') + '>Absent (A)</option>' +
+                                        '</select></td>' +
+                                        '</tr>';
+                                });
+                                
+                                tableHtml += '</tbody></table>';
+                                $('#editAttendanceContent').html(tableHtml);
+                                $('#editAttendanceModal').modal('show');
+                            } else {
+                                $('#editAttendanceContent').html('<p>No attendance records found for the selected date.</p>');
+                                $('#editAttendanceModal').modal('show');
+                            }
+                        } else {
+                            alert('Error loading attendance data: ' + response.message);
+                        }
+                    },
+                    error: function(xhr, status, error) {
+                        console.error('Error details:', xhr.responseText);
+                        alert('An error occurred while loading attendance data. Please try again.');
+                    }
+                });
+            }
+
+            $('#saveEditedAttendance').on('click', function() {
+                var attendanceData = [];
+                $('.attendance-select').each(function() {
+                    var studentId = $(this).data('student-id');
+                    var session = $(this).data('session');
+                    var status = $(this).val();
+                    attendanceData.push({
+                        student_id: studentId,
+                        [session + '_status']: status,
+                        adm_no: $(this).closest('tr').find('td:first').text(),
+                        name: $(this).closest('tr').find('td:nth-child(2)').text()
+                    });
+                });
+
+                $.ajax({
+                    url: '{{ url_for("teacher.save_edited_attendance") }}',
+                    method: 'POST',
+                    contentType: 'application/json',
+                    data: JSON.stringify({
+                        date: $('#date').val(),
+                        class: '{{ class_info.class }}',
+                        division: '{{ class_info.division }}',
+                        attendance: attendanceData
+                    }),
+                    success: function(response) {
+                        if (response.success) {
+                            Swal.fire({
+                                title: 'Success!',
+                                text: 'Attendance updated successfully!',
+                                icon: 'success',
+                                confirmButtonText: 'OK'
+                            }).then((result) => {
+                                if (result.isConfirmed) {
+                                    $('#editAttendanceModal').modal('hide');
+                                    loadAttendanceData($('#date').val());
+                                }
+                            });
+                        } else {
+                            Swal.fire({
+                                title: 'Error!',
+                                text: 'Error updating attendance: ' + response.message,
+                                icon: 'error',
+                                confirmButtonText: 'OK'
+                            });
+                        }
+                    },
+                    error: function(xhr, status, error) {
+                        console.error('Error details:', xhr.responseText);
+                        Swal.fire({
+                            title: 'Error!',
+                            text: 'An error occurred while updating attendance. Please try again.',
+                            icon: 'error',
+                            confirmButtonText: 'OK'
+                        });
+                    }
+                });
+            });
+
+            $('#markAttendanceBtn').on('click', function() {
+                $('#attendanceOptionsModal').modal('hide');
+                var selectedDate = $('#date').val();
+                $('#selectedDate').text(selectedDate);
+                loadStudentsForAttendance(selectedDate);
+                $('#markAttendanceModal').modal('show');
+            });
+
+            function loadAttendanceData(date) {
+                $.ajax({
+                    url: '{{ url_for("teacher.get_attendance_for_edit") }}',
+                    method: 'GET',
+                    data: {
+                        date: date,
+                        class: '{{ class_info.class }}',
+                        division: '{{ class_info.division }}'
+                    },
+                    success: function(response) {
+                        if (response.success) {
+                            // Update the attendance table with the new data
+                            updateAttendanceTable(response.attendance);
+                        } else {
+                            alert('Error loading updated attendance data: ' + response.message);
+                        }
+                    },
+                    error: function(xhr, status, error) {
+                        console.error('Error details:', xhr.responseText);
+                        alert('An error occurred while loading updated attendance data. Please try again.');
+                    }
+                });
+            }
+
+            function updateAttendanceTable(attendanceData) {
+                var tableBody = $('#editAttendanceContent table tbody');
+                tableBody.empty();
+                attendanceData.forEach(function(student) {
+                    var row = `<tr>
+                        <td>${student.adm_no}</td>
+                        <td>${student.name}</td>
+                        <td><select class="form-control attendance-select" data-student-id="${student.student_id}" data-session="fn">
+                            <option value="X" ${student.fn_status === 'X' ? 'selected' : ''}>Present (X)</option>
+                            <option value="A" ${student.fn_status === 'A' ? 'selected' : ''}>Absent (A)</option>
+                        </select></td>
+                        <td><select class="form-control attendance-select" data-student-id="${student.student_id}" data-session="an">
+                            <option value="X" ${student.an_status === 'X' ? 'selected' : ''}>Present (X)</option>
+                            <option value="A" ${student.an_status === 'A' ? 'selected' : ''}>Absent (A)</option>
+                        </select></td>
+                    </tr>`;
+                    tableBody.append(row);
+                });
+            }
+
+            function loadStudentsForAttendance(date) {
+                $.ajax({
+                    url: '{{ url_for("teacher.get_students_for_attendance") }}',
+                    method: 'GET',
+                    data: {
+                        class: '{{ class_info.class }}',
+                        division: '{{ class_info.division }}',
+                        date: date
+                    },
+                    success: function(response) {
+                        var tableBody = $('#attendanceTableBody');
+                        tableBody.empty();
+                        if (response.success && response.students.length > 0) {
+                            response.students.forEach(function(student) {
+                                var row = `<tr>
+                                    <td>${student.admission_no}</td>
+                                    <td>${student.roll_no}</td>
+                                    <td>${student.name}</td>
+                                    <td>
+                                        <select class="form-control attendance-select" data-student-id="${student._id}" data-session="FN">
+                                            <option value="">Select</option>
+                                            <option value="X" ${student.fn_status === 'X' ? 'selected' : ''}>Present (X)</option>
+                                            <option value="A" ${student.fn_status === 'A' ? 'selected' : ''}>Absent (A)</option>
+                                        </select>
+                                    </td>
+                                    <td>
+                                        <select class="form-control attendance-select" data-student-id="${student._id}" data-session="AN">
+                                            <option value="">Select</option>
+                                            <option value="X" ${student.an_status === 'X' ? 'selected' : ''}>Present (X)</option>
+                                            <option value="A" ${student.an_status === 'A' ? 'selected' : ''}>Absent (A)</option>
+                                        </select>
+                                    </td>
+                                    <td>
+                                        <button class="btn btn-sm btn-primary toggle-attendance" data-student-id="${student._id}">
+                                            ${(student.fn_status === 'X' && student.an_status === 'X') ? 'Absent' : 'Present'}
+                                        </button>
+                                    </td>
+                                </tr>`;
+                                tableBody.append(row);
+                            });
+                        } else {
+                            var errorMessage = response.success ? 'No students found for this class and division.' : response.message;
+                            tableBody.append(`<tr><td colspan="6" class="text-center">${errorMessage}</td></tr>`);
+                        }
+                    },
+                    error: function(xhr, status, error) {
+                        $('#attendanceTableBody').empty().append(`<tr><td colspan="6" class="text-center">An error occurred while loading students: ${error}</td></tr>`);
+                    }
+                });
+            }
+
+            // Toggle all attendance
+            $('#toggleAllAttendance').on('click', function() {
+                var currentState = $(this).text().includes('Present');
+                $('.attendance-select').val(currentState ? 'X' : 'A');
+                $('.toggle-attendance').text(currentState ? 'Absent' : 'Present');
+                $(this).text(currentState ? 'Mark All Absent' : 'Mark All Present');
+            });
+
+            // Toggle individual student attendance
+            $(document).on('click', '.toggle-attendance', function() {
+                var studentId = $(this).data('student-id');
+                var currentState = $(this).text() === 'Present';
+                var newState = currentState ? 'A' : 'X';
+                var newText = currentState ? 'Absent' : 'Present';
+                $(`select[data-student-id="${studentId}"]`).val(newState);
+                $(this).text(newText);
+            });
+
+            $('#saveAttendance').on('click', function() {
+                console.log('Save Attendance button clicked'); // Debug log
+                var attendanceData = [];
+                $('.attendance-select').each(function() {
+                    var studentId = $(this).data('student-id');
+                    var session = $(this).data('session');
+                    var status = $(this).val();
+                    if (status) {  // Only include if a status is selected
+                        attendanceData.push({
+                            student_id: studentId,
+                            session: session,
+                            status: status
+                        });
+                    }
+                });
+
+                console.log('Attendance Data:', attendanceData); // Debug log
+
+                if (attendanceData.length === 0) {
+                    Swal.fire({
+                        title: 'Error!',
+                        text: 'Please mark attendance for at least one student.',
+                        icon: 'error',
+                        confirmButtonText: 'OK'
+                    });
+                    return;
+                }
+
+                $.ajax({
+                    url: '{{ url_for("teacher.save_attendance") }}',
+                    method: 'POST',
+                    contentType: 'application/json',
+                    data: JSON.stringify({
+                        date: $('#date').val(),
+                        class: '{{ class_info.class }}',
+                        division: '{{ class_info.division }}',
+                        attendance: attendanceData
+                    }),
+                    success: function(response) {
+                        console.log('AJAX Success:', response); // Debug log
+                        if (response.success) {
+                            // Check if any records were actually inserted
+                            if (response.inserted_count > 0) {
+                                Swal.fire({
+                                    title: 'Success!',
+                                    text: 'Attendance saved successfully! ' + response.inserted_count + ' records inserted.',
+                                    icon: 'success',
+                                    confirmButtonText: 'OK'
+                                }).then((result) => {
+                                    if (result.isConfirmed) {
+                                        $('#markAttendanceModal').modal('hide');
+                                    }
+                                });
+                            } else {
+                                Swal.fire({
+                                    title: 'Info',
+                                    text: 'No new records were inserted. The attendance might already exist for this date.',
+                                    icon: 'info',
+                                    confirmButtonText: 'OK'
+                                });
+                            }
+                        } else {
+                            Swal.fire({
+                                title: 'Error!',
+                                text: 'Error saving attendance: ' + response.message,
+                                icon: 'error',
+                                confirmButtonText: 'OK'
+                            });
+                        }
+                    },
+                    error: function(xhr, status, error) {
+                        console.log('AJAX Error:', status, error); // Debug log
+                        console.log('Error details:', xhr.responseText); // Additional error details
+                        Swal.fire({
+                            title: 'Error!',
+                            text: 'An error occurred while saving attendance: ' + error,
+                            icon: 'error',
+                            confirmButtonText: 'OK'
+                        });
+                    }
+                });
+            });
+
+            $('#uploadAttendanceBtn').on('click', function() {
+                $('#attendanceOptionsModal').modal('hide');
+                $('#uploadAttendanceModal').modal('show');
+            });
+
+            $('#downloadTemplateBtn').on('click', function(e) {
+                e.preventDefault();
+                var selectedDate = $('#date').val();
+                var classNumber = '{{ class_info.class }}';
+                var division = '{{ class_info.division }}';
+                
+                if (!selectedDate) {
+                    alert('Please select a date first.');
+                    return;
+                }
+
+                $.ajax({
+                    url: '{{ url_for("teacher.generate_attendance_template") }}',
+                    method: 'GET',
+                    data: {
+                        date: selectedDate,
+                        class: classNumber,
+                        division: division
+                    },
+                    xhrFields: {
+                        responseType: 'blob'
+                    },
+                    success: function(data, status, xhr) {
+                        var blob = new Blob([data], {type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+                        var link = document.createElement('a');
+                        link.href = window.URL.createObjectURL(blob);
+                        link.download = `attendance_template_${selectedDate}_${classNumber}_${division}.xlsx`;
+                        document.body.appendChild(link);
+                        link.click();
+                        document.body.removeChild(link);
+                        window.URL.revokeObjectURL(link.href);
+                        $('#successAlert').text('Template downloaded successfully!').removeClass('d-none');
+                        $('#errorAlert').addClass('d-none');
+                    },
+                    error: function(xhr, status, error) {
+                        console.error('Error details:', xhr.responseText);
+                        $('#errorAlert').text('An error occurred while generating the template. Please try again.').removeClass('d-none');
+                        $('#successAlert').addClass('d-none');
+                    }
+                });
+            });
+
+            $('#uploadAttendanceForm').on('submit', function(e) {
+                e.preventDefault();
+                var formData = new FormData(this);
+                formData.append('date', $('#date').val());
+                formData.append('class', '{{ class_info.class }}');
+                formData.append('division', '{{ class_info.division }}');
+
+                $.ajax({
+                    url: '{{ url_for("teacher.upload_attendance") }}',
+                    type: 'POST',
+                    data: formData,
+                    processData: false,
+                    contentType: false,
+                    success: function(response) {
+                        if(response.success) {
+                            Swal.fire({
+                                title: 'Success!',
+                                text: 'Attendance uploaded successfully!',
+                                icon: 'success',
+                                confirmButtonText: 'OK'
+                            }).then((result) => {
+                                if (result.isConfirmed) {
+                                    $('#uploadAttendanceModal').modal('hide');
+                                    location.reload();
+                                }
+                            });
+                        } else {
+                            if (response.message.includes('FN and AN fields cannot be blank')) {
+                                Swal.fire({
+                                    title: 'Error!',
+                                    text: 'FN and AN fields cannot be blank. Please fill in all attendance fields.',
+                                    icon: 'error',
+                                    confirmButtonText: 'OK'
+                                });
+                            } else if (response.message.includes('Attendance already exists')) {
+                                Swal.fire({
+                                    title: 'Confirm Update',
+                                    text: 'Attendance for this date, class, and division already exists. Do you want to update the existing record?',
+                                    icon: 'question',
+                                    showCancelButton: true,
+                                    confirmButtonText: 'Yes, update it!',
+                                    cancelButtonText: 'No, cancel!'
+                                }).then((result) => {
+                                    if (result.isConfirmed) {
+                                        formData.append('update_existing', 'true');
+                                        $.ajax({
+                                            url: '{{ url_for("teacher.upload_attendance") }}',
+                                            type: 'POST',
+                                            data: formData,
+                                            processData: false,
+                                            contentType: false,
+                                            success: function(updateResponse) {
+                                                if(updateResponse.success) {
+                                                    Swal.fire({
+                                                        title: 'Success!',
+                                                        text: 'Attendance updated successfully!',
+                                                        icon: 'success',
+                                                        confirmButtonText: 'OK'
+                                                    }).then((result) => {
+                                                        if (result.isConfirmed) {
+                                                            $('#uploadAttendanceModal').modal('hide');
+                                                            location.reload();
+                                                        }
+                                                    });
+                                                } else {
+                                                    Swal.fire({
+                                                        title: 'Error!',
+                                                        text: 'Error updating attendance: ' + updateResponse.message,
+                                                        icon: 'error',
+                                                        confirmButtonText: 'OK'
+                                                    });
+                                                }
+                                            },
+                                            error: function(xhr, status, error) {
+                                                console.error('Error details:', xhr.responseText);
+                                                Swal.fire({
+                                                    title: 'Error!',
+                                                    text: 'An error occurred while updating the attendance. Please try again.',
+                                                    icon: 'error',
+                                                    confirmButtonText: 'OK'
+                                                });
+                                            }
+                                        });
+                                    }
+                                });
+                            } else {
+                                Swal.fire({
+                                    title: 'Error!',
+                                    text: 'Error uploading attendance: ' + response.message,
+                                    icon: 'error',
+                                    confirmButtonText: 'OK'
+                                });
+                            }
+                        }
+                    },
+                    error: function(xhr, status, error) {
+                        console.error('Error details:', xhr.responseText);
+                        Swal.fire({
+                            title: 'Error!',
+                            text: 'An error occurred while uploading the attendance. Please try again. Error: ' + xhr.responseText,
+                            icon: 'error',
+                            confirmButtonText: 'OK'
+                        });
+                    }
+                });
+            });
+
+           
+
+            $('#downloadConsolidatedAttendance').on('click', function(e) {
+                e.preventDefault();
+                var classNumber = '{{ class_info.class }}';
+                var division = '{{ class_info.division }}';
+
+                $.ajax({
+                    url: '{{ url_for("teacher.generate_consolidated_attendance", class_number=class_info.class, division=class_info.division) }}',
+                    method: 'GET',
+                    dataType: 'json',
+                    success: function(response) {
+                        if (response.success) {
+                            var consolidatedAttendance = response.consolidated_attendance;
+                            var startDate = response.start_date;
+                            var endDate = response.end_date;
+                            
+                            // Create a table with the consolidated attendance data
+                            var table = '<table border="1"><tr><th>Admission No</th><th>Name</th><th>Present</th><th>Absent</th><th>Total</th><th>Attendance %</th></tr>';
+                            consolidatedAttendance.forEach(function(record) {
+                                table += '<tr>';
+                                table += '<td>' + record.adm_no + '</td>';
+                                table += '<td>' + record.name + '</td>';
+                                table += '<td>' + record.present + '</td>';
+                                table += '<td>' + record.absent + '</td>';
+                                table += '<td>' + record.total + '</td>';
+                                table += '<td>' + record.attendance_percentage.toFixed(2) + '%</td>';
+                                table += '</tr>';
+                            });
+                            table += '</table>';
+
+                            // Open a new window and write the table to it
+                            var win = window.open('', '_blank');
+                            win.document.write('<html><head><title>Consolidated Attendance</title>');
+                            win.document.write('<style>table {border-collapse: collapse; width: 100%;} th, td {border: 1px solid black; padding: 8px; text-align: left;}</style>');
+                            win.document.write('</head><body>');
+                            win.document.write('<h2>Consolidated Attendance for Class ' + classNumber + ' - Division ' + division + '</h2>');
+                            win.document.write('<p>Period: ' + startDate + ' to ' + endDate + '</p>');
+                            win.document.write(table);
+                            win.document.write('</body></html>');
+                            win.document.close();
+                            win.print();
+                        } else {
+                            alert('Error: ' + response.message);
+                        }
+                    },
+                    error: function(xhr, status, error) {
+                        console.error('Error details:', xhr.responseText);
+                        var errorMessage = 'An error occurred while generating the consolidated attendance.';
+                        if (xhr.responseJSON && xhr.responseJSON.error_details) {
+                            errorMessage += ' Error details: ' + xhr.responseJSON.error_details;
+                        }
+                        alert(errorMessage + ' Please try again.');
+                    }
+                });
+            });
+
+            $('#viewCalendarBtn').on('click', function() {
+        $('#calendarModal').modal('show');
+        initializeCalendar();
+    });
+
+    function initializeCalendar() {
+        $('#attendanceCalendar').fullCalendar({
+            header: {
+                left: 'prev,next today',
+                center: 'title',
+                right: 'month,agendaWeek,agendaDay'
+            },
+            defaultDate: moment().format('YYYY-MM-DD'),
+            navLinks: true,
+            editable: false,
+            eventLimit: true,
+            events: function(start, end, timezone, callback) {
+                $.ajax({
+                    url: '{{ url_for("teacher.get_attendance_events") }}',
+                    data: {
+                        start: start.format('YYYY-MM-DD'),
+                        end: end.format('YYYY-MM-DD'),
+                        class: '{{ class_info.class }}',
+                        division: '{{ class_info.division }}'
+                    },
+                    success: function(response) {
+                        var events = [];
+                        response.events.forEach(function(event) {
+                            events.push({
+                                title: event.title,
+                                start: event.date,
+                                color: event.color
+                            });
+                        });
+                        callback(events);
+                    }
+                });
+            },
+            eventClick: function(event) {
+                // You can add functionality here when an event is clicked
+                alert('Attendance for ' + event.start.format('YYYY-MM-DD') + ': ' + event.title);
+            }
+        });
+    }
+    $('#viewAttendanceDatesBtn').on('click', function() {
+        $.ajax({
+            url: '{{ url_for("teacher.get_attendance_summary") }}',
+            method: 'GET',
+            data: {
+                class: '{{ class_info.class }}',
+                division: '{{ class_info.division }}'
+            },
+            success: function(response) {
+                if (response.success) {
+                    var tableBody = $('#attendanceDatesTableBody');
+                    tableBody.empty();
+                    response.summary.forEach(function(item) {
+                        var statusColor = item.status === 'Marked' ? 'text-success' : 'text-danger';
+                        var row = `<tr>
+                            <td>${item.date}</td>
+                            <td class="${statusColor}">${item.status}</td>
+                        </tr>`;
+                        tableBody.append(row);
+                    });
+                    $('#attendanceDatesModal').modal('show');
+                } else {
+                    alert('Error fetching attendance dates: ' + response.message);
+                }
+            },
+            error: function(xhr, status, error) {
+                console.error('Error details:', xhr.responseText);
+                alert('An error occurred while fetching attendance dates. Please try again.');
+            }
+        });
+    });
+        });
+        </script>
+          <!-- Footer start -->
+          <div class="footer">
+            <div class="copyright">
+                <p>&copy; Scholarch</p>
+            </div>
+        </div>
+        <!-- Footer end -->
+        </div>
+        <!--**********************************
+            Main wrapper end
+        ***********************************-->
+        
+        <!--**********************************
+            Scripts
+        ***********************************-->
+        <script src="{{ url_for('static', filename='admin/plugins/common/common.min.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/js/custom.min.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/js/settings.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/js/gleek.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/js/styleSwitcher.js') }}"></script>
+        
+        <!-- Chartjs -->
+        <script src="{{ url_for('static', filename='admin/plugins/chart.js/Chart.bundle.min.js') }}"></script>
+        <!-- Circle progress -->
+        <script src="{{ url_for('static', filename='admin/plugins/circle-progress/circle-progress.min.js') }}"></script>
+        <!-- Datamap -->
+        <script src="{{ url_for('static', filename='admin/plugins/d3v3/index.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/plugins/topojson/topojson.min.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/plugins/datamaps/datamaps.world.min.js') }}"></script>
+        <!-- Morrisjs -->
+        <script src="{{ url_for('static', filename='admin/plugins/raphael/raphael.min.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/plugins/morris/morris.min.js') }}"></script>
+        <!-- Pignose Calendar -->
+        <script src="{{ url_for('static', filename='admin/plugins/moment/moment.min.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/plugins/pg-calendar/js/pignose.calendar.min.js') }}"></script>
+        <!-- ChartistJS -->
+        <script src="{{ url_for('static', filename='admin/plugins/chartist/js/chartist.min.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/plugins/chartist-plugin-tooltips/js/chartist-plugin-tooltip.min.js') }}"></script>
+        
+        <script src="{{ url_for('static', filename='admin/js/dashboard/dashboard-1.js') }}"></script>

@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <link rel="icon" type="image/png" href="{{ url_for('static', filename='images/icon.png') }}">
+    <!-- theme meta -->
+    <meta name="theme-name" content="quixlab" />
+  
+    <title>Scholarch</title>
+ <!-- Favicon icon -->
+<link rel="icon" type="image/png" sizes="16x16" href="{{ url_for('static', filename='static/admin/images/favicon.png') }}">
+<!-- Pignose Calendar -->
+<link href="{{ url_for('static', filename='static/admin/plugins/pg-calendar/css/pignose.calendar.min.css') }}" rel="stylesheet">
+<!-- Chartist -->
+<link rel="stylesheet" href="{{ url_for('static', filename='admin/plugins/chartist/css/chartist.min.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='admin/plugins/chartist-plugin-tooltips/css/chartist-plugin-tooltip.css') }}">
+<!-- Custom Stylesheet -->
+<link href="{{ url_for('static', filename='admin/css/style.css') }}" rel="stylesheet">
+<link href="{{ url_for('static', filename='admin/plugins/tables/css/datatable/dataTables.bootstrap4.min.css') }}" rel="stylesheet">
+
+<script src="https://code.jquery.com/jquery-3.6.3.js" integrity="sha256-nQLuAZGRRcILA+6dMBOvcRh5Pe310sBpanc6+QBmyVM="crossorigin="anonymous"></script>
+
+<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
+
+<!-- Add SweetAlert2 CSS and JS -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11.0.19/dist/sweetalert2.min.css">
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.0.19/dist/sweetalert2.all.min.js"></script>
+</head>
+<style>
+    .content-body { padding: 20px; }
+    h3 {
+        font-size: 24px;
+        font-weight: 600;
+        margin-bottom: 20px;
+        border-bottom: 2px solid #007bff;
+        padding-bottom: 10px;
+    }
+    
+    .container { max-width: 1200px; }
+    
+    .card {
+        border: none;
+        border-radius: 8px;
+        box-shadow: 0px 0px 10px rgba(0,0,0,0.1);
+        margin-bottom: 20px;
+    }
+    
+    .card-body { padding: 20px; }
+    
+    .card-title {
+        font-size: 18px;
+        font-weight: 500;
+        margin-bottom: 20px;
+    }
+    
+    .class-list {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+    }
+    
+    .class-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 15px;
+        margin-bottom: 20px;
+        border-bottom: 1px solid #ccc;
+        padding-bottom: 15px;
+        align-items: center;
+    }
+
+    .class-row h5 { margin-bottom: 10px; }
+
+    .class-item {
+        display: inline-block;
+        background-color: #007bff;
+        color: #ffffff;
+        border: none;
+        padding: 8px 15px;
+        border-radius: 5px;
+        text-align: center;
+        cursor: pointer;
+        font-size: 14px;
+        transition: background-color 0.3s ease;
+        margin-right: 10px;
+        margin-bottom: 10px;
+    }
+    
+    .class-item:hover { background-color: #0056b3; }
+    
+    .add-class-btn {
+        font-size: 14px;
+        padding: 8px 15px;
+        background-color: #28a745;
+        color: #0c2db1;
+        border: none;
+        border-radius: 5px;
+        cursor: pointer;
+        transition: background-color 0.3s ease;
+    }
+    
+    .add-class-btn:hover { background-color: #218838; }
+    
+    .modal {
+        display: none;
+        position: fixed;
+        z-index: 1000;
+        left: 0;
+        top: 0;
+        width: 100%;
+        height: 100%;
+        overflow: auto;
+        background-color: rgba(0, 0, 0, 0.5);
+        padding-top: 60px;
+    }
+    
+    .modal-content {
+        background-color: #fefefe;
+        margin: 5% auto;
+        padding: 30px;
+        border: none;
+        width: 90%;
+        max-width: 800px;
+        box-shadow: 0px 0px 20px rgba(0,0,0,0.2);
+        border-radius: 10px;
+    }
+    
+    .close {
+        color: #aaa;
+        float: right;
+        font-size: 28px;
+        font-weight: bold;
+        transition: color 0.3s ease;
+    }
+    
+    .close:hover,
+    .close:focus {
+        color: #000;
+        text-decoration: none;
+        cursor: pointer;
+    }
+    
+    .heading-container {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 20px;
+    }
+    
+    .heading-container h4 {
+        margin: 0;
+        font-size: 22px;
+        font-weight: 600;
+    }
+
+    .delete-icon {
+        color: #dc3545;
+        cursor: pointer;
+        float: right;
+        font-size: 20px;
+        margin-left: 10px;
+    }
+
+    #editDeleteClassModal .modal-content {
+        width: 95%;
+        max-width: 1000px;
+    }
+
+    #editDeleteClassModal .class-item {
+        background-color: #f8f9fa;
+        color: #333;
+        border: 1px solid #ddd;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 10px 15px;
+        margin-bottom: 10px;
+        font-size: 16px;
+    }
+
+    #editDeleteClassModal .class-item:hover {
+        background-color: #e9ecef;
+    }
+
+    .error {
+        color: #dc3545;
+        font-size: 12px;
+        margin-top: 5px;
+        display: none;
+    }
+</style>
+
+<body>
+
+    <!--*******************
+        Preloader start
+    ********************-->
+    <div id="preloader">
+        <div class="loader">
+            <svg class="circular" viewBox="25 25 50 50">
+                <circle class="path" cx="50" cy="50" r="20" fill="none" stroke-width="3" stroke-miterlimit="10" />
+            </svg>
+        </div>
+    </div>
+    <!--*******************
+        Preloader end
+    ********************-->
+
+    
+    <!--**********************************
+        Main wrapper start
+    ***********************************-->
+    <div id="main-wrapper">
+
+        
+       {% include 'admin/admin_header.html' %}
+
+     <!--**********************************
+    Content body start
+***********************************-->
+<div class="content-body">
+    <div class="container">
+        <!-- Flash Messages -->
+        <script>
+            // Handle Flask flash messages with SweetAlert
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        Swal.fire({
+                            title: '{{ category|title }}!',
+                            text: '{{ message }}',
+                            icon: '{{ "success" if category == "success" else "error" }}',
+                            confirmButtonText: 'OK'
+                        });
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+        </script>
+
+        <!-- Add Class and Edit/Delete Buttons -->
+        <div class="row mt-2">
+            <div class="col-12 text-right">
+                <button class="btn btn-secondary mr-2" onclick="document.getElementById('addClassModal').style.display='block'">Add Class</button>
+                <button class="btn btn-primary" onclick="openEditDeleteModal()">Edit/Delete Class</button>
+            </div>
+        </div>
+        
+        <h3 class="">Classes and Divisions</h3>
+        <!-- Display Classes and Divisions -->
+        <div class="row mt-4">
+            <div class="col-12">
+                <div class="d-flex align-items-center">
+                    <div class="card flex-fill">
+                        <div class="card-body">
+                            <div class="class-list" id="classListContainer">
+                                {% for class_name, divisions in grouped_classes.items() %}
+                                <div class="class-row" id="class-{{ class_name }}">
+                                    <h5 class="font-weight-bold">Class: {{ class_name }}</h5>
+                                    {% for division in divisions %}
+                                    <div class="class-item" id="class-{{ class_name }}-{{ division }}" onclick="window.location.href='{{ url_for('view_students_by_division', class_name=class_name, division=division) }}'">
+                                        Division: {{ division }}
+                                    </div>
+                                    {% endfor %}
+                                </div>
+                                {% endfor %}
+                            </div>
+                        </div>  
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- #/ container -->
+</div>
+
+<!-- Add Class Modal -->
+<div id="addClassModal" class="modal">
+    <div class="modal-content">
+        <span class="close" onclick="document.getElementById('addClassModal').style.display='none'">&times;</span>
+        <h4>Add New Class</h4>
+        <form id="addClassForm" action="{{ url_for('admin.new_class_byform') }}" method="post">  
+            <div class="form-group">
+                <label for="class">Class:</label>
+                <input type="text" id="class" name="class" class="form-control" required>
+                <span id="classError" class="error"></span>
+            </div>
+            <div class="form-group">
+                <label for="division">Division:</label>
+                <input type="text" id="division" name="division" class="form-control" required>
+                <span id="divisionError" class="error"></span>
+            </div>
+            <button type="submit" class="btn btn-primary" id="submitBtn" disabled>Add Class</button>
+        </form>
+    </div>
+</div>
+
+<!-- Edit/Delete Class Modal -->
+<div id="editDeleteClassModal" class="modal">
+    <div class="modal-content" style="width: 90%; max-width: 800px;">
+        <span class="close" onclick="document.getElementById('editDeleteClassModal').style.display='none'">&times;</span>
+        <h4>Edit/Delete Classes</h4>
+        <form id="deleteClassesForm" action="{{ url_for('admin.delete_multiple_classes') }}" method="post">
+            <div id="classList">
+                <!-- This will be populated dynamically -->
+            </div>
+            <button type="submit" class="btn btn-danger mt-3" id="deleteSelectedBtn" style="display: none;">Delete Selected</button>
+        </form>
+    </div>
+</div>
+
+<!-- Modal CSS -->
+<style>
+    .class-item-modal {
+        padding: 10px;
+        margin: 5px 0;
+        border: 1px solid #ddd;
+        border-radius: 5px;
+        cursor: pointer;
+    }
+    .class-item-modal.selected {
+        background-color: #007bff;
+        color: white;
+    }
+</style>
+
+<script>
+    // Function to open and populate the Edit/Delete modal
+    function openEditDeleteModal() {
+        var modal = document.getElementById('editDeleteClassModal');
+        var classList = document.getElementById('classList');
+        
+        // Clear previous content
+        classList.innerHTML = '';
+        
+        // Get all classes and sort them
+        var classes = [];
+        {% for class_name, divisions in grouped_classes.items() %}
+            {% for division in divisions %}
+                classes.push({
+                    class_name: '{{ class_name }}',
+                    division: '{{ division }}'
+                });
+            {% endfor %}
+        {% endfor %}
+        
+        // Sort classes numerically
+        classes.sort((a, b) => {
+            const numA = parseInt(a.class_name);
+            const numB = parseInt(b.class_name);
+            return numA - numB;
+        });
+        
+        // Create DOM elements in sorted order
+        classes.forEach(item => {
+            var classItem = document.createElement('div');
+            classItem.className = 'class-item-modal';
+            classItem.id = `modal-class-${item.class_name}-${item.division}`;
+            classItem.innerHTML = `${item.class_name} - ${item.division}`;
+            classItem.onclick = function() {
+                this.classList.toggle('selected');
+                updateDeleteButton();
+            };
+            classList.appendChild(classItem);
+        });
+        
+        modal.style.display = 'block';
+    }
+
+    // Function to update delete button visibility
+    function updateDeleteButton() {
+        var deleteBtn = document.getElementById('deleteSelectedBtn');
+        var selectedItems = document.querySelectorAll('.class-item-modal.selected');
+        deleteBtn.style.display = selectedItems.length > 0 ? 'block' : 'none';
+    }
+
+    // Get the edit/delete modal
+    var editDeleteModal = document.getElementById('editDeleteClassModal');
+
+    // When the user clicks anywhere outside of the modals, close them
+    window.onclick = function(event) {
+        if (event.target == editDeleteModal) {
+            editDeleteModal.style.display = "none";
+        }
+    }
+
+    // Form submission for deleting multiple classes
+    document.getElementById('deleteClassesForm').onsubmit = function(e) {
+        e.preventDefault();
+        var selectedItems = document.querySelectorAll('.class-item-modal.selected');
+        var classesToDelete = Array.from(selectedItems).map(item => {
+            var parts = item.id.replace('modal-class-', '').split('-');
+            return parts[0] + '|' + parts[1];
+        });
+        
+        if (classesToDelete.length === 0) {
+            Swal.fire({
+                title: 'Error!',
+                text: 'Please select at least one class to delete',
+                icon: 'error'
+            });
+            return;
+        }
+
+        Swal.fire({
+            title: 'Are you sure?',
+            text: 'You are about to delete the selected classes. This action cannot be undone!',
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#d33',
+            cancelButtonColor: '#3085d6',
+            confirmButtonText: 'Yes, delete them!',
+            cancelButtonText: 'Cancel'
+        }).then((result) => {
+            if (result.isConfirmed) {
+                var form = this;
+                classesToDelete.forEach(function(classInfo) {
+                    var input = document.createElement('input');
+                    input.type = 'hidden';
+                    input.name = 'classes_to_delete';
+                    input.value = classInfo;
+                    form.appendChild(input);
+                });
+                form.submit();
+            }
+        });
+    };
+
+    // Add these functions to your existing script section
+    function validateForm() {
+        const classInput = document.getElementById('class');
+        const divisionInput = document.getElementById('division');
+        const classError = document.getElementById('classError');
+        const divisionError = document.getElementById('divisionError');
+        const submitBtn = document.getElementById('submitBtn');
+        
+        let isValid = true;
+        
+        // Reset error messages
+        classError.style.display = 'none';
+        divisionError.style.display = 'none';
+        classError.textContent = '';
+        divisionError.textContent = '';
+        
+        // Validate class (as string but must be number 1-10)
+        const classValue = classInput.value.trim();
+        if (!classValue) {
+            classError.textContent = 'Class is required';
+            classError.style.display = 'block';
+            isValid = false;
+        } else if (!/^([1-9]|10)$/.test(classValue)) {
+            classError.textContent = 'Class must be a number between 1 and 10';
+            classError.style.display = 'block';
+            isValid = false;
+        }
+        
+        // Validate division (single uppercase letter)
+        const divisionValue = divisionInput.value.trim();
+        if (!divisionValue) {
+            divisionError.textContent = 'Division is required';
+            divisionError.style.display = 'block';
+            isValid = false;
+        } else if (!/^[A-Z]$/.test(divisionValue)) {
+            divisionError.textContent = 'Division must be a single uppercase letter';
+            divisionError.style.display = 'block';
+            isValid = false;
+        }
+        
+        // Enable/disable submit button
+        submitBtn.disabled = !isValid;
+        
+        return isValid;
+    }
+
+    // Add event listeners for real-time validation
+    document.getElementById('class').addEventListener('input', validateForm);
+    document.getElementById('division').addEventListener('input', validateForm);
+
+    // Update the form submission handler
+    document.getElementById('addClassForm').onsubmit = function(e) {
+        e.preventDefault();
+        
+        if (validateForm()) {
+            const formData = new FormData(this);
+            
+            fetch("{{ url_for('admin.new_class_byform') }}", {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    Swal.fire({
+                        title: 'Success!',
+                        text: data.message,
+                        icon: 'success'
+                    }).then((result) => {
+                        if (result.isConfirmed) {
+                            window.location.reload();
+                        }
+                    });
+                } else {
+                    // Show backend validation errors in spans
+                    if (data.message.includes('Class')) {
+                        document.getElementById('classError').textContent = data.message;
+                        document.getElementById('classError').style.display = 'block';
+                    } else if (data.message.includes('Division')) {
+                        document.getElementById('divisionError').textContent = data.message;
+                        document.getElementById('divisionError').style.display = 'block';
+                    } else {
+                        // For other errors, use SweetAlert
+                        Swal.fire({
+                            title: 'Error!',
+                            text: data.message,
+                            icon: 'error'
+                        });
+                    }
+                }
+            })
+            .catch(error => {
+                Swal.fire({
+                    title: 'Error!',
+                    text: 'An unexpected error occurred',
+                    icon: 'error'
+                });
+            });
+        }
+    };
+
+    // Modify the class display order
+    function sortClasses() {
+        const container = document.getElementById('classListContainer');
+        const classRows = Array.from(container.getElementsByClassName('class-row'));
+        
+        classRows.sort((a, b) => {
+            const classA = parseInt(a.id.replace('class-', ''));
+            const classB = parseInt(b.id.replace('class-', ''));
+            
+            // Special handling for class 10
+            if (classA === 10) return 1;
+            if (classB === 10) return -1;
+            
+            return classA - classB;
+        });
+        
+        // Reappend in sorted order
+        classRows.forEach(row => container.appendChild(row));
+    }
+
+    // Call sortClasses when the page loads
+    document.addEventListener('DOMContentLoaded', sortClasses);
+
+    // Add this function for showing alerts
+    function showAlert(title, message, icon = 'info') {
+        Swal.fire({
+            title: title,
+            text: message,
+            icon: icon, // 'success', 'error', 'warning', 'info', 'question'
+            confirmButtonText: 'OK'
+        });
+    }
+
+    // Modal close handlers
+    function closeModal(modalId) {
+        Swal.fire({
+            title: 'Close',
+            text: 'Are you sure you want to close? Any unsaved changes will be lost.',
+            icon: 'question',
+            showCancelButton: true,
+            confirmButtonText: 'Yes, close',
+            cancelButtonText: 'No, stay'
+        }).then((result) => {
+            if (result.isConfirmed) {
+                document.getElementById(modalId).style.display = 'none';
+            }
+        });
+    }
+
+    // Update the close button handlers
+    document.querySelectorAll('.close').forEach(closeBtn => {
+        closeBtn.onclick = function() {
+            closeModal(this.closest('.modal').id);
+        }
+    });
+
+    // Update the window click handler
+    window.onclick = function(event) {
+        if (event.target.classList.contains('modal')) {
+            closeModal(event.target.id);
+        }
+    };
+
+    // Add this for successful operations
+    function showSuccess(message) {
+        Swal.fire({
+            title: 'Success!',
+            text: message,
+            icon: 'success',
+            timer: 2000,
+            showConfirmButton: false
+        }).then(() => {
+            window.location.reload();
+        });
+    }
+
+    // Add this for errors
+    function showError(message) {
+        Swal.fire({
+            title: 'Error!',
+            text: message,
+            icon: 'error'
+        });
+    }
+</script>
+<!--**********************************
+    Content body end
+***********************************-->
+
+        
+        
+        <!--**********************************
+            Footer start
+        ***********************************-->
+        <div class="footer">
+            <div class="copyright">
+                <p></p>
+            </div>
+        </div>
+        <!--**********************************
+            Footer end
+        ***********************************-->
+        </div>
+        <!--**********************************
+            Main wrapper end
+        ***********************************-->
+        
+        <!--**********************************
+            Scripts
+        ***********************************-->
+        <script src="{{ url_for('static', filename='admin/plugins/common/common.min.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/js/custom.min.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/js/settings.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/js/gleek.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/js/styleSwitcher.js') }}"></script>
+        
+        <!-- Chartjs -->
+        <script src="{{ url_for('static', filename='admin/plugins/chart.js/Chart.bundle.min.js') }}"></script>
+        <!-- Circle progress -->
+        <script src="{{ url_for('static', filename='admin/plugins/circle-progress/circle-progress.min.js') }}"></script>
+        <!-- Datamap -->
+        <script src="{{ url_for('static', filename='admin/plugins/d3v3/index.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/plugins/topojson/topojson.min.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/plugins/datamaps/datamaps.world.min.js') }}"></script>
+        <!-- Morrisjs -->
+        <script src="{{ url_for('static', filename='admin/plugins/raphael/raphael.min.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/plugins/morris/morris.min.js') }}"></script>
+        <!-- Pignose Calendar -->
+        <script src="{{ url_for('static', filename='admin/plugins/moment/moment.min.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/plugins/pg-calendar/js/pignose.calendar.min.js') }}"></script>
+        <!-- ChartistJS -->
+        <script src="{{ url_for('static', filename='admin/plugins/chartist/js/chartist.min.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/plugins/chartist-plugin-tooltips/js/chartist-plugin-tooltip.min.js') }}"></script>
+        
+        <script src="{{ url_for('static', filename='admin/js/dashboard/dashboard-1.js') }}"></script>
+        
+        <script src="{{ url_for('static', filename='admin/plugins/tables/js/jquery.dataTables.min.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/plugins/tables/js/datatable/dataTables.bootstrap4.min.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/plugins/tables/js/datatable-init/datatable-basic.min.js') }}"></script>
+
+</body>
+
+</html>

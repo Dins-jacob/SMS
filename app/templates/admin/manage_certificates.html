@@ -1,0 +1,925 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <link rel="icon" type="image/png" href="{{ url_for('static', filename='images/icon.png') }}">
+    <!-- theme meta -->
+    <meta name="theme-name" content="quixlab" />
+  
+    <title>Scholarch - Manage Certificates</title>
+    <!-- Favicon icon -->
+    <link rel="icon" type="image/png" sizes="16x16" href="{{ url_for('static', filename='static/admin/images/favicon.png') }}">
+    <!-- Pignose Calendar -->
+    <link href="{{ url_for('static', filename='static/admin/plugins/pg-calendar/css/pignose.calendar.min.css') }}" rel="stylesheet">
+    <!-- Chartist -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='admin/plugins/chartist/css/chartist.min.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='admin/plugins/chartist-plugin-tooltips/css/chartist-plugin-tooltip.css') }}">
+    <!-- Custom Stylesheet -->
+    <link href="{{ url_for('static', filename='admin/css/style.css') }}" rel="stylesheet">
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css">
+
+    <style>
+        .badge {
+            padding: 8px 12px;
+            border-radius: 4px;
+            font-weight: 500;
+        }
+        .badge-primary {
+            background-color: #7571f9;
+            color: white;
+        }
+        .badge-success {
+            background-color: #6fd96f;
+            color: white;
+        }
+        .badge-info {
+            background-color: #5bc0de;
+            color: white;
+        }
+        .badge-warning {
+            background-color: #f0ad4e;
+            color: white;
+        }
+        .table td.description-cell {
+            max-width: 300px;
+            white-space: normal;
+            word-wrap: break-word;
+        }
+        .action-buttons .btn {
+            margin-bottom: 5px;
+        }
+        .category-item {
+            display: flex;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        .category-item input {
+            flex: 1;
+            margin-right: 10px;
+        }
+        .btn-remove-category {
+            color: #dc3545;
+            cursor: pointer;
+        }
+        .add-category-btn {
+            display: flex;
+            align-items: center;
+            color: #7571f9;
+            cursor: pointer;
+            font-weight: 500;
+        }
+        .add-category-btn i {
+            margin-right: 5px;
+        }
+        .end-date-display {
+            padding: 10px;
+            background-color: #f8f9fa;
+            border-radius: 4px;
+            margin-top: 10px;
+            font-weight: 500;
+        }
+    </style>
+
+</head>
+
+<body>
+
+    <!--*******************
+        Preloader start
+    ********************-->
+    <div id="preloader">
+        <div class="loader">
+            <svg class="circular" viewBox="25 25 50 50">
+                <circle class="path" cx="50" cy="50" r="20" fill="none" stroke-width="3" stroke-miterlimit="10" />
+            </svg>
+        </div>
+    </div>
+    <!--*******************
+        Preloader end
+    ********************-->
+
+    
+    <!--**********************************
+        Main wrapper start
+    ***********************************-->
+    <div id="main-wrapper">
+
+        
+       {% include 'admin/admin_header.html' %}
+
+       <!--**********************************
+            Content body start
+        ***********************************-->
+        <div class="content-body">
+            <div class="container-fluid">
+                <div class="row page-titles mx-0">
+                    <div class="col-sm-6 p-md-0">
+                        <div class="welcome-text">
+                            <h4>Manage Certificates</h4>
+                        </div>
+                    </div>
+                </div>
+        
+                <div class="row">
+                    <div class="col-12">
+                        <div class="card">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between mb-3">
+                                    <button class="btn btn-primary" data-toggle="modal" data-target="#createCertificateModal">Create Certificate Event</button>
+                                    <div>
+                                        <select id="sortSelect" class="form-control d-inline-block w-auto mr-2">
+                                            <option value="latest">Latest</option>
+                                            <option value="oldest">Oldest</option>
+                                        </select>
+                                        <input type="text" id="searchInput" class="form-control d-inline-block w-auto" placeholder="Search certificate events...">
+                                    </div>
+                                </div>
+                                <div class="table-responsive">
+                                    <table class="table table-striped table-bordered">
+                                        <thead>
+                                            <tr>
+                                                <th>Event Name</th>
+                                                <th>Start Date</th>
+                                                <th>End Date</th>
+                                                <th>Participants</th>
+                                                <th>Categories</th>
+                                                <th>Status</th>
+                                                <th>Actions</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="certificateTableBody">
+                                            <!-- Certificate events will be dynamically inserted here -->
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Create Certificate Event Modal -->
+        <div class="modal fade" id="createCertificateModal" tabindex="-1" role="dialog" aria-hidden="true">
+            <div class="modal-dialog modal-lg" role="document">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title">Create Certificate Event</h5>
+                        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                            <span aria-hidden="true">&times;</span>
+                        </button>
+                    </div>
+                    <div class="modal-body">
+                        <form id="createCertificateForm">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label for="eventName">Event Name</label>
+                                        <input type="text" class="form-control" id="eventName" required minlength="3" maxlength="100">
+                                        <span class="text-danger validation-message" id="eventNameError"></span>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label for="startDate">Start Date</label>
+                                        <input type="date" class="form-control" id="startDate" required>
+                                        <span class="text-danger validation-message" id="startDateError"></span>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label for="numberOfDays">Number of Days</label>
+                                        <input type="number" class="form-control" id="numberOfDays" min="1" required>
+                                        <span class="text-danger validation-message" id="numberOfDaysError"></span>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label>End Date</label>
+                                        <div class="end-date-display" id="endDateDisplay">
+                                            Select start date and number of days
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="participants">Number of Participants</label>
+                                <input type="number" class="form-control" id="participants" min="1" required>
+                                <span class="text-danger validation-message" id="participantsError"></span>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label>Categories</label>
+                                <div id="categoriesContainer">
+                                    <div class="category-item">
+                                        <input type="text" class="form-control" name="categories[]" placeholder="Enter category name" required>
+                                        <button type="button" class="btn btn-sm btn-remove-category" disabled style="visibility: hidden;">
+                                            <i class="fa fa-times"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                                <div class="add-category-btn mt-2" id="addCategoryBtn">
+                                    <i class="fa fa-plus-circle"></i> Add Category
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+                        <button type="button" class="btn btn-primary" id="createCertificateBtn">Create Certificate Event</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- View Certificate Event Modal -->
+        <div class="modal fade" id="viewCertificateModal" tabindex="-1" role="dialog" aria-hidden="true">
+            <div class="modal-dialog modal-lg" role="document">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="viewEventTitle">Certificate Event Details</h5>
+                        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                            <span aria-hidden="true">&times;</span>
+                        </button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <p><strong>Event Name:</strong> <span id="viewEventName"></span></p>
+                                <p><strong>Start Date:</strong> <span id="viewStartDate"></span></p>
+                                <p><strong>End Date:</strong> <span id="viewEndDate"></span></p>
+                            </div>
+                            <div class="col-md-6">
+                                <p><strong>Number of Days:</strong> <span id="viewDays"></span></p>
+                                <p><strong>Participants:</strong> <span id="viewParticipants"></span></p>
+                                <p><strong>Status:</strong> <span id="viewStatus"></span></p>
+                            </div>
+                        </div>
+                        <div class="row mt-3">
+                            <div class="col-12">
+                                <h6>Categories:</h6>
+                                <ul id="viewCategories" class="list-group">
+                                    <!-- Categories will be listed here -->
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Edit Certificate Event Modal -->
+        <div class="modal fade" id="editCertificateModal" tabindex="-1" role="dialog" aria-hidden="true">
+            <div class="modal-dialog modal-lg" role="document">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title">Edit Certificate Event</h5>
+                        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                            <span aria-hidden="true">&times;</span>
+                        </button>
+                    </div>
+                    <div class="modal-body">
+                        <form id="editCertificateForm">
+                            <input type="hidden" id="editEventId">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label for="editEventName">Event Name</label>
+                                        <input type="text" class="form-control" id="editEventName" required minlength="3" maxlength="100">
+                                        <span class="text-danger validation-message" id="editEventNameError"></span>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label for="editStartDate">Start Date</label>
+                                        <input type="date" class="form-control" id="editStartDate" required>
+                                        <span class="text-danger validation-message" id="editStartDateError"></span>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label for="editNumberOfDays">Number of Days</label>
+                                        <input type="number" class="form-control" id="editNumberOfDays" min="1" required>
+                                        <span class="text-danger validation-message" id="editNumberOfDaysError"></span>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label>End Date</label>
+                                        <div class="end-date-display" id="editEndDateDisplay">
+                                            Select start date and number of days
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="editParticipants">Number of Participants</label>
+                                <input type="number" class="form-control" id="editParticipants" min="1" required>
+                                <span class="text-danger validation-message" id="editParticipantsError"></span>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label>Categories</label>
+                                <div id="editCategoriesContainer">
+                                    <!-- Categories will be added dynamically -->
+                                </div>
+                                <div class="add-category-btn mt-2" id="editAddCategoryBtn">
+                                    <i class="fa fa-plus-circle"></i> Add Category
+                                </div>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="editStatus">Status</label>
+                                <select class="form-control" id="editStatus">
+                                    <option value="Active">Active</option>
+                                    <option value="Completed">Completed</option>
+                                    <option value="Cancelled">Cancelled</option>
+                                </select>
+                            </div>
+                        </form>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+                        <button type="button" class="btn btn-primary" id="updateCertificateBtn">Update Certificate Event</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+      
+      
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.29.1/moment.min.js"></script>
+        <script src="https://cdn.jsdelivr.net/npm/sweetalert2@10"></script>
+       
+        <script>
+            $(document).ready(function() {
+                let certificateEvents = [];
+        
+                // Initialize datepickers
+                const currentDate = new Date().toISOString().split('T')[0];
+                $('#startDate').attr('min', currentDate);
+                
+                // Calculate end date when start date or number of days changes
+                function calculateEndDate() {
+                    const startDate = $('#startDate').val();
+                    const days = parseInt($('#numberOfDays').val()) || 0;
+                    
+                    if (startDate && days > 0) {
+                        const endDate = moment(startDate).add(days - 1, 'days').format('YYYY-MM-DD');
+                        $('#endDateDisplay').text(endDate);
+                    } else {
+                        $('#endDateDisplay').text('Select start date and number of days');
+                    }
+                }
+                
+                $('#startDate, #numberOfDays').on('change input', calculateEndDate);
+                
+                // Add category button
+                $('#addCategoryBtn').click(function() {
+                    const categoriesContainer = $('#categoriesContainer');
+                    const newCategory = $(`
+                        <div class="category-item">
+                            <input type="text" class="form-control" name="categories[]" placeholder="Enter category name" required>
+                            <button type="button" class="btn btn-sm btn-remove-category">
+                                <i class="fa fa-times"></i>
+                            </button>
+                        </div>
+                    `);
+                    
+                    categoriesContainer.append(newCategory);
+                    
+                    // Enable first category removal if we have more than one
+                    if (categoriesContainer.children().length > 1) {
+                        categoriesContainer.find('.btn-remove-category').first().prop('disabled', false).css('visibility', 'visible');
+                    }
+                });
+                
+                // Remove category button
+                $(document).on('click', '.btn-remove-category', function() {
+                    $(this).closest('.category-item').remove();
+                    
+                    // Disable first category removal if only one remains
+                    const categoriesContainer = $('#categoriesContainer');
+                    if (categoriesContainer.children().length === 1) {
+                        categoriesContainer.find('.btn-remove-category').first().prop('disabled', true).css('visibility', 'hidden');
+                    }
+                });
+                
+                // Fetch certificate events
+                function fetchCertificateEvents() {
+                    $.ajax({
+                        url: '/get_certificate_events',
+                        type: 'GET',
+                        success: function(response) {
+                            certificateEvents = response;
+                            renderCertificateEvents();
+                        },
+                        error: function(error) {
+                            console.error('Error fetching certificate events:', error);
+                            // Show error message
+                            Swal.fire('Error', 'Failed to fetch certificate events', 'error');
+                            certificateEvents = [];
+                            renderCertificateEvents();
+                        }
+                    });
+                }
+                
+                // Render certificate events
+                function renderCertificateEvents(filteredEvents) {
+                    const tableBody = $('#certificateTableBody');
+                    tableBody.empty();
+                    
+                    const eventsToRender = filteredEvents || certificateEvents;
+                    
+                    if (eventsToRender.length === 0) {
+                        tableBody.append(`
+                            <tr>
+                                <td colspan="7" class="text-center">No certificate events found</td>
+                            </tr>
+                        `);
+                        return;
+                    }
+                    
+                    eventsToRender.forEach(event => {
+                        const categoriesText = event.categories.length > 2 
+                            ? `${event.categories.slice(0, 2).join(', ')} +${event.categories.length - 2} more` 
+                            : event.categories.join(', ');
+                        
+                        const statusClass = event.status === 'Active' 
+                            ? 'badge-primary' 
+                            : event.status === 'Completed' 
+                                ? 'badge-success' 
+                                : 'badge-info';
+                        
+                        tableBody.append(`
+                            <tr>
+                                <td>${event.name}</td>
+                                <td>${event.startDate}</td>
+                                <td>${event.endDate}</td>
+                                <td>${event.participants}</td>
+                                <td title="${event.categories.join(', ')}">${categoriesText}</td>
+                                <td><span class="badge ${statusClass}">${event.status}</span></td>
+                                <td>
+                                    <div class="action-buttons">
+                                       <button class="btn btn-sm btn-info view-certificate" data-id="${event.id}">
+                                         <i class="fa fa-eye"></i>
+                                      </button>
+                                        <button class="btn btn-sm btn-warning edit-certificate" data-id="${event.id}">
+                                            <i class="fa fa-edit"></i>
+                                        </button>
+                                        <button class="btn btn-sm btn-danger delete-certificate" data-id="${event.id}">
+                                            <i class="fa fa-trash"></i>
+                                        </button>
+                                        <button class="btn btn-sm btn-primary manage-participants" data-id="${event.id}">
+                                            <i class="fa fa-users"></i> Manage Participants
+                                        </button>
+                                        <button class="btn btn-sm btn-success manage-certificates" data-id="${event.id}">
+                                            <i class="fa fa-certificate"></i> Manage Certificates
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                        `);
+                    });
+                    
+                    // Attach delete event handler
+                    $('.delete-certificate').on('click', function() {
+                        const eventId = $(this).data('id');
+                        deleteCertificateEvent(eventId);
+                    });
+                }
+                
+                // Create certificate event
+                $('#createCertificateBtn').click(function() {
+                    const eventName = $('#eventName').val();
+                    const startDate = $('#startDate').val();
+                    const numberOfDays = $('#numberOfDays').val();
+                    const participants = $('#participants').val();
+                    
+                    // Get all categories
+                    const categories = [];
+                    $('input[name="categories[]"]').each(function() {
+                        const category = $(this).val().trim();
+                        if (category) {
+                            categories.push(category);
+                        }
+                    });
+                    
+                    // Validate form
+                    let isValid = true;
+                    
+                    if (!eventName) {
+                        $('#eventNameError').text('Event name is required');
+                        isValid = false;
+                    } else {
+                        $('#eventNameError').text('');
+                    }
+                    
+                    if (!startDate) {
+                        $('#startDateError').text('Start date is required');
+                        isValid = false;
+                    } else {
+                        $('#startDateError').text('');
+                    }
+                    
+                    if (!numberOfDays || numberOfDays < 1) {
+                        $('#numberOfDaysError').text('Number of days must be at least 1');
+                        isValid = false;
+                    } else {
+                        $('#numberOfDaysError').text('');
+                    }
+                    
+                    if (!participants || participants < 1) {
+                        $('#participantsError').text('Number of participants must be at least 1');
+                        isValid = false;
+                    } else {
+                        $('#participantsError').text('');
+                    }
+                    
+                    if (categories.length === 0) {
+                        isValid = false;
+                        Swal.fire('Error', 'At least one category is required', 'error');
+                    }
+                    
+                    if (isValid) {
+                        const endDate = moment(startDate).add(numberOfDays - 1, 'days').format('YYYY-MM-DD');
+                        
+                        const formData = new FormData();
+                        formData.append('name', eventName);
+                        formData.append('startDate', startDate);
+                        formData.append('endDate', endDate);
+                        formData.append('days', numberOfDays);
+                        formData.append('participants', participants);
+                        
+                        // Append categories
+                        categories.forEach(category => {
+                            formData.append('categories[]', category);
+                        });
+                        
+                        // Send data to server
+                        $.ajax({
+                            url: '/create_certificate_event',
+                            type: 'POST',
+                            data: formData,
+                            processData: false,
+                            contentType: false,
+                            success: function(response) {
+                                if (response.success) {
+                                    $('#createCertificateModal').modal('hide');
+                                    $('#createCertificateForm')[0].reset();
+                                    $('#endDateDisplay').text('Select start date and number of days');
+                                    $('#categoriesContainer').html(`
+                                        <div class="category-item">
+                                            <input type="text" class="form-control" name="categories[]" placeholder="Enter category name" required>
+                                            <button type="button" class="btn btn-sm btn-remove-category" disabled style="visibility: hidden;">
+                                                <i class="fa fa-times"></i>
+                                            </button>
+                                        </div>
+                                    `);
+                                    
+                                    Swal.fire('Success', 'Certificate event created successfully', 'success');
+                                    fetchCertificateEvents(); // Refresh the events list
+                                } else {
+                                    Swal.fire('Error', response.message || 'Failed to create certificate event', 'error');
+                                }
+                            },
+                            error: function(error) {
+                                console.error('Error creating certificate event:', error);
+                                Swal.fire('Error', 'Failed to create certificate event', 'error');
+                            }
+                        });
+                    }
+                });
+                
+                // Edit certificate event
+                $(document).on('click', '.edit-certificate', function() {
+                    const eventId = $(this).data('id');
+                    const event = certificateEvents.find(e => e.id === eventId);
+                    
+                    if (event) {
+                        // Populate edit form
+                        $('#editEventId').val(event.id);
+                        $('#editEventName').val(event.name);
+                        $('#editStartDate').val(event.startDate);
+                        $('#editNumberOfDays').val(event.days);
+                        $('#editParticipants').val(event.participants);
+                        $('#editEndDateDisplay').text(event.endDate);
+                        $('#editStatus').val(event.status);
+                        
+                        // Populate categories
+                        const editCategoriesContainer = $('#editCategoriesContainer');
+                        editCategoriesContainer.empty();
+                        
+                        event.categories.forEach((category, index) => {
+                            const isRemovable = event.categories.length > 1;
+                            editCategoriesContainer.append(`
+                                <div class="category-item">
+                                    <input type="text" class="form-control" name="edit_categories[]" placeholder="Enter category name" required value="${category}">
+                                    <button type="button" class="btn btn-sm btn-remove-category" ${!isRemovable ? 'disabled style="visibility: hidden;"' : ''}>
+                                        <i class="fa fa-times"></i>
+                                    </button>
+                                </div>
+                            `);
+                        });
+                        
+                        $('#editCertificateModal').modal('show');
+                    }
+                });
+                
+                // Add category button for edit form
+                $('#editAddCategoryBtn').click(function() {
+                    const categoriesContainer = $('#editCategoriesContainer');
+                    const newCategory = $(`
+                        <div class="category-item">
+                            <input type="text" class="form-control" name="edit_categories[]" placeholder="Enter category name" required>
+                            <button type="button" class="btn btn-sm btn-remove-category">
+                                <i class="fa fa-times"></i>
+                            </button>
+                        </div>
+                    `);
+                    
+                    categoriesContainer.append(newCategory);
+                    
+                    // Enable first category removal if we have more than one
+                    if (categoriesContainer.children().length > 1) {
+                        categoriesContainer.find('.btn-remove-category').first().prop('disabled', false).css('visibility', 'visible');
+                    }
+                });
+                
+                // Calculate end date for edit form
+                function calculateEditEndDate() {
+                    const startDate = $('#editStartDate').val();
+                    const days = parseInt($('#editNumberOfDays').val()) || 0;
+                    
+                    if (startDate && days > 0) {
+                        const endDate = moment(startDate).add(days - 1, 'days').format('YYYY-MM-DD');
+                        $('#editEndDateDisplay').text(endDate);
+                    } else {
+                        $('#editEndDateDisplay').text('Select start date and number of days');
+                    }
+                }
+                
+                $('#editStartDate, #editNumberOfDays').on('change input', calculateEditEndDate);
+                
+                // Update certificate event
+                $('#updateCertificateBtn').click(function() {
+                    const eventId = $('#editEventId').val();
+                    const eventName = $('#editEventName').val();
+                    const startDate = $('#editStartDate').val();
+                    const numberOfDays = $('#editNumberOfDays').val();
+                    const participants = $('#editParticipants').val();
+                    const status = $('#editStatus').val();
+                    
+                    // Get all categories
+                    const categories = [];
+                    $('input[name="edit_categories[]"]').each(function() {
+                        const category = $(this).val().trim();
+                        if (category) {
+                            categories.push(category);
+                        }
+                    });
+                    
+                    // Validate form
+                    let isValid = true;
+                    
+                    if (!eventName) {
+                        $('#editEventNameError').text('Event name is required');
+                        isValid = false;
+                    } else {
+                        $('#editEventNameError').text('');
+                    }
+                    
+                    if (!startDate) {
+                        $('#editStartDateError').text('Start date is required');
+                        isValid = false;
+                    } else {
+                        $('#editStartDateError').text('');
+                    }
+                    
+                    if (!numberOfDays || numberOfDays < 1) {
+                        $('#editNumberOfDaysError').text('Number of days must be at least 1');
+                        isValid = false;
+                    } else {
+                        $('#editNumberOfDaysError').text('');
+                    }
+                    
+                    if (!participants || participants < 1) {
+                        $('#editParticipantsError').text('Number of participants must be at least 1');
+                        isValid = false;
+                    } else {
+                        $('#editParticipantsError').text('');
+                    }
+                    
+                    if (categories.length === 0) {
+                        isValid = false;
+                        Swal.fire('Error', 'At least one category is required', 'error');
+                    }
+                    
+                    if (isValid) {
+                        const endDate = moment(startDate).add(numberOfDays - 1, 'days').format('YYYY-MM-DD');
+                        
+                        const formData = new FormData();
+                        formData.append('id', eventId);
+                        formData.append('name', eventName);
+                        formData.append('startDate', startDate);
+                        formData.append('endDate', endDate);
+                        formData.append('days', numberOfDays);
+                        formData.append('participants', participants);
+                        formData.append('status', status);
+                        
+                        // Append categories
+                        categories.forEach(category => {
+                            formData.append('categories[]', category);
+                        });
+                        
+                        // Send data to server
+                        $.ajax({
+                            url: '/update_certificate_event',
+                            type: 'POST',
+                            data: formData,
+                            processData: false,
+                            contentType: false,
+                            success: function(response) {
+                                if (response.success) {
+                                    $('#editCertificateModal').modal('hide');
+                                    Swal.fire('Success', 'Certificate event updated successfully', 'success');
+                                    fetchCertificateEvents(); // Refresh the events list
+                                } else {
+                                    Swal.fire('Error', response.message || 'Failed to update certificate event', 'error');
+                                }
+                            },
+                            error: function(error) {
+                                console.error('Error updating certificate event:', error);
+                                Swal.fire('Error', 'Failed to update certificate event', 'error');
+                            }
+                        });
+                    }
+                });
+
+                // Delete certificate event function
+                function deleteCertificateEvent(eventId) {
+                    Swal.fire({
+                        title: 'Are you sure?',
+                        text: "You won't be able to revert this!",
+                        icon: 'warning',
+                        showCancelButton: true,
+                        confirmButtonColor: '#3085d6',
+                        cancelButtonColor: '#d33',
+                        confirmButtonText: 'Yes, delete it!'
+                    }).then((result) => {
+                        if (result.isConfirmed) {
+                            // Send delete request
+                            $.ajax({
+                                url: '/delete_certificate_event',
+                                type: 'POST',
+                                data: { id: eventId },
+                                success: function(response) {
+                                    if (response.success) {
+                                        Swal.fire('Deleted!', 'Certificate event has been deleted.', 'success');
+                                        fetchCertificateEvents(); // Refresh the events list
+                                    } else {
+                                        Swal.fire('Error', response.message || 'Failed to delete certificate event', 'error');
+                                    }
+                                },
+                                error: function(error) {
+                                    console.error('Error deleting certificate event:', error);
+                                    Swal.fire('Error', 'Failed to delete certificate event', 'error');
+                                }
+                            });
+                        }
+                    });
+                }
+                
+                // View certificate event
+                $(document).on('click', '.view-certificate', function() {
+                    const eventId = $(this).data('id');
+                    const event = certificateEvents.find(e => e.id === eventId);
+                    
+                    if (event) {
+                        $('#viewEventName').text(event.name);
+                        $('#viewStartDate').text(event.startDate);
+                        $('#viewEndDate').text(event.endDate);
+                        $('#viewDays').text(event.days);
+                        $('#viewParticipants').text(event.participants);
+                        $('#viewStatus').html(`<span class="badge ${
+                            event.status === 'Active' ? 'badge-primary' : 
+                            event.status === 'Completed' ? 'badge-success' : 'badge-info'
+                        }">${event.status}</span>`);
+                        
+                        // Display categories
+                        const categoriesList = $('#viewCategories');
+                        categoriesList.empty();
+                        
+                        event.categories.forEach(category => {
+                            categoriesList.append(`<li class="list-group-item">${category}</li>`);
+                        });
+                        
+                        $('#viewCertificateModal').modal('show');
+                    }
+                });
+                
+                // Manage participants button
+                $(document).on('click', '.manage-participants', function() {
+                    const eventId = $(this).data('id');
+                    window.location.href = `/manage_certificate_participants/${eventId}`;
+                });
+                
+                // Manage certificates button
+                $(document).on('click', '.manage-certificates', function() {
+                    const eventId = $(this).data('id');
+                    window.location.href = `/manage_certificate_template/${eventId}`;
+                });
+                
+                // Search functionality
+                $('#searchInput').on('input', function() {
+                    const searchTerm = $(this).val().toLowerCase();
+                    const filteredEvents = certificateEvents.filter(event => 
+                        event.name.toLowerCase().includes(searchTerm) ||
+                        event.categories.some(cat => cat.toLowerCase().includes(searchTerm)) ||
+                        event.status.toLowerCase().includes(searchTerm)
+                    );
+                    
+                    renderCertificateEvents(filteredEvents);
+                });
+                
+                // Sorting functionality
+                $('#sortSelect').change(function() {
+                    const sortOrder = $(this).val();
+                    const sortedEvents = [...certificateEvents].sort((a, b) => {
+                        const dateA = new Date(a.startDate);
+                        const dateB = new Date(b.startDate);
+                        return sortOrder === 'latest' ? dateB - dateA : dateA - dateB;
+                    });
+                    
+                    renderCertificateEvents(sortedEvents);
+                });
+                
+                // Initial fetch of certificate events
+                fetchCertificateEvents();
+            });
+        </script>    
+        <!--**********************************
+            Content body end
+        ***********************************-->
+        
+        <!--**********************************
+            Footer start
+        ***********************************-->
+        <div class="footer">
+            <div class="copyright">
+                <p></p>
+            </div>
+        </div>
+        <!--**********************************
+            Footer end
+        ***********************************-->
+        </div>
+        <!--**********************************
+            Main wrapper end
+        ***********************************-->
+        
+        <!--**********************************
+            Scripts
+        ***********************************-->
+        <script src="{{ url_for('static', filename='admin/plugins/common/common.min.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/js/custom.min.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/js/settings.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/js/gleek.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/js/styleSwitcher.js') }}"></script>
+        
+        <script src="{{ url_for('static', filename='admin/plugins/jqueryui/js/jquery-ui.min.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/plugins/moment/moment.min.js') }}"></script>
+
+        
+        <!-- Chartjs -->
+        <script src="{{ url_for('static', filename='admin/plugins/chart.js/Chart.bundle.min.js') }}"></script>
+        <!-- Circle progress -->
+        <script src="{{ url_for('static', filename='admin/plugins/circle-progress/circle-progress.min.js') }}"></script>
+        <!-- Datamap -->
+        <script src="{{ url_for('static', filename='admin/plugins/d3v3/index.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/plugins/topojson/topojson.min.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/plugins/datamaps/datamaps.world.min.js') }}"></script>
+        <!-- Morrisjs -->
+        <script src="{{ url_for('static', filename='admin/plugins/raphael/raphael.min.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/plugins/morris/morris.min.js') }}"></script>
+        <!-- ChartistJS -->
+        <script src="{{ url_for('static', filename='admin/plugins/chartist/js/chartist.min.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/plugins/chartist-plugin-tooltips/js/chartist-plugin-tooltip.min.js') }}"></script>
+        
+        <script src="{{ url_for('static', filename='admin/js/dashboard/dashboard-1.js') }}"></script>
+</body>
+</html>

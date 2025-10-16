@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    
+    <!-- theme meta -->
+    <meta name="theme-name" content="quixlab" />
+  
+    <title>Scholarch</title>
+ <!-- Favicon icon -->
+<link rel="icon" type="image/png" sizes="16x16" href="{{ url_for('static', filename='static/admin/images/favicon.png') }}">
+<!-- Pignose Calendar -->
+<link href="{{ url_for('static', filename='static/admin/plugins/pg-calendar/css/pignose.calendar.min.css') }}" rel="stylesheet">
+<!-- Chartist -->
+<link rel="stylesheet" href="{{ url_for('static', filename='admin/plugins/chartist/css/chartist.min.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='admin/plugins/chartist-plugin-tooltips/css/chartist-plugin-tooltip.css') }}">
+<!-- Custom Stylesheet -->
+<link href="{{ url_for('static', filename='admin/css/style.css') }}" rel="stylesheet">
+<!-- Add this line in the <head> section -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-datepicker/1.9.0/css/bootstrap-datepicker.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+
+</head>
+
+<style>
+    .status-badge {
+        display: inline-block;
+        padding: 6px 12px;
+        font-size: 11px;
+        font-weight: bold;
+        text-align: center;
+        white-space: nowrap;
+        vertical-align: baseline;
+        border-radius: 20px;
+        text-transform: uppercase;
+    }
+
+    .status-open {
+        color: #155724;
+        background-color: #d4edda;
+        border: 1px solid #c3e6cb;
+    }
+
+    .status-closed {
+        color: #b30012;
+        background-color: #f8d7da;
+        border: 1px solid #f5c6cb;
+    }
+    .error {
+        color: red;
+        font-size: 0.875em;
+    }
+    /* Container for profile picture and edit icon */
+.profile-pic-container {
+    position: relative; /* Relative positioning for absolute positioning of the icon */
+    display: inline-block; /* Ensures the container fits around the profile picture */
+}
+
+/* Profile picture styling */
+.profile-pic {
+    display: block; /* Ensures the image takes up space in its container */
+    width: 80px; /* Fixed width */
+    height: 80px; /* Fixed height */
+    object-fit: cover; /* Ensures the image covers the container without stretching */
+    border-radius: 50%; /* Makes the image circular */
+}
+
+/* Edit icon styling */
+.edit-icon {
+    position: absolute; /* Position the icon absolutely within the container */
+    top: 50%; /* Center vertically */
+    left: 50%; /* Center horizontally */
+    transform: translate(-50%, -50%); /* Center the icon */
+    opacity: 0; /* Hide the icon by default */
+    transition: opacity 0.3s ease; /* Smooth transition for visibility */
+    width: 30px; /* Fixed width for the icon container */
+    height: 30px; /* Fixed height for the icon container */
+    display: flex; /* Flexbox to center the icon inside the container */
+    align-items: center; /* Center the icon vertically */
+    justify-content: center; /* Center the icon horizontally */
+}
+
+/* Show the edit icon when hovering over the profile picture container */
+.profile-pic-container:hover .edit-icon {
+    opacity: 1; /* Show the icon on hover */
+}
+
+.edit-icon button {
+    background-color: rgba(255, 255, 255, 0.8); /* Semi-transparent background */
+    border: none; /* Remove border */
+    border-radius: 50%; /* Round button */
+    padding: 0; /* Remove padding */
+    width: 100%; /* Fill container width */
+    height: 100%; /* Fill container height */
+}
+
+.edit-icon i {
+    font-size: 16px; /* Adjust icon size */
+    color: #000; /* Set icon color */
+}
+
+.toggle-status {
+    min-width: 90px;
+    border-radius: 20px;
+    transition: all 0.3s ease;
+    font-weight: 600;
+    text-transform: uppercase;
+    font-size: 12px;
+}
+
+.toggle-status i {
+    margin-right: 5px;
+}
+
+.toggle-status.btn-success {
+    background-color: #28a745;
+    border-color: #28a745;
+    box-shadow: 0 2px 4px rgba(40, 167, 69, 0.2);
+}
+
+.toggle-status.btn-success:hover {
+    background-color: #218838;
+    border-color: #1e7e34;
+    box-shadow: 0 4px 8px rgba(40, 167, 69, 0.3);
+}
+
+.toggle-status.btn-danger {
+    background-color: #dc3545;
+    border-color: #dc3545;
+    box-shadow: 0 2px 4px rgba(220, 53, 69, 0.2);
+}
+
+.toggle-status.btn-danger:hover {
+    background-color: #c82333;
+    border-color: #bd2130;
+    box-shadow: 0 4px 8px rgba(220, 53, 69, 0.3);
+}
+
+/* SweetAlert customization */
+.swal2-input[type='date'] {
+    padding: 8px 12px;
+    border-radius: 4px;
+    border: 1px solid #ddd;
+    margin: 10px 0;
+    width: 100%;
+    max-width: 300px;
+}
+
+</style>
+
+<body>
+
+    <!--*******************
+        Preloader start
+    ********************-->
+    <div id="preloader">
+        <div class="loader">
+            <svg class="circular" viewBox="25 25 50 50">
+                <circle class="path" cx="50" cy="50" r="20" fill="none" stroke-width="3" stroke-miterlimit="10" />
+            </svg>
+        </div>
+    </div>
+    <!--*******************
+        Preloader end
+    ********************-->
+
+    
+    <!--**********************************
+        Main wrapper start
+    ***********************************-->
+    <div id="main-wrapper">
+
+         {% include 'teacher/teacher_header.html' %}
+
+        <!--**********************************
+            Content body start
+        ***********************************-->
+        <div class="content-body">
+            <div class="container-fluid">
+                <div class="row page-titles mx-0">
+                    <div class="col p-md-0">
+                        <ol class="breadcrumb">
+                            <li class="breadcrumb-item"><a href="javascript:void(0)">Dashboard</a></li>
+                            <li class="breadcrumb-item active"><a href="javascript:void(0)">Assignments</a></li>
+                        </ol>
+                    </div>
+                </div>
+                <!-- row -->
+
+                <!-- Add this button to open the create assignment modal -->
+                <button type="button" class="btn btn-primary mb-3" data-toggle="modal" data-target="#createAssignmentModal">
+                    Create New Assignment
+                </button>
+
+                <!-- Create Assignment Modal -->
+                <div class="modal fade" id="createAssignmentModal" tabindex="-1" role="dialog" aria-labelledby="createAssignmentModalLabel" aria-hidden="true">
+                    <div class="modal-dialog" role="document">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h5 class="modal-title" id="createAssignmentModalLabel">Create New Assignment</h5>
+                                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                                    <span aria-hidden="true">&times;</span>
+                                </button>
+                            </div>
+                            <div class="modal-body">
+                                <form id="newAssignmentForm" method="POST" action="{{ url_for('teacher.new_assignment') }}">
+                                    <div class="form-group">
+                                        <label for="subject_id">Subject</label>
+                                        <select class="form-control" id="subject_id" name="subject_id" required>
+                                            <option value="">Select Subject</option>
+                                            {% for subject in teacher_subjects %}
+                                                <option value="{{ subject['_id'] }}">
+                                                    {{ subject['subject_name'] }} - {{ subject['class_name'] }} {{ subject['section'] }}
+                                                </option>
+                                            {% endfor %}
+                                        </select>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="title">Title</label>
+                                        <input type="text" class="form-control" id="title" name="title" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="description">Description</label>
+                                        <textarea class="form-control" id="description" name="description" rows="3" required></textarea>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="due_date">Due Date</label>
+                                        <input type="date" class="form-control" id="due_date" name="due_date" required>
+                                    </div>
+                                    <button type="submit" class="btn btn-primary">Create Assignment</button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Edit Assignment Modal -->
+<div class="modal fade" id="editAssignmentModal" tabindex="-1" role="dialog" aria-labelledby="editAssignmentModalLabel" aria-hidden="true">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="editAssignmentModalLabel">Edit Assignment</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <form id="editAssignmentForm">
+                <div class="modal-body">
+                    <input type="hidden" id="edit_assignment_id" name="assignment_id">
+                    <input type="hidden" id="edit_subject_teacher_id" name="subject_teacher_id">
+                    <input type="hidden" id="edit_subject_id" name="subject_id">
+                    <input type="hidden" id="edit_class_name" name="class_name">
+                    <input type="hidden" id="edit_section" name="section">
+                    <div class="form-group">
+                        <label for="edit_title">Title</label>
+                        <input type="text" class="form-control" id="edit_title" name="title" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="edit_description">Description</label>
+                        <textarea class="form-control" id="edit_description" name="description" rows="3" required></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="edit_due_date">Due Date</label>
+                        <input type="date" class="form-control" id="edit_due_date" name="due_date" required>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+                    <button type="submit" class="btn btn-primary" id="saveEditAssignment">Save changes</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+
+                <!-- Existing assignments table -->
+                <div class="table-responsive">
+                    <table id="assignmentsTable" class="table table-striped table-bordered zero-configuration">
+                        <thead>
+                            <tr>
+                                <th>Title</th>
+                                <th>Subject</th>
+                                <th>Class</th>
+                                <th>Due Date</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for assignment in assignments %}
+                                <tr>
+                                    <td>{{ assignment.title }}</td>
+                                    <td>{{ assignment.subject_name }}</td>
+                                    <td>{{ assignment.class_name }} {{ assignment.section }}</td>
+                                    <td>{{ assignment.due_date }}</td>
+                                    <td>
+                                        <span class="status-badge {{ 'status-closed' if assignment.status == 'Closed' else 'status-open' }}">
+                                            <button class="btn btn-sm toggle-status {{ 'btn-danger' if assignment.status == 'Closed' else 'btn-success' }}" 
+                                                    data-id="{{ assignment.id }}" 
+                                                    data-status="{{ assignment.status }}"
+                                                    data-due-date="{{ assignment.due_date }}">
+                                                <i class="fa {{ 'fa-lock' if assignment.status == 'Closed' else 'fa-unlock' }}"></i>
+                                                {{ assignment.status }}
+                                            </button>
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <button class="btn btn-sm btn-primary edit-assignment" data-id="{{ assignment.id }}">Edit</button>
+                                        {% if assignment.status != 'Closed' %}
+                                            <button class="btn btn-sm btn-danger delete-assignment" data-id="{{ assignment.id }}">Delete</button>
+                                        {% else %}
+                                            <button class="btn btn-sm btn-danger" disabled>Delete</button>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                
+            </div>
+            <!-- #/ container -->
+        </div>
+        <!-- Content body end -->
+      <!-- Footer start -->
+      <div class="footer">
+        <div class="copyright">
+            <p>&copy; Scholarch</p>
+        </div>
+    </div>
+    <!-- Footer end -->
+    </div>
+    <!-- Main wrapper end -->
+
+    <!-- Scripts -->
+    <script src="{{ url_for('static', filename='admin/plugins/common/common.min.js') }}"></script>
+    <script src="{{ url_for('static', filename='admin/js/custom.min.js') }}"></script>
+    <script src="{{ url_for('static', filename='admin/js/settings.js') }}"></script>
+    <script src="{{ url_for('static', filename='admin/js/gleek.js') }}"></script>
+    <script src="{{ url_for('static', filename='admin/js/styleSwitcher.js') }}"></script>
+    <!-- Add this line before the closing </body> tag -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-datepicker/1.9.0/js/bootstrap-datepicker.min.js"></script>
+    <!-- DataTables -->
+    <script src="https://cdn.datatables.net/1.10.24/js/jquery.dataTables.min.js"></script>
+    <!-- DatePicker -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-datepicker/1.9.0/js/bootstrap-datepicker.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script>
+        $(document).ready(function() {
+            // Set minimum date for due date inputs
+            var today = new Date();
+            var dd = String(today.getDate()).padStart(2, '0');
+            var mm = String(today.getMonth() + 1).padStart(2, '0');
+            var yyyy = today.getFullYear();
+        
+            today = yyyy + '-' + mm + '-' + dd;
+            $('#due_date, #edit_due_date').attr('min', today);
+        
+            // Initialize DataTable
+            $('#assignmentsTable').DataTable();
+        
+            // Disable submit buttons initially
+            $('#newAssignmentForm button[type="submit"], #saveEditAssignment').prop('disabled', true);
+        
+            // Real-time validation function
+            function validateField(field) {
+                var isValid = true;
+                var errorMessage = '';
+        
+                if (field.val().trim() === '') {
+                    isValid = false;
+                    errorMessage = 'This field is required.';
+                } else if (field.attr('name') === 'title') {
+                    if (field.val().length < 5 || field.val().length > 100) {
+                        isValid = false;
+                        errorMessage = 'Title must be between 5 and 100 characters.';
+                    }
+                } else if (field.attr('name') === 'description') {
+                    if (field.val().length < 10 || field.val().length > 500) {
+                        isValid = false;
+                        errorMessage = 'Description must be between 10 and 500 characters.';
+                    }
+                } else if (field.attr('name') === 'due_date') {
+                    var dueDate = new Date(field.val());
+                    if (dueDate <= today) {
+                        isValid = false;
+                        errorMessage = 'Due date must be after the current date.';
+                    }
+                }
+        
+                if (isValid) {
+                    field.removeClass('is-invalid').addClass('is-valid');
+                    field.siblings('.invalid-feedback').remove();
+                } else {
+                    field.removeClass('is-valid').addClass('is-invalid');
+                    if (field.siblings('.invalid-feedback').length === 0) {
+                        field.after('<div class="invalid-feedback">' + errorMessage + '</div>');
+                    } else {
+                        field.siblings('.invalid-feedback').text(errorMessage);
+                    }
+                }
+        
+                return isValid;
+            }
+        
+            // Validate entire form
+            function validateForm(form) {
+                var isValid = true;
+                form.find('select, input[type="text"], textarea, input[type="date"]').each(function() {
+                    if (!validateField($(this))) {
+                        isValid = false;
+                    }
+                });
+                return isValid;
+            }
+        
+            // Real-time validation on input
+            $('#newAssignmentForm, #editAssignmentForm').on('input change', 'select, input[type="text"], textarea, input[type="date"]', function() {
+                validateField($(this));
+                
+                // Enable/disable submit button based on form validity
+                var form = $(this).closest('form');
+                if (validateForm(form)) {
+                    form.find('button[type="submit"], #saveEditAssignment').prop('disabled', false);
+                } else {
+                    form.find('button[type="submit"], #saveEditAssignment').prop('disabled', true);
+                }
+            });
+        
+            // Create new assignment
+            $('#newAssignmentForm').submit(function(e) {
+                e.preventDefault();
+                if (validateForm($(this))) {
+                    this.submit();
+                }
+            });
+        
+            // Open edit modal
+            $('.edit-assignment').click(function() {
+    var assignmentId = $(this).data('id');
+    $.ajax({
+        url: "{{ url_for('teacher.get_assignment', assignment_id='') }}" + assignmentId,
+        method: "GET",
+        success: function(response) {
+            if (response.success) {
+                $('#edit_assignment_id').val(response.assignment.id);
+                $('#edit_subject_teacher_id').val(response.assignment.subject_teacher_id);
+                $('#edit_subject_id').val(response.assignment.subject_id);
+                $('#edit_class_name').val(response.assignment.class_name);
+                $('#edit_section').val(response.assignment.section);
+                $('#edit_title').val(response.assignment.title);
+                $('#edit_description').val(response.assignment.description);
+                $('#edit_due_date').val(response.assignment.due_date);
+                
+                $('#editAssignmentModal').modal('show');
+                
+                // Trigger validation on loaded data
+                $('#editAssignmentForm').find('input[type="text"], textarea, input[type="date"]').trigger('change');
+            } else {
+                alert('Failed to load assignment details: ' + response.message);
+            }
+        },
+        error: function() {
+            alert('An error occurred while loading assignment details');
+        }
+    });
+});
+
+// Save edited assignment
+$('#saveEditAssignment').click(function() {
+    if (validateForm($('#editAssignmentForm'))) {
+        var assignmentId = $('#edit_assignment_id').val();
+        var formData = $('#editAssignmentForm').serialize();
+        $.ajax({
+            url: "{{ url_for('teacher.edit_assignment', assignment_id='') }}" + assignmentId,
+            method: "POST",
+            data: formData,
+            success: function(response) {
+                if (response.success) {
+                    alert('Assignment updated successfully');
+                    location.reload();
+                } else {
+                    alert('Failed to update assignment: ' + response.message);
+                }
+            },
+            error: function() {
+                alert('An error occurred while updating the assignment');
+            }
+        });
+    }
+});
+        
+            // Delete assignment
+            $('.delete-assignment').click(function() {
+                if (confirm('Are you sure you want to delete this assignment?')) {
+                    var assignmentId = $(this).data('id');
+                    $.ajax({
+                        url: "{{ url_for('teacher.delete_assignment', assignment_id='') }}" + assignmentId,
+                        method: "POST",
+                        success: function(response) {
+                            if (response.success) {
+                                alert('Assignment deleted successfully');
+                                location.reload();
+                            } else {
+                                alert('Failed to delete assignment: ' + response.message);
+                            }
+                        },
+                        error: function() {
+                            alert('An error occurred while deleting the assignment');
+                        }
+                    });
+                }
+            });
+
+            // Toggle assignment status
+            $('.toggle-status').click(function() {
+                var button = $(this);
+                var assignmentId = button.data('id');
+                var currentStatus = button.data('status');
+                var dueDate = new Date(button.data('due-date'));
+                var today = new Date();
+
+                if (currentStatus === 'Open') {
+                    // Change from Open to Closed
+                    updateAssignmentStatus(button, assignmentId, 'Closed');
+                } else {
+                    if (dueDate < today) {
+                        // Due date has passed, prompt for new due date
+                        Swal.fire({
+                            title: 'Select new due date',
+                            html: `<input type="date" id="newDueDate" class="swal2-input" min="${formatDate(today)}">`,
+                            focusConfirm: false,
+                            showCancelButton: true,
+                            confirmButtonText: 'Update',
+                            cancelButtonText: 'Cancel',
+                            didOpen: () => {
+                                const dateInput = document.getElementById('newDueDate');
+                                dateInput.min = formatDate(today);
+                            },
+                            preConfirm: () => {
+                                const newDate = document.getElementById('newDueDate').value;
+                                if (!newDate) {
+                                    Swal.showValidationMessage('Please select a date');
+                                    return false;
+                                }
+                                if (new Date(newDate) <= today) {
+                                    Swal.showValidationMessage('Due date must be after today');
+                                    return false;
+                                }
+                                return newDate;
+                            }
+                        }).then((result) => {
+                            if (result.isConfirmed) {
+                                updateAssignmentStatus(button, assignmentId, 'Open', result.value);
+                            }
+                        });
+                    } else {
+                        // Due date hasn't passed, just reopen
+                        updateAssignmentStatus(button, assignmentId, 'Open');
+                    }
+                }
+            });
+
+            function formatDate(date) {
+                const d = new Date(date);
+                let month = '' + (d.getMonth() + 1);
+                let day = '' + d.getDate();
+                const year = d.getFullYear();
+
+                if (month.length < 2) 
+                    month = '0' + month;
+                if (day.length < 2) 
+                    day = '0' + day;
+
+                return [year, month, day].join('-');
+            }
+
+            function updateAssignmentStatus(button, assignmentId, newStatus, newDueDate = null) {
+                $.ajax({
+                    url: "{{ url_for('teacher.toggle_assignment_status', assignment_id='') }}" + assignmentId,
+                    method: "POST",
+                    data: { 
+                        new_status: newStatus,
+                        new_due_date: newDueDate
+                    },
+                    beforeSend: function() {
+                        button.prop('disabled', true);
+                        button.html('<i class="fa fa-spinner fa-spin"></i> Updating...');
+                    },
+                    success: function(response) {
+                        if (response.success) {
+                            // Update button appearance
+                            button.data('status', newStatus);
+                            button.removeClass('btn-success btn-danger')
+                                  .addClass(newStatus === 'Open' ? 'btn-success' : 'btn-danger');
+                            
+                            const icon = newStatus === 'Open' ? 'fa-unlock' : 'fa-lock';
+                            button.html(`<i class="fa ${icon}"></i> ${newStatus}`);
+                            
+                            // Update parent span class
+                            button.parent()
+                                  .removeClass('status-open status-closed')
+                                  .addClass(newStatus === 'Open' ? 'status-open' : 'status-closed');
+
+                            // Show success message
+                            Swal.fire({
+                                icon: 'success',
+                                title: 'Success!',
+                                text: 'Assignment status updated successfully',
+                                timer: 1500,
+                                showConfirmButton: false
+                            });
+
+                            // If due date was updated, update the data attribute
+                            if (newDueDate) {
+                                button.data('due-date', newDueDate);
+                            }
+                        } else {
+                            Swal.fire('Error', response.message, 'error');
+                            // Reset button to original state
+                            const currentStatus = button.data('status');
+                            const icon = currentStatus === 'Open' ? 'fa-unlock' : 'fa-lock';
+                            button.html(`<i class="fa ${icon}"></i> ${currentStatus}`);
+                        }
+                    },
+                    error: function() {
+                        Swal.fire('Error', 'An error occurred while updating the assignment status', 'error');
+                        // Reset button to original state
+                        const currentStatus = button.data('status');
+                        const icon = currentStatus === 'Open' ? 'fa-unlock' : 'fa-lock';
+                        button.html(`<i class="fa ${icon}"></i> ${currentStatus}`);
+                    },
+                    complete: function() {
+                        button.prop('disabled', false);
+                    }
+                });
+            }
+        });
+        </script>

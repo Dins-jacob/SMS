@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    
+    <!-- theme meta -->
+    <meta name="theme-name" content="quixlab" />
+  
+    <title>Scholarch</title>
+ <!-- Favicon icon -->
+<link rel="icon" type="image/png" sizes="16x16" href="{{ url_for('static', filename='static/admin/images/favicon.png') }}">
+<!-- Pignose Calendar -->
+<link href="{{ url_for('static', filename='static/admin/plugins/pg-calendar/css/pignose.calendar.min.css') }}" rel="stylesheet">
+<!-- Chartist -->
+<link rel="stylesheet" href="{{ url_for('static', filename='admin/plugins/chartist/css/chartist.min.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='admin/plugins/chartist-plugin-tooltips/css/chartist-plugin-tooltip.css') }}">
+<!-- Custom Stylesheet -->
+<link href="{{ url_for('static', filename='admin/css/style.css') }}" rel="stylesheet">
+
+<!-- Add this in the <head> section after other stylesheets -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.0.1/socket.io.js"></script>
+
+<!-- Add these styles after existing styles -->
+<style>
+    .error {
+        color: red;
+        font-size: 0.875em;
+    }
+    /* Container for profile picture and edit icon */
+.profile-pic-container {
+    position: relative; /* Relative positioning for absolute positioning of the icon */
+    display: inline-block; /* Ensures the container fits around the profile picture */
+}
+
+/* Profile picture styling */
+.profile-pic {
+    display: block; /* Ensures the image takes up space in its container */
+    width: 80px; /* Fixed width */
+    height: 80px; /* Fixed height */
+    object-fit: cover; /* Ensures the image covers the container without stretching */
+    border-radius: 50%; /* Makes the image circular */
+}
+
+/* Edit icon styling */
+.edit-icon {
+    position: absolute; /* Position the icon absolutely within the container */
+    top: 50%; /* Center vertically */
+    left: 50%; /* Center horizontally */
+    transform: translate(-50%, -50%); /* Center the icon */
+    opacity: 0; /* Hide the icon by default */
+    transition: opacity 0.3s ease; /* Smooth transition for visibility */
+    width: 30px; /* Fixed width for the icon container */
+    height: 30px; /* Fixed height for the icon container */
+    display: flex; /* Flexbox to center the icon inside the container */
+    align-items: center; /* Center the icon vertically */
+    justify-content: center; /* Center the icon horizontally */
+}
+
+/* Show the edit icon when hovering over the profile picture container */
+.profile-pic-container:hover .edit-icon {
+    opacity: 1; /* Show the icon on hover */
+}
+
+.edit-icon button {
+    background-color: rgba(255, 255, 255, 0.8); /* Semi-transparent background */
+    border: none; /* Remove border */
+    border-radius: 50%; /* Round button */
+    padding: 0; /* Remove padding */
+    width: 100%; /* Fill container width */
+    height: 100%; /* Fill container height */
+}
+
+.edit-icon i {
+    font-size: 16px; /* Adjust icon size */
+    color: #000; /* Set icon color */
+}
+
+.notification-list {
+    max-height: 300px;
+    overflow-y: auto;
+}
+.notification-item {
+    padding: 10px;
+    border-bottom: 1px solid #e9ecef;
+}
+.notification-item:last-child {
+    border-bottom: none;
+}
+.notification-item:hover {
+    background-color: #f8f9fa;
+}
+.avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: #e9ecef;
+    margin-right: 15px;
+}
+.avatar i {
+    font-size: 20px;
+    color: #6c757d;
+}
+.dropdown-content-footer {
+    padding: 10px;
+    text-align: center;
+}
+.view-all-link {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+    color: #333;
+    font-weight: bold;
+}
+.view-all-text {
+    margin-right: 10px;
+}
+.view-all-arrow {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background-color: #007bff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.view-all-arrow i {
+    color: white;
+    font-size: 14px;
+}
+.view-all-link:hover .view-all-arrow {
+    background-color: #0056b3;
+}
+</style>
+
+</head>
+
+<body>
+
+    <!--*******************
+        Preloader start
+    ********************-->
+    <div id="preloader">
+        <div class="loader">
+            <svg class="circular" viewBox="25 25 50 50">
+                <circle class="path" cx="50" cy="50" r="20" fill="none" stroke-width="3" stroke-miterlimit="10" />
+            </svg>
+        </div>
+    </div>
+    <!--*******************
+        Preloader end
+    ********************-->
+
+    
+    <!--**********************************
+        Main wrapper start
+    ***********************************-->
+    <div id="main-wrapper">
+
+        {% include 'student/student_header.html' %}
+
+        <!--**********************************
+        Content body start
+    ***********************************-->
+    <div class="content-body">
+        <div class="container-fluid mt-3">
+            <div class="row">
+                <div class="col-lg-12">
+                    <div class="card bg-gradient-primary text-white">
+                        <div class="card-body p-5">
+                            <h2 class="card-title mb-4 display-4">
+                                {% if current_time.hour < 12 %}
+                                    Good Morning,
+                                {% elif 12 <= current_time.hour < 18 %}
+                                    Good Afternoon,
+                                {% else %}
+                                    Good Evening,
+                                {% endif %}
+                                <span class="font-weight-bold">{{ student.get('name', 'User') }}!</span>
+                            </h2>
+                            <p class="card-text lead text-light">Here's an overview of your unpaid fees.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="row mt-5">
+                <div class="col-lg-12">
+                    <div class="card">
+                        <div class="card-body">
+                            <h3 class="card-title mb-4 text-primary">Unpaid Fees</h3>
+                            {% if fees %}
+                                <div class="table-responsive">
+                                    <table class="table table-striped table-hover">
+                                        <thead>
+                                            <tr>
+                                                <th>Fee Category</th>
+                                                <th>Amount</th>
+                                                <th>Due Date</th>
+                                                <th>Status</th>
+                                                <th>Action</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            {% for fee in fees %}
+                                                <tr>
+                                                    <td>{{ fee.get('category_name') }}</td>
+                                                    <td>₹{{ fee.get('amount') }}</td>
+                                                    <td>{{ fee.get('due_date').strftime('%d %b, %Y') }}</td>
+                                                    <td>
+                                                        {% if fee.get('days_until_due', 0) < 0 %}
+                                                            <span class="badge badge-danger">Overdue</span>
+                                                        {% elif fee.get('days_until_due', 0) <= 7 %}
+                                                            <span class="badge badge-warning">Due Soon</span>
+                                                        {% else %}
+                                                            <span class="badge badge-success">Upcoming</span>
+                                                        {% endif %}
+                                                    </td>
+                                                    <td>
+                                                        <form action="{{ url_for('student.create_checkout_session') }}" method="POST">
+                                                            <input type="hidden" name="amount" value="{{ fee.get('amount', 0)|int * 100 }}">
+                                                            <input type="hidden" name="fee_category" value="{{ fee.get('category_name', '') }}">
+                                                            <input type="hidden" name="fee_id" value="{{ fee.get('_id', '') }}">
+                                                            <button type="submit" class="btn btn-primary btn-sm">Pay Now</button>
+                                                        </form>
+                                                    </td>
+                                                </tr>
+                                            {% endfor %}
+                                        </tbody>
+                                    </table>
+                                </div>
+                            {% else %}
+                                <div class="alert alert-info" role="alert">
+                                    You have no unpaid fees at the moment.
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- #/ container -->
+    </div>
+    <!--**********************************
+        Content body end
+    ***********************************-->
+        
+        
+        <!--**********************************
+            Footer start
+        ***********************************-->
+        <div class="footer">
+            <div class="copyright">
+                <p></p>
+            </div>
+        </div>
+        <!--**********************************
+            Footer end
+        ***********************************-->
+        </div>
+        <!--**********************************
+            Main wrapper end
+        ***********************************-->
+        
+        <!--**********************************
+            Scripts
+        ***********************************-->
+        <script src="{{ url_for('static', filename='admin/plugins/common/common.min.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/js/custom.min.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/js/settings.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/js/gleek.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/js/styleSwitcher.js') }}"></script>
+        
+        <!-- Chartjs -->
+        <script src="{{ url_for('static', filename='admin/plugins/chart.js/Chart.bundle.min.js') }}"></script>
+        <!-- Circle progress -->
+        <script src="{{ url_for('static', filename='admin/plugins/circle-progress/circle-progress.min.js') }}"></script>
+        <!-- Datamap -->
+        <script src="{{ url_for('static', filename='admin/plugins/d3v3/index.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/plugins/topojson/topojson.min.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/plugins/datamaps/datamaps.world.min.js') }}"></script>
+        <!-- Morrisjs -->
+        <script src="{{ url_for('static', filename='admin/plugins/raphael/raphael.min.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/plugins/morris/morris.min.js') }}"></script>
+        <!-- Pignose Calendar -->
+        <script src="{{ url_for('static', filename='admin/plugins/moment/moment.min.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/plugins/pg-calendar/js/pignose.calendar.min.js') }}"></script>
+        <!-- ChartistJS -->
+        <script src="{{ url_for('static', filename='admin/plugins/chartist/js/chartist.min.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/plugins/chartist-plugin-tooltips/js/chartist-plugin-tooltip.min.js') }}"></script>
+        
+        <script src="{{ url_for('static', filename='admin/js/dashboard/dashboard-1.js') }}"></script>
+        
+        <!-- Add this script before the closing body tag -->
+        <script>
+            document.addEventListener('DOMContentLoaded', function() {
+                const socket = io();
+                const studentId = '{{ student._id }}';
+
+                socket.on('connect', function() {
+                    console.log('Connected to WebSocket');
+                    socket.emit('join', {room: studentId});
+                });
+
+                socket.on('new_notification', function(data) {
+                    updateNotifications(data.notification);
+                });
+
+                function updateNotifications(newNotification) {
+                    const notificationList = document.getElementById('notification-list');
+                    const notificationCount = document.getElementById('notification-count');
+                    const newNotificationsCount = document.getElementById('new-notifications-count');
+                    const totalNotificationsCount = document.getElementById('total-notifications-count');
+
+                    const li = document.createElement('li');
+                    li.className = 'notification-item';
+                    li.innerHTML = `
+                        <a href="{{ url_for('student.student_notifications') }}">
+                            <div class="d-flex align-items-center">
+                                <div class="avatar">
+                                    <i class="icon-bell"></i>
+                                </div>
+                                <div class="notification-content">
+                                    <h6 class="notification-heading">${newNotification.title}</h6>
+                                    <span class="notification-text">${newNotification.description.substring(0, 30)}...</span>
+                                </div>
+                            </div>
+                        </a>
+                    `;
+                    notificationList.insertBefore(li, notificationList.firstChild);
+
+                    let unreadCount = parseInt(notificationCount.textContent || '0') + 1;
+                    notificationCount.textContent = unreadCount;
+                    notificationCount.style.display = 'inline-block';
+                    newNotificationsCount.textContent = `${unreadCount} New Notifications`;
+
+                    if (totalNotificationsCount) {
+                        let totalCount = parseInt(totalNotificationsCount.textContent || '0') + 1;
+                        totalNotificationsCount.textContent = totalCount;
+                    }
+                }
+
+                function fetchNotifications() {
+                    fetch('{{ url_for("student.get_student_notifications") }}')
+                        .then(response => response.json())
+                        .then(data => {
+                            const notificationList = document.getElementById('notification-list');
+                            const notificationCount = document.getElementById('notification-count');
+                            const newNotificationsCount = document.getElementById('new-notifications-count');
+
+                            notificationList.innerHTML = '';
+                            const displayedNotifications = data.notifications.slice(0, 3);
+
+                            displayedNotifications.forEach(notification => {
+                                const li = document.createElement('li');
+                                li.className = 'notification-item';
+                                li.innerHTML = `
+                                    <a href="{{ url_for('student.student_notifications') }}">
+                                        <div class="d-flex align-items-center">
+                                            <div class="avatar">
+                                                <i class="icon-bell"></i>
+                                            </div>
+                                            <div class="notification-content">
+                                                <h6 class="notification-heading">${notification.title}</h6>
+                                                <span class="notification-text">${notification.description.substring(0, 30)}...</span>
+                                            </div>
+                                        </div>
+                                    </a>
+                                `;
+                                notificationList.appendChild(li);
+                            });
+
+                            const unreadCount = data.notifications.length;
+                            if (unreadCount > 0) {
+                                notificationCount.textContent = unreadCount;
+                                notificationCount.style.display = 'inline-block';
+                                newNotificationsCount.textContent = `${unreadCount} New Notifications`;
+                            } else {
+                                notificationCount.style.display = 'none';
+                                newNotificationsCount.textContent = 'No New Notifications';
+                            }
+                        })
+                        .catch(error => console.error('Error fetching notifications:', error));
+                }
+
+                fetchNotifications();
+
+                document.querySelector('.dropdown-notfication').addEventListener('click', function() {
+                    fetch('{{ url_for("student.mark_notifications_as_read") }}', { method: 'POST' })
+                        .then(response => response.json())
+                        .then(data => {
+                            if (data.success) {
+                                fetchNotifications();
+                            }
+                        })
+                        .catch(error => console.error('Error marking notifications as read:', error));
+                });
+            });
+        </script>
+
+</body>
+
+</html>

@@ -1,0 +1,1308 @@
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+<!-- AI Chat Widget Component -->
+<div id="ai-chat-component">
+    <!-- Chat Widget HTML -->
+    <div class="chat-icon" id="chatIcon">
+        <img src="/static/images/chatbot.gif" style="width: 100px; height: 100px; object-fit: contain;">
+    </div>
+
+    <div class="chat-window" id="chatWindow" style="display: none;">
+        <div class="chat-header">
+            <span><i class="fas fa-graduation-cap"></i> Scholarch AI Assistant</span>
+            <button class="close-chat" id="closeChat">&times;</button>
+        </div>
+        <div class="chat-messages" id="chatMessages">
+            <div class="message ai-message welcome-message">
+                👋 Hello! I'm your Scholarch AI Assistant. How can I help you today?
+                
+                <div class="quick-actions">
+                    <button class="action-button" onclick="sendPresetMessage('Show my attendance')">
+                        <i class="fas fa-calendar-check"></i> Attendance
+                    </button>
+                    <button class="action-button" onclick="sendPresetMessage('Show my course schedule')">
+                        <i class="fas fa-calendar-alt"></i> Course Schedule
+                    </button>
+                </div>
+
+                <p class="helper-text">You can also ask me about:</p>
+                <ul class="feature-list">
+                    <li>📚 Academic support and subject help</li>
+                    <li>📅 Upcoming events and activities</li>
+                    <li>❓ General queries about the school</li>
+                </ul>
+            </div>
+        </div>
+        <div class="chat-input">
+            <input type="text" id="messageInput" placeholder="Ask me anything...">
+            <button id="sendMessage"><i class="fas fa-paper-plane"></i></button>
+        </div>
+    </div>
+
+    <!-- Chat Widget Styles -->
+    <style>
+        .chat-icon {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(145deg, #2196F3, #1976D2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+            z-index: 1000;
+            transition: all 0.3s ease;
+            animation: pulse 2s infinite;
+        }
+
+        .chat-icon:hover {
+            transform: scale(1.1);
+            background-color: #0056b3;
+        }
+
+        .chat-icon i {
+            color: white;
+            font-size: 24px;
+        }
+
+        .chat-window {
+            position: fixed;
+            bottom: 90px;
+            right: 20px;
+            width: 350px;
+            height: 500px;
+            background-color: white;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            display: flex;
+            flex-direction: column;
+            z-index: 1000;
+            transition: all 0.3s ease;
+        }
+
+        .chat-header {
+            padding: 20px;
+            background: linear-gradient(145deg, #2196F3, #1976D2);
+            color: white;
+            border-radius: 10px 10px 0 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .chat-header .close-chat {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 24px;
+            cursor: pointer;
+            padding: 0 5px;
+        }
+
+        .chat-header i {
+            margin-right: 8px;
+        }
+
+        .welcome-message {
+            background: linear-gradient(145deg, #f8f9fa, #e9ecef);
+            border-left: 4px solid #2196F3;
+            padding: 15px;
+        }
+
+        .welcome-message ul {
+            margin: 10px 0 0 0;
+            padding-left: 20px;
+        }
+
+        .welcome-message li {
+            margin: 5px 0;
+            list-style: none;
+        }
+
+        .chat-messages {
+            flex-grow: 1;
+            padding: 15px;
+            overflow-y: auto;
+            background-color: #f8f9fa;
+        }
+
+        .chat-input {
+            padding: 15px;
+            border-top: 1px solid #eee;
+            display: flex;
+            gap: 10px;
+            background-color: white;
+        }
+
+        .chat-input input {
+            flex-grow: 1;
+            padding: 8px 15px;
+            border: 1px solid #ddd;
+            border-radius: 20px;
+            outline: none;
+            font-size: 14px;
+        }
+
+        .chat-input input:focus {
+            border-color: #007bff;
+            box-shadow: 0 0 0 2px rgba(0,123,255,0.25);
+        }
+
+        .chat-input button {
+            background-color: #007bff;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 36px;
+            height: 36px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .chat-input button:hover {
+            background-color: #0056b3;
+        }
+
+        .message {
+            margin-bottom: 10px;
+            max-width: 80%;
+            animation: fadeIn 0.3s ease;
+            word-wrap: break-word;
+            padding: 8px 12px;
+            transform-origin: left bottom;
+            animation: messagePopIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .user-message {
+            background-color: #007bff;
+            color: white;
+            border-radius: 15px 15px 0 15px;
+            margin-left: auto;
+        }
+
+        .ai-message {
+            font-size: 15px;
+            line-height: 1.6;
+            color: #2c3e50;
+            padding: 20px;
+            background: #fff;
+            border-radius: 12px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            margin: 10px 0;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Loading animation */
+        .typing-indicator {
+            display: flex;
+            gap: 4px;
+            padding: 8px 12px;
+            background: #e9ecef;
+            border-radius: 15px;
+            margin-bottom: 10px;
+            width: fit-content;
+        }
+
+        .typing-dot {
+            width: 8px;
+            height: 8px;
+            background: #6c757d;
+            border-radius: 50%;
+            animation: typingAnimation 1.4s infinite;
+        }
+
+        .typing-dot:nth-child(2) { animation-delay: 0.2s; }
+        .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+
+        @keyframes typingAnimation {
+            0%, 60%, 100% { transform: translateY(0); }
+            30% { transform: translateY(-4px); }
+        }
+
+        /* Responsive design */
+        @media (max-width: 480px) {
+            .chat-window {
+                width: 90%;
+                right: 5%;
+                bottom: 80px;
+            }
+            
+            .chat-icon {
+                right: 10px;
+            }
+        }
+
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(33, 150, 243, 0.4); }
+            70% { box-shadow: 0 0 0 15px rgba(33, 150, 243, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(33, 150, 243, 0); }
+        }
+
+        .messagePopIn {
+            animation: messagePopIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        /* Code block styling */
+        .code-block-wrapper {
+            margin: 1.5em 0;
+            background: #1e1e1e;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .code-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.8em 1.2em;
+            background: #2d2d2d;
+            border-bottom: 1px solid #3d3d3d;
+        }
+
+        .code-language {
+            color: #e0e0e0;
+            font-size: 0.9em;
+            font-family: 'Monaco', 'Consolas', monospace;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .code-block {
+            margin: 0;
+            padding: 1.2em;
+            overflow-x: auto;
+            font-size: 0.95em;
+            line-height: 1.5;
+            background: #1e1e1e;
+            color: #e0e0e0;
+        }
+
+        .code-block code {
+            font-family: 'Monaco', 'Consolas', monospace;
+        }
+
+        .inline-code {
+            background: #f3f4f6;
+            padding: 0.2em 0.4em;
+            border-radius: 4px;
+            font-family: 'Monaco', 'Consolas', monospace;
+            font-size: 0.9em;
+            color: #e91e63;
+            border: 1px solid #e0e0e0;
+        }
+
+        .copy-button {
+            background: transparent;
+            border: 1px solid #4a4a4a;
+            color: #e0e0e0;
+            cursor: pointer;
+            padding: 0.4em 0.8em;
+            border-radius: 4px;
+            font-size: 0.9em;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.2s ease;
+        }
+
+        .copy-button:hover {
+            background: #3d3d3d;
+            border-color: #6e6e6e;
+        }
+
+        .copy-button.copied {
+            background: #2e7d32;
+            border-color: #2e7d32;
+            color: white;
+        }
+
+        .copy-button i {
+            font-size: 0.9em;
+        }
+
+        .ai-heading {
+            color: #1565c0;
+            font-size: 1.3em;
+            font-weight: 600;
+            margin: 1.5em 0 1em 0;
+            padding-bottom: 8px;
+            border-bottom: 2px solid #e3f2fd;
+        }
+
+        .ai-list {
+            margin: 1.2em 0;
+            padding-left: 0;
+            list-style: none;
+        }
+
+        .ai-list-item {
+            position: relative;
+            margin: 0.8em 0;
+            padding: 0.5em 1.5em;
+            background: #f8f9fa;
+            border-radius: 6px;
+            transition: background 0.2s ease;
+        }
+
+        .ai-list-item::before {
+            content: "•";
+            color: #1565c0;
+            position: absolute;
+            left: 0.5em;
+            font-weight: bold;
+        }
+
+        .ai-list-item:hover {
+            background: #f1f4f6;
+        }
+
+        .bullet-label {
+            color: #1565c0;
+            font-weight: 600;
+            display: block;
+            margin: 1em 0 0.5em 0;
+        }
+
+        .ai-message p {
+            margin: 1em 0;
+            line-height: 1.7;
+        }
+
+        .section-divider {
+            border-top: 1px solid #e0e0e0;
+            margin: 2em 0;
+        }
+
+        .key-points {
+            background: #f8f9fa;
+            padding: 1.2em;
+            border-left: 4px solid #1565c0;
+            border-radius: 0 8px 8px 0;
+            margin: 1.5em 0;
+        }
+
+        .example-section {
+            background: #f3f6f9;
+            padding: 1.2em;
+            border-radius: 8px;
+            margin: 1.5em 0;
+        }
+
+        .example-title {
+            color: #1565c0;
+            font-weight: 600;
+            margin-bottom: 1em;
+        }
+
+        .data-section {
+            background: #fff;
+            border-radius: 8px;
+            padding: 15px;
+            margin: 10px 0;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+
+        .data-item {
+            background: #f8f9fa;
+            border-radius: 6px;
+            padding: 12px;
+            margin: 8px 0;
+            border-left: 3px solid #1976d2;
+        }
+
+        .data-title {
+            font-weight: 600;
+            color: #1976d2;
+            margin-bottom: 5px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .data-details {
+            font-size: 0.9em;
+            color: #666;
+            margin: 5px 0;
+        }
+
+        .data-description {
+            font-size: 0.95em;
+            color: #444;
+            margin-top: 5px;
+        }
+
+        .data-date {
+            color: #666;
+            font-size: 0.9em;
+        }
+
+        .leave-status {
+            padding: 3px 8px;
+            border-radius: 12px;
+            font-size: 0.8em;
+            font-weight: 500;
+        }
+
+        .leave-status.pending {
+            background: #fff3e0;
+            color: #f57c00;
+        }
+
+        .leave-status.approved {
+            background: #e8f5e9;
+            color: #2e7d32;
+        }
+
+        .leave-status.rejected {
+            background: #ffebee;
+            color: #c62828;
+        }
+
+        .no-data {
+            text-align: center;
+            padding: 15px;
+            color: #666;
+            font-style: italic;
+        }
+
+        .view-all-link {
+            display: inline-block;
+            margin-top: 10px;
+            color: #1976d2;
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 0.9em;
+        }
+
+        .view-all-link:hover {
+            text-decoration: underline;
+        }
+
+        .schedule-section {
+            background: #fff;
+            border-radius: 8px;
+            padding: 15px;
+            margin: 10px 0;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+
+        .schedule-info {
+            display: flex;
+            justify-content: space-between;
+            margin: 10px 0;
+            color: #666;
+            font-size: 0.9em;
+        }
+
+        .schedule-grid {
+            display: grid;
+            gap: 10px;
+            margin: 15px 0;
+        }
+
+        .period-item {
+            display: flex;
+            align-items: center;
+            background: #f8f9fa;
+            padding: 12px;
+            border-radius: 6px;
+            border-left: 3px solid #1976d2;
+        }
+
+        .period-time {
+            font-weight: 600;
+            color: #1976d2;
+            margin-right: 15px;
+            min-width: 80px;
+        }
+
+        .period-subject {
+            color: #333;
+        }
+
+        .schedule-table {
+            overflow-x: auto;
+            margin: 15px 0;
+        }
+
+        .schedule-table table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9em;
+        }
+
+        .schedule-table th,
+        .schedule-table td {
+            padding: 8px;
+            border: 1px solid #dee2e6;
+            text-align: center;
+        }
+
+        .schedule-table th {
+            background: #f8f9fa;
+            font-weight: 600;
+            color: #1976d2;
+        }
+
+        .schedule-table tr:nth-child(even) {
+            background: #f8f9fa;
+        }
+
+        .leave-status-section {
+            margin: 15px 0;
+        }
+
+        .status-heading {
+            color: #1976d2;
+            font-size: 1.1em;
+            margin: 10px 0;
+        }
+
+        .leave-status {
+            padding: 3px 8px;
+            border-radius: 12px;
+            font-size: 0.8em;
+            font-weight: 500;
+        }
+
+        .leave-status.pending {
+            background: #fff3e0;
+            color: #f57c00;
+        }
+
+        .leave-status.approved {
+            background: #e8f5e9;
+            color: #2e7d32;
+        }
+
+        .leave-status.rejected {
+            background: #ffebee;
+            color: #c62828;
+        }
+
+        .leave-status.cancelled {
+            background: #f5f5f5;
+            color: #757575;
+        }
+
+        .data-details {
+            display: flex;
+            gap: 15px;
+            color: #666;
+            font-size: 0.9em;
+            margin: 5px 0;
+        }
+
+        .attendance-summary {
+            background: #fff;
+            border-radius: 8px;
+            padding: 15px;
+            margin: 10px 0;
+        }
+
+        .summary-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .stat-item {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .stat-label {
+            color: #666;
+            font-size: 0.9em;
+            margin-bottom: 5px;
+        }
+
+        .stat-value {
+            font-size: 1.5em;
+            font-weight: 600;
+            color: #1976d2;
+        }
+
+        .stat-value.good {
+            color: #2e7d32;
+        }
+
+        .stat-value.warning {
+            color: #f57c00;
+        }
+
+        .attendance-table {
+            overflow-x: auto;
+            margin: 15px 0;
+        }
+
+        .attendance-table table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9em;
+        }
+
+        .attendance-table th,
+        .attendance-table td {
+            padding: 10px;
+            border: 1px solid #dee2e6;
+            text-align: center;
+        }
+
+        .attendance-table th {
+            background: #f8f9fa;
+            font-weight: 600;
+        }
+
+        .attendance-status {
+            padding: 3px 8px;
+            border-radius: 12px;
+            font-size: 0.8em;
+            font-weight: 500;
+        }
+
+        .attendance-status.p {
+            background: #e8f5e9;
+            color: #2e7d32;
+        }
+
+        .attendance-status.a {
+            background: #ffebee;
+            color: #c62828;
+        }
+
+        .quick-actions {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin: 15px 0;
+        }
+
+        .action-button {
+            background: linear-gradient(145deg, #2196F3, #1976D2);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            font-size: 0.9em;
+        }
+
+        .action-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+
+        .action-button i {
+            font-size: 1.1em;
+        }
+
+        .helper-text {
+            margin: 15px 0 8px 0;
+            color: #666;
+            font-size: 0.9em;
+        }
+
+        .feature-list {
+            margin: 0;
+            padding-left: 20px;
+        }
+
+        .feature-list li {
+            margin: 5px 0;
+            color: #444;
+            font-size: 0.9em;
+        }
+    </style>
+
+    <!-- Chat Widget Script -->
+    <script>
+        class AIChat {
+            constructor() {
+                this.chatIcon = document.getElementById('chatIcon');
+                this.chatWindow = document.getElementById('chatWindow');
+                this.closeChat = document.getElementById('closeChat');
+                this.messageInput = document.getElementById('messageInput');
+                this.sendMessage = document.getElementById('sendMessage');
+                this.chatMessages = document.getElementById('chatMessages');
+                
+                this.initializeEventListeners();
+            }
+
+            initializeEventListeners() {
+                this.chatIcon.addEventListener('click', () => this.toggleChat(true));
+                this.closeChat.addEventListener('click', () => this.toggleChat(false));
+                this.sendMessage.addEventListener('click', () => this.sendMessageToAI());
+                this.messageInput.addEventListener('keypress', (e) => {
+                    if (e.key === 'Enter') {
+                        this.sendMessageToAI();
+                    }
+                });
+            }
+
+            toggleChat(show) {
+                this.chatWindow.style.display = show ? 'flex' : 'none';
+                this.chatIcon.style.display = show ? 'none' : 'flex';
+                if (show) {
+                    this.messageInput.focus();
+                }
+            }
+
+            addMessage(data, isUser = false) {
+                const messageDiv = document.createElement('div');
+                messageDiv.className = `message ${isUser ? 'user-message' : 'ai-message'}`;
+                
+                if (isUser) {
+                    messageDiv.textContent = data;
+                } else {
+                    // Handle both AI response and database data
+                    let content = '';
+                    
+                    if (data.db_data && Object.keys(data.db_data).length > 0) {
+                        content += this.formatDatabaseResponse(data.db_data);
+                    }
+                    
+                    if (data.ai_response) {
+                        content += `<div class="ai-response">${this.formatAIResponse(data.ai_response)}</div>`;
+                    }
+                    
+                    messageDiv.innerHTML = content;
+                }
+                
+                this.chatMessages.appendChild(messageDiv);
+                this.chatMessages.scrollTop = this.chatMessages.scrollHeight;
+            }
+
+            formatDatabaseResponse(data) {
+                let html = '';
+
+                // Format Schedule Data
+                if (data.schedule) {
+                    html += `
+                        <div class="data-section schedule-section">
+                            <h3 class="ai-heading">📚 Class Schedule - ${data.schedule.data.day}</h3>
+                            <div class="schedule-info">
+                                <span>Class: ${data.schedule.data.class}</span>
+                                <span>Class Teacher: ${data.schedule.data.teacher_name}</span>
+                            </div>
+                            <div class="schedule-grid">
+                                ${data.schedule.data.periods.map(period => `
+                                    <div class="period-item">
+                                        <div class="period-time">${period.hour}</div>
+                                        <div class="period-subject">${period.subject}</div>
+                                    </div>
+                                `).join('')}
+                            </div>
+                            ${data.schedule.full_week ? `
+                                <div class="full-schedule">
+                                    <h4>Full Week Schedule</h4>
+                                    <div class="schedule-table">
+                                        <table>
+                                            <thead>
+                                                <tr>
+                                                    <th>Time</th>
+                                                    <th>Monday</th>
+                                                    <th>Tuesday</th>
+                                                    <th>Wednesday</th>
+                                                    <th>Thursday</th>
+                                                    <th>Friday</th>
+                                                    <th>Saturday</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                ${data.schedule.full_week.map(period => `
+                                                    <tr>
+                                                        <td>${period.hour}</td>
+                                                        <td>${period.subjects.monday}</td>
+                                                        <td>${period.subjects.tuesday}</td>
+                                                        <td>${period.subjects.wednesday}</td>
+                                                        <td>${period.subjects.thursday}</td>
+                                                        <td>${period.subjects.friday}</td>
+                                                        <td>${period.subjects.saturday}</td>
+                                                    </tr>
+                                                `).join('')}
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            ` : ''}
+                            <a href="${data.schedule.link}" class="view-all-link">View Full Schedule →</a>
+                        </div>`;
+                }
+
+                // Format Events Data
+                if (data.events) {
+                    html += `
+                        <div class="data-section">
+                            <h3 class="ai-heading">📅 Upcoming Events</h3>
+                            ${data.events.data.length > 0 ? 
+                                data.events.data.map(event => `
+                                    <div class="data-item">
+                                        <div class="data-title">${event.title}</div>
+                                        <div class="data-details">
+                                            <span class="data-date">📆 ${event.date}</span>
+                                            <span class="data-type">${event.type}</span>
+                                        </div>
+                                        <div class="data-description">${event.description}</div>
+                                    </div>
+                                `).join('') :
+                                '<div class="no-data">No upcoming events found</div>'
+                            }
+                            <a href="${data.events.link}" class="view-all-link">View All Events →</a>
+                        </div>`;
+                }
+
+                // Format Leave Applications Data
+                if (data.leave) {
+                    html += `
+                        <div class="data-section">
+                            <h3 class="ai-heading">📝 Leave Applications</h3>
+                            
+                            ${Object.entries(data.leave.data).map(([status, leaves]) => `
+                                ${leaves.length > 0 ? `
+                                    <div class="leave-status-section">
+                                        <h4 class="status-heading">${status.charAt(0).toUpperCase() + status.slice(1)} Leaves</h4>
+                                        ${leaves.map(leave => `
+                                            <div class="data-item">
+                                                <div class="data-title">
+                                                    <span class="leave-date">📅 ${leave.leave_date}</span>
+                                                    <span class="leave-status ${leave.status.toLowerCase()}">${leave.status}</span>
+                                                </div>
+                                                <div class="data-details">
+                                                    <span>Type: ${leave.leave_type.replace('_', ' ').toUpperCase()}</span>
+                                                    <span>Applied: ${leave.applied_on}</span>
+                                                    ${leave.reviewed_at ? `<span>Reviewed: ${leave.reviewed_at}</span>` : ''}
+                                                </div>
+                                                <div class="data-description">
+                                                    <strong>Reason:</strong> ${leave.reason}
+                                                    ${leave.remarks ? `<br><strong>Remarks:</strong> ${leave.remarks}` : ''}
+                                                </div>
+                                            </div>
+                                        `).join('')}
+                                    </div>
+                                ` : ''}
+                            `).join('')}
+                            
+                            ${Object.values(data.leave.data).every(leaves => leaves.length === 0) ? 
+                                '<div class="no-data">No leave applications found</div>' : ''}
+                            
+                            <a href="${data.leave.link}" class="view-all-link">Apply for Leave →</a>
+                        </div>`;
+                }
+
+                // Format Attendance Data
+                if (data.attendance) {
+                    html += `
+                        <div class="data-section">
+                            <h3 class="ai-heading">📊 Attendance Summary</h3>
+                            <div class="attendance-summary">
+                                <div class="summary-stats">
+                                    <div class="stat-item">
+                                        <div class="stat-label">Attendance Rate</div>
+                                        <div class="stat-value ${data.attendance.data.summary.percentage >= 75 ? 'good' : 'warning'}">
+                                            ${data.attendance.data.summary.percentage}%
+                                        </div>
+                                    </div>
+                                    <div class="stat-item">
+                                        <div class="stat-label">Present Days</div>
+                                        <div class="stat-value">${data.attendance.data.summary.present_days}</div>
+                                    </div>
+                                    <div class="stat-item">
+                                        <div class="stat-label">Absent Days</div>
+                                        <div class="stat-value">${data.attendance.data.summary.absent_days}</div>
+                                    </div>
+                                    <div class="stat-item">
+                                        <div class="stat-label">Total Days</div>
+                                        <div class="stat-value">${data.attendance.data.summary.total_days}</div>
+                                    </div>
+                                </div>
+
+                                <div class="recent-attendance">
+                                    <h4>Recent Attendance</h4>
+                                    <div class="attendance-table">
+                                        <table>
+                                            <thead>
+                                                <tr>
+                                                    <th>Date</th>
+                                                    <th>Forenoon</th>
+                                                    <th>Afternoon</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                ${data.attendance.data.recent_records.map(record => `
+                                                    <tr>
+                                                        <td>${record.date}</td>
+                                                        <td>
+                                                            <span class="attendance-status ${record.forenoon.toLowerCase()}">
+                                                                ${record.forenoon}
+                                                            </span>
+                                                        </td>
+                                                        <td>
+                                                            <span class="attendance-status ${record.afternoon.toLowerCase()}">
+                                                                ${record.afternoon}
+                                                            </span>
+                                                        </td>
+                                                    </tr>
+                                                `).join('')}
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                                
+                                <a href="${data.attendance.link}" class="view-all-link">View Full Attendance →</a>
+                            </div>
+                        </div>`;
+                }
+
+                // Add these styles
+                const styles = `
+                    <style>
+                        .schedule-section {
+                            background: #fff;
+                            border-radius: 8px;
+                            padding: 15px;
+                            margin: 10px 0;
+                            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+                        }
+
+                        .schedule-info {
+                            display: flex;
+                            justify-content: space-between;
+                            margin: 10px 0;
+                            color: #666;
+                            font-size: 0.9em;
+                        }
+
+                        .schedule-grid {
+                            display: grid;
+                            gap: 10px;
+                            margin: 15px 0;
+                        }
+
+                        .period-item {
+                            display: flex;
+                            align-items: center;
+                            background: #f8f9fa;
+                            padding: 12px;
+                            border-radius: 6px;
+                            border-left: 3px solid #1976d2;
+                        }
+
+                        .period-time {
+                            font-weight: 600;
+                            color: #1976d2;
+                            margin-right: 15px;
+                            min-width: 80px;
+                        }
+
+                        .period-subject {
+                            color: #333;
+                        }
+
+                        .schedule-table {
+                            overflow-x: auto;
+                            margin: 15px 0;
+                        }
+
+                        .schedule-table table {
+                            width: 100%;
+                            border-collapse: collapse;
+                            font-size: 0.9em;
+                        }
+
+                        .schedule-table th,
+                        .schedule-table td {
+                            padding: 8px;
+                            border: 1px solid #dee2e6;
+                            text-align: center;
+                        }
+
+                        .schedule-table th {
+                            background: #f8f9fa;
+                            font-weight: 600;
+                            color: #1976d2;
+                        }
+
+                        .schedule-table tr:nth-child(even) {
+                            background: #f8f9fa;
+                        }
+
+                        .leave-status-section {
+                            margin: 15px 0;
+                        }
+
+                        .status-heading {
+                            color: #1976d2;
+                            font-size: 1.1em;
+                            margin: 10px 0;
+                        }
+
+                        .leave-status {
+                            padding: 3px 8px;
+                            border-radius: 12px;
+                            font-size: 0.8em;
+                            font-weight: 500;
+                        }
+
+                        .leave-status.pending {
+                            background: #fff3e0;
+                            color: #f57c00;
+                        }
+
+                        .leave-status.approved {
+                            background: #e8f5e9;
+                            color: #2e7d32;
+                        }
+
+                        .leave-status.rejected {
+                            background: #ffebee;
+                            color: #c62828;
+                        }
+
+                        .leave-status.cancelled {
+                            background: #f5f5f5;
+                            color: #757575;
+                        }
+
+                        .data-details {
+                            display: flex;
+                            gap: 15px;
+                            color: #666;
+                            font-size: 0.9em;
+                            margin: 5px 0;
+                        }
+
+                        .attendance-summary {
+                            background: #fff;
+                            border-radius: 8px;
+                            padding: 15px;
+                            margin: 10px 0;
+                        }
+
+                        .summary-stats {
+                            display: grid;
+                            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+                            gap: 15px;
+                            margin-bottom: 20px;
+                        }
+
+                        .stat-item {
+                            background: #f8f9fa;
+                            padding: 15px;
+                            border-radius: 8px;
+                            text-align: center;
+                        }
+
+                        .stat-label {
+                            color: #666;
+                            font-size: 0.9em;
+                            margin-bottom: 5px;
+                        }
+
+                        .stat-value {
+                            font-size: 1.5em;
+                            font-weight: 600;
+                            color: #1976d2;
+                        }
+
+                        .stat-value.good {
+                            color: #2e7d32;
+                        }
+
+                        .stat-value.warning {
+                            color: #f57c00;
+                        }
+
+                        .attendance-table {
+                            overflow-x: auto;
+                            margin: 15px 0;
+                        }
+
+                        .attendance-table table {
+                            width: 100%;
+                            border-collapse: collapse;
+                            font-size: 0.9em;
+                        }
+
+                        .attendance-table th,
+                        .attendance-table td {
+                            padding: 10px;
+                            border: 1px solid #dee2e6;
+                            text-align: center;
+                        }
+
+                        .attendance-table th {
+                            background: #f8f9fa;
+                            font-weight: 600;
+                        }
+
+                        .attendance-status {
+                            padding: 3px 8px;
+                            border-radius: 12px;
+                            font-size: 0.8em;
+                            font-weight: 500;
+                        }
+
+                        .attendance-status.p {
+                            background: #e8f5e9;
+                            color: #2e7d32;
+                        }
+
+                        .attendance-status.a {
+                            background: #ffebee;
+                            color: #c62828;
+                        }
+                    </style>
+                `;
+
+                return styles + html;
+            }
+
+            formatAIResponse(response) {
+                // First, handle code blocks
+                let formattedResponse = response.replace(/```([\s\S]*?)```/g, (match, code) => {
+                    const language = code.split('\n')[0];
+                    const codeContent = code.slice(language.length + 1).trim();
+                    return `
+                        <div class="code-block-wrapper">
+                            <div class="code-header">
+                                <span class="code-language">${language}</span>
+                                <button class="copy-button" onclick="copyCode(this)">
+                                    <i class="fas fa-copy"></i>
+                                </button>
+                            </div>
+                            <pre class="code-block"><code class="${language}">${codeContent}</code></pre>
+                        </div>
+                    `;
+                });
+
+                // Format headings
+                formattedResponse = formattedResponse.replace(/\*\*(.*?)\*\*/g, '<h3 class="ai-heading">$1</h3>');
+
+                // Format bullet points
+                formattedResponse = formattedResponse.replace(/\*(.*?):/g, '<strong class="bullet-label">$1:</strong>');
+                formattedResponse = formattedResponse.replace(/\*(.*?)(?:\n|$)/g, '<li class="ai-list-item">$1</li>');
+
+                // Convert consecutive list items into proper lists
+                formattedResponse = formattedResponse.replace(
+                    /(<li class="ai-list-item">.*?<\/li>(\s*|<br>))+/g,
+                    '<ul class="ai-list">$&</ul>'
+                );
+
+                // Format inline code
+                formattedResponse = formattedResponse.replace(/`([^`]+)`/g, '<code class="inline-code">$1</code>');
+
+                // Handle paragraphs and spacing
+                formattedResponse = formattedResponse.replace(/\n\n/g, '</p><p>');
+                formattedResponse = `<p>${formattedResponse}</p>`;
+
+                // Clean up any empty paragraphs
+                formattedResponse = formattedResponse.replace(/<p>\s*<\/p>/g, '');
+
+                return formattedResponse;
+            }
+
+            showTypingIndicator() {
+                const indicator = document.createElement('div');
+                indicator.className = 'typing-indicator';
+                indicator.innerHTML = `
+                    <div class="typing-dot"></div>
+                    <div class="typing-dot"></div>
+                    <div class="typing-dot"></div>
+                `;
+                this.chatMessages.appendChild(indicator);
+                this.chatMessages.scrollTop = this.chatMessages.scrollHeight;
+                return indicator;
+            }
+
+            async sendMessageToAI() {
+                const message = this.messageInput.value.trim();
+                if (!message) return;
+
+                // Add user message
+                this.addMessage(message, true);
+                this.messageInput.value = '';
+                
+                const typingIndicator = this.showTypingIndicator();
+
+                try {
+                    const response = await fetch('/chat_with_ai', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify({ message })
+                    });
+
+                    typingIndicator.remove();
+                    const data = await response.json();
+                    
+                    if (data.success) {
+                        this.addMessage(data);
+                    } else {
+                        this.addMessage({ ai_response: data.message || 'Sorry, I encountered an error. Please try again.' });
+                    }
+                } catch (error) {
+                    typingIndicator.remove();
+                    console.error('Error:', error);
+                    this.addMessage({ ai_response: 'Sorry, I encountered an error. Please try again.' });
+                }
+            }
+        }
+
+        // Add this function outside the AIChat class
+        function copyCode(button) {
+            const codeBlock = button.previousElementSibling;
+            const code = codeBlock.textContent;
+
+            navigator.clipboard.writeText(code).then(() => {
+                // Visual feedback
+                button.classList.add('copied');
+                const originalIcon = button.innerHTML;
+                button.innerHTML = '<i class="fas fa-check"></i>';
+
+                // Reset button after 2 seconds
+                setTimeout(() => {
+                    button.classList.remove('copied');
+                    button.innerHTML = originalIcon;
+                }, 2000);
+            }).catch(err => {
+                console.error('Failed to copy text:', err);
+                alert('Failed to copy code to clipboard');
+            });
+        }
+
+        // Add this method to the AIChat class
+        function sendPresetMessage(message) {
+            const messageInput = document.getElementById('messageInput');
+            messageInput.value = message;
+            document.getElementById('sendMessage').click();
+        }
+
+        // Initialize chat when DOM is loaded
+        document.addEventListener('DOMContentLoaded', () => {
+            new AIChat();
+        });
+    </script>
+</div>
+
+

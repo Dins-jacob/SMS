@@ -1,0 +1,1792 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    
+    <!-- theme meta -->
+    <meta name="theme-name" content="quixlab" />
+  
+    <title>Scholarch</title>
+ <!-- Favicon icon -->
+<link rel="icon" type="image/png" sizes="16x16" href="{{ url_for('static', filename='static/admin/images/favicon.png') }}">
+<!-- Pignose Calendar -->
+<link href="{{ url_for('static', filename='static/admin/plugins/pg-calendar/css/pignose.calendar.min.css') }}" rel="stylesheet">
+<!-- Chartist -->
+<link rel="stylesheet" href="{{ url_for('static', filename='admin/plugins/chartist/css/chartist.min.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='admin/plugins/chartist-plugin-tooltips/css/chartist-plugin-tooltip.css') }}">
+<!-- Custom Stylesheet -->
+<link href="{{ url_for('static', filename='admin/css/style.css') }}" rel="stylesheet">
+
+<!-- Add this in the <head> section -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.0.1/socket.io.js"></script>
+
+<!-- Add these in the head section if not already present -->
+<script src="https://code.jquery.com/jquery-3.5.1.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+
+</head>
+
+<style>
+    .animated-button {
+        background-image: linear-gradient(to left, #4776E6 0%, #8E54E9 51%, #4776E6 100%);
+        padding: 10px 20px; /* Reduced padding for a smaller size */
+        text-align: center;
+        transition: 0.0s; /* Changed from 0.2s to 0.15s for faster animation */
+        background-size: 200% auto;
+        color: white;
+        box-shadow: 0 0 20px #eee;
+        border-radius: 10px;
+        display: inline-block;
+        font-weight: bold;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        margin-left: 0; /* Align to the left side */
+    }
+
+    .animated-button:hover {
+        background-position: left center; /* Changed to align with the left side */
+        color: #fff;
+        text-decoration: none;
+        transform: scale(1.05); /* Changed from .05 to 1.05 for a slight scale effect */
+    }
+
+    .animated-button i {
+        margin-right: 10px;
+    }
+    .error {
+        color: red;
+        font-size: 0.875em;
+    }
+    /* Container for profile picture and edit icon */
+.profile-pic-container {
+    position: relative; /* Relative positioning for absolute positioning of the icon */
+    display: inline-block; /* Ensures the container fits around the profile picture */
+}
+
+/* Profile picture styling */
+.profile-pic {
+    display: block; /* Ensures the image takes up space in its container */
+    width: 80px; /* Fixed width */
+    height: 80px; /* Fixed height */
+    object-fit: cover; /* Ensures the image covers the container without stretching */
+    border-radius: 50%; /* Makes the image circular */
+}
+
+/* Edit icon styling */
+.edit-icon {
+    position: absolute; /* Position the icon absolutely within the container */
+    top: 50%; /* Center vertically */
+    left: 50%; /* Center horizontically */
+    transform: translate(-50%, -50%); /* Center the icon */
+    opacity: 0; /* Hide the icon by default */
+    transition: opacity 0.3s ease; /* Smooth transition for visibility */
+    width: 30px; /* Fixed width for the icon container */
+    height: 30px; /* Fixed height for the icon container */
+    display: flex; /* Flexbox to center the icon inside the container */
+    align-items: center; /* Center the icon vertically */
+    justify-content: center; /* Center the icon horizontically */
+}
+
+/* Show the edit icon when hovering over the profile picture container */
+.profile-pic-container:hover .edit-icon {
+    opacity: 1; /* Show the icon on hover */
+}
+
+.edit-icon button {
+    background-color: rgba(255, 255, 255, 0.8); /* Semi-transparent background */
+    border: none; /* Remove border */
+    border-radius: 50%; /* Round button */
+    padding: 0; /* Remove padding */
+    width: 100%; /* Fill container width */
+    height: 100%; /* Fill container height */
+}
+
+.edit-icon i {
+    font-size: 16px; /* Adjust icon size */
+    color: #000; /* Set icon color */
+}
+
+.notification-list {
+        max-height: 300px;
+        overflow-y: auto;
+    }
+    .notification-item {
+        padding: 10px;
+        border-bottom: 1px solid #e9ecef;
+    }
+    .notification-item:last-child {
+        border-bottom: none;
+    }
+    .notification-item:hover {
+        background-color: #f8f9fa;
+    }
+    .avatar {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background-color: #e9ecef;
+        margin-right: 15px;
+    }
+    .avatar i {
+        font-size: 20px;
+        color: #6c757d;
+    }
+    .dropdown-content-footer {
+        padding: 10px;
+        text-align: center;
+    }
+    .view-all-link {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        text-decoration: none;
+        color: #333;
+        font-weight: bold;
+    }
+    .view-all-text {
+        margin-right: 10px;
+    }
+    .view-all-arrow {
+        width: 30px;
+        height: 30px;
+        border-radius: 50%;
+        background-color: #007bff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    .view-all-arrow i {
+        color: white;
+        font-size: 14px;
+    }
+    .view-all-link:hover .view-all-arrow {
+        background-color: #0056b3;
+    }
+    .modal .close {
+        opacity: 1;
+    }
+
+    .modal .close:hover {
+        color: #f8f9fa !important;
+    }
+
+    .question-tile {
+        box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15) !important;
+        transition: all 0.3s ease-in-out;
+    }
+
+    .question-tile:hover {
+        box-shadow: 0 1rem 3rem rgba(0, 0, 0, 0.175) !important;
+    }
+    .bg-danger-light {
+        background-color: #ffe6e6; /* Light red background */
+    }
+
+    /* Add these new styles */
+    .subject-card {
+        transition: transform 0.2s, box-shadow 0.2s;
+        border: none;
+        margin-bottom: 1rem;
+    }
+
+    .subject-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+    }
+
+    .subject-header {
+        background: linear-gradient(45deg, #4776E6, #8E54E9);
+        color: white;
+        border: none;
+    }
+
+    .subject-header button {
+        color: white !important;
+        text-decoration: none !important;
+        font-weight: 600;
+        padding: 1rem;
+        width: 100%;
+        text-align: left;
+        border: none;
+        background: none;
+    }
+
+    .subject-header button:hover {
+        text-decoration: none !important;
+        background: rgba(255, 255, 255, 0.1);
+    }
+
+    .subject-name {
+        font-size: 1.2rem;
+        font-weight: 600;
+        color: #7571F9 !important;
+        display: inline-block;
+    }
+
+    .doc-icon {
+        font-size: 1.2rem;
+        width: 30px;
+        height: 30px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 4px;
+        margin-right: 10px;
+    }
+
+    .doc-pdf {
+        background-color: #ff4444;
+        color: white;
+    }
+
+    .doc-doc {
+        background-color: #4285f4;
+        color: white;
+    }
+
+    .doc-ppt {
+        background-color: #ff8800;
+        color: white;
+    }
+
+    .doc-xls {
+        background-color: #00c851;
+        color: white;
+    }
+
+    .doc-link {
+        background-color: #673ab7;
+        color: white;
+    }
+
+    .doc-other {
+        background-color: #757575;
+        color: white;
+    }
+
+    .material-title {
+        font-weight: 500;
+        color: #333;
+    }
+
+    .material-row {
+        transition: background-color 0.2s;
+    }
+
+    .material-row:hover {
+        background-color: #f8f9fa;
+    }
+
+    .action-buttons .btn {
+        transition: transform 0.2s;
+    }
+
+    .action-buttons .btn:hover {
+        transform: translateY(-2px);
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 3rem;
+    }
+
+    .empty-state i {
+        font-size: 4rem;
+        color: #8E54E9;
+        margin-bottom: 1rem;
+    }
+
+    /* Quiz Modal Styles */
+    .quiz-instructions {
+        border-left: 4px solid #4776E6;
+    }
+
+    .quiz-instructions ul {
+        padding-left: 20px;
+    }
+
+    .questions-container .card {
+        border: none;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        margin-bottom: 1.5rem;
+        transition: transform 0.2s;
+    }
+
+    .questions-container .card:hover {
+        transform: translateY(-2px);
+    }
+
+    .questions-container .card-title {
+        color: #4776E6;
+        font-size: 1.1rem;
+        margin-bottom: 1rem;
+    }
+
+    .questions-container .form-check {
+        padding: 0.75rem 1.25rem;
+        margin: 0.5rem 0;
+        border: 1px solid #e9ecef;
+        border-radius: 4px;
+        transition: all 0.2s;
+    }
+
+    .questions-container .form-check:hover {
+        background-color: #f8f9fa;
+        border-color: #4776E6;
+    }
+
+    .questions-container .form-check-input {
+        margin-top: 0.3rem;
+    }
+
+    .questions-container .form-check-label {
+        margin-left: 0.5rem;
+        font-weight: 500;
+    }
+
+    .modal-dialog {
+        max-width: 800px;
+    }
+
+    .progress {
+        background-color: #e9ecef;
+        border-radius: 10px;
+        overflow: hidden;
+    }
+
+    .progress-bar {
+        background: linear-gradient(45deg, #4776E6, #8E54E9);
+    }
+
+    #submitQuiz:hover {
+        background: linear-gradient(45deg, #4776E6, #8E54E9);
+        border-color: transparent;
+    }
+
+    .question-card {
+        border: none;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        border-radius: 12px;
+        margin-bottom: 1.5rem;
+        transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .question-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+    }
+
+    .question-card .card-title {
+        color: #333;
+        font-size: 1.1rem;
+        margin-bottom: 1.5rem;
+    }
+
+    .question-card .badge {
+        background: linear-gradient(45deg, #4776E6, #8E54E9);
+        padding: 6px 12px;
+        border-radius: 50px;
+    }
+
+    .form-check {
+        background: #f8f9fa;
+        border-radius: 8px;
+        padding: 12px 20px;
+        margin-bottom: 10px;
+        cursor: pointer;
+        transition: all 0.2s;
+        border: 2px solid transparent;
+        position: relative;
+    }
+
+    .form-check:hover {
+        background: #fff;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        transform: translateX(5px);
+    }
+
+    /* Hide the default radio button */
+    .form-check-input {
+        position: absolute;
+        opacity: 0;
+        cursor: pointer;
+    }
+
+    .form-check-label {
+        margin-left: 0;
+        color: #555;
+        font-weight: 500;
+        display: block;
+        padding-left: 28px;
+        position: relative;
+        cursor: pointer;
+    }
+
+    /* Custom radio button */
+    .form-check-label:before {
+        content: '';
+        position: absolute;
+        left: 0;
+        top: 50%;
+        transform: translateY(-50%);
+        width: 20px;
+        height: 20px;
+        border: 2px solid #4776E6;
+        border-radius: 50%;
+        background: white;
+        transition: all 0.2s;
+    }
+
+    /* Radio button inner dot */
+    .form-check-label:after {
+        content: '';
+        position: absolute;
+        left: 5px;
+        top: 50%;
+        transform: translateY(-50%);
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        background: #4776E6;
+        opacity: 0;
+        transition: all 0.2s;
+    }
+
+    /* Selected state */
+    .form-check-input:checked + .form-check-label:after {
+        opacity: 1;
+    }
+
+    .form-check-input:checked + .form-check-label {
+        color: #4776E6;
+    }
+
+    .form-check-input:checked ~ .form-check {
+        border-color: #4776E6;
+        background: rgba(71, 118, 230, 0.05);
+    }
+
+    /* Selected container style */
+    .form-check.selected {
+        border-color: #4776E6;
+        background: rgba(71, 118, 230, 0.05);
+    }
+
+    .modal-content {
+        border: none;
+        border-radius: 15px;
+        overflow: hidden;
+    }
+
+    .timer-section {
+        animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+        0% { transform: scale(1); }
+        50% { transform: scale(1.05); }
+        100% { transform: scale(1); }
+    }
+
+    .pulse-animation {
+        animation: pulse 1.5s infinite;
+    }
+
+    @keyframes pulse {
+        0% {
+            transform: scale(1);
+            box-shadow: 0 0 0 0 rgba(71, 118, 230, 0.7);
+        }
+        
+        70% {
+            transform: scale(1.05);
+            box-shadow: 0 0 0 10px rgba(71, 118, 230, 0);
+        }
+        
+        100% {
+            transform: scale(1);
+            box-shadow: 0 0 0 0 rgba(71, 118, 230, 0);
+        }
+    }
+
+    /* Update progress bar styles */
+    .progress {
+        height: 10px;
+        background-color: #f0f0f0;
+        border-radius: 5px;
+        overflow: hidden;
+        margin-bottom: 20px;
+    }
+
+    .progress-bar {
+        background: linear-gradient(45deg, #4776E6, #8E54E9);
+        transition: width 0.3s ease;
+    }
+
+    #questionProgress {
+        font-size: 14px;
+        font-weight: 600;
+        color: #4776E6;
+        padding: 5px 15px;
+        border-radius: 20px;
+        background: rgba(71, 118, 230, 0.1);
+    }
+
+    /* Quiz Progress Section */
+    .quiz-progress {
+        background: #fff;
+        padding: 20px;
+        border-radius: 12px;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+    }
+
+    .progress-header {
+        margin-bottom: 15px;
+    }
+
+    .progress-title h6 {
+        color: #333;
+        font-weight: 600;
+        font-size: 16px;
+    }
+
+    .progress-title small {
+        font-size: 13px;
+    }
+
+    .progress-badge {
+        background: linear-gradient(45deg, #4776E6, #8E54E9);
+        color: white;
+        padding: 8px 16px;
+        border-radius: 20px;
+        font-size: 14px;
+        font-weight: 500;
+        display: inline-block;
+        box-shadow: 0 2px 5px rgba(71, 118, 230, 0.2);
+    }
+
+    .progress {
+        background-color: #f0f0f0;
+        border-radius: 10px;
+        overflow: hidden;
+        height: 10px;
+    }
+
+    .progress-bar {
+        background: linear-gradient(45deg, #4776E6, #8E54E9);
+        transition: width 0.5s ease;
+        border-radius: 10px;
+        position: relative;
+    }
+
+    /* Add shine effect to progress bar */
+    .progress-bar::after {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: -50px;
+        width: 50px;
+        height: 100%;
+        background: linear-gradient(
+            90deg,
+            rgba(255,255,255,0) 0%,
+            rgba(255,255,255,0.3) 50%,
+            rgba(255,255,255,0) 100%
+        );
+        animation: shine 1.5s infinite;
+    }
+
+    @keyframes shine {
+        0% {
+            left: -50px;
+        }
+        100% {
+            left: 150%;
+        }
+    }
+
+    /* Complete state */
+    .progress-complete .progress-bar {
+        background: linear-gradient(45deg, #28a745, #20c997);
+    }
+
+    .progress-complete .progress-badge {
+        background: linear-gradient(45deg, #28a745, #20c997);
+    }
+
+    .quiz-answers .question-block {
+        background-color: #f8f9fa;
+        border-radius: 8px;
+        padding: 20px;
+        margin-bottom: 20px;
+        border-left: 4px solid #ddd;
+    }
+
+    .quiz-answers .question-block.correct {
+        border-left-color: #28a745;
+        background-color: #f0fff4;
+    }
+
+    .quiz-answers .question-block.incorrect {
+        border-left-color: #dc3545;
+        background-color: #fff5f5;
+    }
+
+    .quiz-answers .score-info {
+        font-size: 1.2rem;
+        padding: 15px;
+        background-color: #e9ecef;
+        border-radius: 8px;
+        text-align: center;
+        margin-bottom: 20px;
+    }
+
+    .quiz-answers .option-item {
+        padding: 10px 15px;
+        margin: 5px 0;
+        border-radius: 4px;
+        border: 1px solid #dee2e6;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .quiz-answers .option-item.student-answer {
+        background-color: #fff5f5;
+        border-color: #dc3545;
+    }
+
+    .quiz-answers .option-item.correct-answer {
+        background-color: #f0fff4;
+        border-color: #28a745;
+    }
+
+    .quiz-answers .option-item.student-answer.correct-answer {
+        background-color: #d4edda;
+        border-color: #28a745;
+    }
+
+    .quiz-answers .badge {
+        font-size: 0.85rem;
+        padding: 5px 10px;
+    }
+
+    .quiz-answers .question-header {
+        margin-bottom: 15px;
+    }
+
+    .quiz-answers .question-header strong {
+        font-size: 1.1rem;
+        color: #495057;
+    }
+
+    .student-info {
+        background: linear-gradient(45deg, #4776E6, #8E54E9);
+        color: white;
+        padding: 20px;
+        border-radius: 8px;
+        text-align: center;
+        margin-bottom: 30px;
+    }
+
+    .student-info h6 {
+        font-size: 1.2rem;
+        margin-bottom: 10px;
+    }
+
+    .student-info .score-info {
+        font-size: 1.5rem;
+        margin: 0;
+        background: rgba(255, 255, 255, 0.1);
+        padding: 10px;
+        border-radius: 4px;
+    }
+
+    .student-selected {
+        background-color: #e8f4ff !important;
+        border: 1px solid #3498db !important;
+    }
+
+    .correct-answer {
+        background-color: #f0fff4 !important;
+        border: 1px solid #28a745 !important;
+    }
+
+    .student-selected.correct-answer {
+        background-color: #d4edda !important;
+        border: 1px solid #28a745 !important;
+    }
+
+    .correct-answer-box {
+        background-color: #f0fff4;
+        border-left: 4px solid #28a745;
+        padding: 1rem;
+        border-radius: 6px;
+    }
+
+    .explanation-box {
+        background-color: #f8fbff;
+        border-left: 4px solid #17a2b8;
+        padding: 1rem;
+        border-radius: 6px;
+    }
+
+    .option-letter-circle {
+        width: 30px;
+        height: 30px;
+        background-color: #f8f9fa;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: bold;
+    }
+
+    .stat-card {
+        background-color: white;
+        border-radius: 8px;
+        padding: 20px;
+        text-align: center;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+    }
+
+    .stat-card i {
+        font-size: 24px;
+        margin-bottom: 10px;
+    }
+
+    .stat-label {
+        display: block;
+        color: #6c757d;
+        margin-bottom: 5px;
+    }
+
+    .stat-value {
+        display: block;
+        font-size: 24px;
+        font-weight: bold;
+        color: #2c3e50;
+    }
+
+    .option-item {
+        padding: 10px 15px;
+        margin: 5px 0;
+        border-radius: 4px;
+        border: 1px solid #dee2e6;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .option-item.student-answer {
+        background-color: #fff5f5;
+        border-color: #dc3545;
+    }
+
+    .option-item.correct-answer {
+        background-color: #f0fff4;
+        border-color: #28a745;
+    }
+
+    .score-box {
+        background: #f8f9fa;
+        border-radius: 8px;
+        padding: 15px;
+        margin-bottom: 15px;
+    }
+
+    .score-box h6 {
+        font-size: 0.9rem;
+        color: #6c757d;
+        margin-bottom: 5px;
+    }
+
+    .score-box h4 {
+        font-size: 1rem;
+        margin: 0;
+        color: #2c3e50;
+    }
+
+    .score-box i {
+        font-size: 1.5rem;
+        margin-bottom: 8px;
+    }
+
+    .score-box .submitted-date {
+        font-size: 0.9rem;
+        line-height: 1.2;
+        white-space: nowrap;
+    }
+
+    .option-item {
+        display: flex;
+        align-items: center;
+        padding: 10px 15px;
+        margin: 8px 0;
+        border: 1px solid #dee2e6;
+        border-radius: 6px;
+        transition: all 0.2s ease;
+    }
+
+    /* Style for wrong answer selected by student */
+    .option-item.student-selected:not(.correct-answer) {
+        background-color: #ffe6e6;  /* Light red background */
+        border-color: #dc3545;      /* Red border */
+        color: #dc3545;            /* Red text */
+    }
+
+    /* Style for correct answer */
+    .option-item.correct-answer {
+        background-color: #f0fff4;  /* Light green background */
+        border-color: #28a745;      /* Green border */
+        color: #28a745;            /* Green text */
+    }
+
+    /* Style when student selected the correct answer */
+    .option-item.student-selected.correct-answer {
+        background-color: #d4edda;  /* Darker green background */
+        border-color: #28a745;
+        color: #28a745;
+    }
+
+    /* Add icons for wrong/correct answers */
+    /* .option-item.student-selected:not(.correct-answer):after {
+        content: '✗';              
+        color: #dc3545;
+        margin-left: auto;
+        font-weight: bold;
+    }
+
+    .option-item.correct-answer:after {
+        content: '✓';            
+        color: #28a745;
+        margin-left: auto;
+        font-weight: bold;
+    } */
+
+    .option-letter {
+        width: 30px;
+        height: 30px;
+        background: #f8f9fa;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-right: 15px;
+        font-weight: bold;
+    }
+
+    .explanation-box {
+        background: #f8f9fa;
+        border-left: 4px solid #17a2b8;
+        padding: 15px;
+        margin-top: 15px;
+        border-radius: 4px;
+    }
+
+    .explanation-header {
+        font-weight: bold;
+        margin-bottom: 8px;
+    }
+
+    .explanation-text {
+        color: #666;
+    }
+</style>
+
+<body>
+
+    <!--*******************
+        Preloader start
+    ********************-->
+    <div id="preloader">
+        <div class="loader">
+            <svg class="circular" viewBox="25 25 50 50">
+                <circle class="path" cx="50" cy="50" r="20" fill="none" stroke-width="3" stroke-miterlimit="10" />
+            </svg>
+        </div>
+    </div>
+    <!--*******************
+        Preloader end
+    ********************-->
+
+    
+    <!--**********************************
+        Main wrapper start
+    ***********************************-->
+    <div id="main-wrapper">
+
+        <!--**********************************
+            Nav header start
+        ***********************************-->
+        <div class="nav-header">
+            <div class="brand-logo">
+                <a href="{{ url_for('student.student_index') }}">
+                    <b class="logo-abbr"><img src="{{ url_for('static', filename='admin/images/logo.png') }}" alt=""></b>
+                    <span class="logo-compact"><img src="{{ url_for('static', filename='admin/images/logo-compact.png') }}" alt=""></span>
+                    <span class="brand-title">
+                        <h1 style="color: white; font-size: 25px; font-weight: bold; font-family: 'Arial', sans-serif;">Scholarch</h1>
+                    </span>
+                </a>
+            </div>
+        </div>
+        
+        <!--**********************************
+            Nav header end
+        ***********************************-->
+
+        <!--**********************************
+            Header start
+        ***********************************-->
+        <div class="header">    
+            <div class="header-content clearfix">
+                
+                <div class="nav-control">
+                    <div class="hamburger">
+                        <span class="toggle-icon"><i class="icon-menu"></i></span>
+                    </div>
+                </div>
+                <div class="header-left">
+                    <div class="input-group icons">
+                        <!-- <div class="input-group-prepend">
+                            <span class="input-group-text bg-transparent border-0 pr-2 pr-sm-3" id="basic-addon1"><i class="mdi mdi-magnify"></i></span>
+                        </div> -->
+                    </div>
+                </div>
+                <div class="header-right">
+                    <ul class="clearfix">
+                        <li class="icons dropdown">
+                            <div class="drop-down animated fadeIn dropdown-menu">
+                                <div class="dropdown-content-heading d-flex justify-content-between">
+                                    <span class="">3 New Messages</span>  
+                                    <a href="javascript:void()" class="d-inline-block">
+                                        <span class="badge badge-pill gradient-1">3</span>
+                                    </a>
+                                </div>
+                                <div class="dropdown-content-body">
+                                    <ul>
+                                        <li class="notification-unread">
+                                            <a href="javascript:void()">
+                                                <img class="float-left mr-3 avatar-img" src="{{ url_for('static', filename='admin/images/avatar/234.jpg') }}" alt="">
+                                                <div class="notification-content">
+                                                    <div class="notification-heading">Saiful Islam</div>
+                                                    <div class="notification-timestamp">08 Hours ago</div>
+                                                    <div class="notification-text">Hi Teddy, Just wanted to let you ...</div>
+                                                </div>
+                                            </a>
+                                        </li>
+                                        <li class="notification-unread">
+                                            <a href="javascript:void()">
+                                                <img class="float-left mr-3 avatar-img" src="images/avatar/2.jpg" alt="">
+                                                <div class="notification-content">
+                                                    <div class="notification-heading">Adam Smith</div>
+                                                    <div class="notification-timestamp">08 Hours ago</div>
+                                                    <div class="notification-text">Can you do me a favour?</div>
+                                                </div>
+                                            </a>
+                                        </li>
+                                        <li>
+                                            <a href="javascript:void()">
+                                                <img class="float-left mr-3 avatar-img" src="images/avatar/3.jpg" alt="">
+                                                <div class="notification-content">
+                                                    <div class="notification-heading">Barak Obama</div>
+                                                    <div class="notification-timestamp">08 Hours ago</div>
+                                                    <div class="notification-text">Hi Teddy, Just wanted to let you ...</div>
+                                                </div>
+                                            </a>
+                                        </li>
+                                        <li>
+                                            <a href="javascript:void()">
+                                                <img class="float-left mr-3 avatar-img" src="images/avatar/4.jpg" alt="">
+                                                <div class="notification-content">
+                                                    <div class="notification-heading">Hilari Clinton</div>
+                                                    <div class="notification-timestamp">08 Hours ago</div>
+                                                    <div class="notification-text">Hello</div>
+                                                </div>
+                                            </a>
+                                        </li>
+                                    </ul>
+                                    
+                                </div>
+                            </div>
+                        </li>
+                        <li class="icons dropdown">
+                            <a href="javascript:void(0)" data-toggle="dropdown">
+                                <i class="mdi mdi-bell-outline"></i>
+                                <span class="badge badge-pill gradient-2" id="notification-count" style="display: none;">0</span>
+                            </a>
+                            <div class="drop-down animated fadeIn dropdown-menu dropdown-notfication">
+                                <div class="dropdown-content-heading d-flex justify-content-between">
+                                    <span id="new-notifications-count">Notifications</span>  
+                                    <a href="{{ url_for('student.student_notifications') }}" class="d-inline-block">
+                                        <span class="badge badge-pill gradient-2" id="notification-count"></span>
+                                    </a>
+                                </div>
+                                <div class="dropdown-content-body">
+                                    <ul id="notification-list">
+                                        <!-- Notifications will be dynamically inserted here -->
+                                    </ul>
+                                </div>
+                                <div class="dropdown-content-footer">
+                                    <a href="{{ url_for('student.student_notifications') }}" class="view-all-link">
+                                        <span class="view-all-text">View All</span>
+                                        <span class="view-all-arrow"><i class="icon-arrow-right"></i></span>
+                                    </a>
+                                </div>
+                            </div>
+                        </li>
+                        
+                        
+                        <li class="icons dropdown">
+                            <div class="user-img c-pointer position-relative" data-toggle="dropdown">
+                                <span class="activity active"></span>
+                                <img class="rounded-circle profile-pic" 
+                                     src="{{ url_for('static', filename='uploads/' + student.get('profile_picture', 'default.jpg')) }}" 
+                                     height="40" 
+                                     width="40" 
+                                     alt="Profile Picture">
+                            </div>
+                            <div class="drop-down dropdown-profile animated fadeIn dropdown-menu">
+                                <div class="dropdown-content-body">
+                                    <ul>
+                                        <li>
+                                            <a href="{{ url_for('student.student_profile') }}">
+                                                <i class="icon-user"></i> <span>Profile</span>
+                                            </a>
+                                        </li>
+                                        <hr class="my-2">
+                                        <li>
+                                            <a href="{{ url_for('auth.logout') }}">
+                                                <i class="icon-key"></i> <span>Logout</span>
+                                            </a>
+                                        </li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        <!--**********************************
+            Header end ti-comment-alt
+        ***********************************-->
+<!--**********************************
+            Sidebar start
+        ***********************************-->
+        <div class="nk-sidebar">           
+            <div class="nk-nav-scroll">
+                <ul class="metismenu" id="menu">
+                    <li class="nav-label">Dashboard</li>
+                    <li>
+                        <a href="{{ url_for('student.student_index') }}">
+                            <i class="icon-speedometer menu-icon"></i><span class="nav-text">Dashboard</span>
+                        </a>
+                    </li>
+                    <li class="nav-label">Notifications</li>
+                    <li>
+                        <a href="{{ url_for('student.student_notifications') }}">
+                            <i class="icon-bell menu-icon"></i><span class="nav-text">Notifications</span>
+                        </a>
+                    </li>
+                    <li class="nav-label">Academics</li>
+                    <li>
+                        <a class="has-arrow" href="javascript:void()" aria-expanded="false">
+                            <i class="icon-graduation menu-icon"></i><span class="nav-text">Academics</span>
+                        </a>
+                        <ul aria-expanded="false">
+                            <li><a href="{{ url_for('student.student_attendance') }}">Attendance</a></li>
+                            <li><a href="{{ url_for('student.exam_results') }}">Exam results</a></li>
+                            <li><a href="{{ url_for('student.student_course_schedule') }}">Course Schedule</a></li>
+                        </ul>
+                    </li>
+                    <li class="nav-label">Assignments</li>
+                    <li>
+                        <a class="has-arrow" href="javascript:void()" aria-expanded="false">
+                            <i class="icon-notebook menu-icon"></i><span class="nav-text">Assignments</span>
+                        </a>
+                        <ul aria-expanded="false">
+                            <li><a href="{{ url_for('student.upload_assignments') }}">Upload Assignment</a></li>
+                        </ul>
+                    </li>
+                    <li class="nav-label">Resources</li>
+                    <li>
+                        <a class="has-arrow" href="javascript:void()" aria-expanded="false">
+                            <i class="icon-book-open menu-icon"></i><span class="nav-text">Resources</span>
+                        </a>
+                        <ul aria-expanded="false">
+                            <li><a href="{{ url_for('student.study_materials') }}">Study Materials</a></li>
+                        </ul>
+                    </li>
+                    <li class="nav-label">Leave</li>
+                    <li>
+                        <a class="has-arrow" href="javascript:void()" aria-expanded="false">
+                            <i class="icon-envelope menu-icon"></i><span class="nav-text">Leave</span>
+                        </a>
+                        <ul aria-expanded="false">
+                            <li><a href="{{ url_for('student.apply_leave') }}">Apply Leave</a></li>
+                        </ul>
+                    </li>
+                    <li class="nav-label">Fees</li>
+                    <li>
+                        <a class="has-arrow" href="javascript:void()" aria-expanded="false">
+                            <i class="icon-calculator menu-icon"></i><span class="nav-text">Fees</span>
+                        </a>
+                        <ul aria-expanded="false">
+                            <li><a href="{{ url_for('student.view_fees_student') }}">View Fees</a></li>
+                            <li><a href="{{ url_for('student.paid_fees_student') }}">Paid Fees</a></li>
+                        </ul>
+                    </li>
+                    <li class="nav-label">Events</li>
+                    <li>
+                        <a href="{{ url_for('student.student_events') }}">
+                            <i class="fa fa-calendar menu-icon"></i><span class="nav-text">Events</span>
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+        <!--**********************************
+            Sidebar end
+        ***********************************-->
+
+        <!--**********************************
+            Content body start
+        ***********************************-->
+        <div class="content-body">
+            <div class="container-fluid mt-3">
+                <div class="row">
+                    <div class="col-12">
+                        <div class="card">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between align-items-center mb-4">
+                                    <h4 class="card-title mb-0">Available Quizzes</h4>
+                                </div>
+
+                                {% if quizzes %}
+                                    <div class="table-responsive">
+                                        <table class="table table-striped">
+                                            <thead>
+                                                <tr>
+                                                    <th>Quiz Title</th>
+                                                    <th>Subject</th>
+                                                    <th>Teacher</th>
+                                                    <th>Start Date</th>
+                                                    <th>End Date</th>
+                                                    <th>Status</th>
+                                                    <th>Action</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                {% for quiz in quizzes %}
+                                                    <tr>
+                                                        <td>{{ quiz.name }}</td>
+                                                        <td>{{ quiz.subject_name }}</td>
+                                                        <td>{{ quiz.teacher_name }}</td>
+                                                        <td>{{ quiz.start_date.strftime('%Y-%m-%d %H:%M') }}</td>
+                                                        <td>{{ quiz.end_date.strftime('%Y-%m-%d %H:%M') }}</td>
+                                                        <td>
+                                                            {% if quiz.status == 'Closed' %}
+                                                                <span class="badge badge-danger">Closed</span>
+                                                            {% elif quiz.is_valuated %}
+                                                                <span class="badge badge-success">Valuated</span>
+                                                            {% elif quiz.is_attempted %}
+                                                                <span class="badge badge-info">Completed</span>
+                                                            {% elif quiz.is_active %}
+                                                                <span class="badge badge-primary">Active</span>
+                                                            {% else %}
+                                                                <span class="badge badge-warning">Scheduled</span>
+                                                            {% endif %}
+                                                        </td>
+                                                        <td>
+                                                            {% if quiz.is_attempted %}
+                                                                {% if quiz.submission_status == 'valuated' %}
+                                                                    <button class="btn btn-info btn-sm view-score-btn" 
+                                                                            data-quiz-id="{{ quiz._id }}">
+                                                                        <i class="fa fa-trophy"></i> View Score ({{ quiz.score }}/{{ quiz.total_questions }})
+                                                                    </button>
+                                                                {% else %}
+                                                                    <span class="badge badge-warning">
+                                                                        <i class="fa fa-clock"></i> Pending Valuation
+                                                                    </span>
+                                                                {% endif %}
+                                                            {% elif quiz.is_active %}
+                                                                <button class="btn btn-primary btn-sm take-quiz-btn" 
+                                                                        data-quiz-id="{{ quiz._id }}">
+                                                                    <i class="fa fa-pencil-alt"></i> Take Quiz
+                                                                </button>
+                                                            {% elif current_time < quiz.start_date %}
+                                                                <span class="badge badge-info">
+                                                                    <i class="fa fa-clock"></i> Not Started
+                                                                </span>
+                                                            {% elif quiz.status == 'Closed' %}
+                                                                <button class="btn btn-secondary btn-sm" disabled>
+                                                                    <i class="fa fa-lock"></i> Quiz Closed
+                                                                </button>
+                                                            {% else %}
+                                                                <span class="badge badge-danger">
+                                                                    <i class="fa fa-times-circle"></i> Expired
+                                                                </span>
+                                                            {% endif %}
+                                                        </td>
+                                                    </tr>
+                                                {% endfor %}
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                {% else %}
+                                    <div class="empty-state">
+                                        <i class="fa fa-book-open mb-3"></i>
+                                        <h4>No Quizzes Available</h4>
+                                        <p class="text-muted">There are no quizzes available for you at the moment.</p>
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <script>
+            document.addEventListener('DOMContentLoaded', function() {
+                function fetchNotifications() {
+                    fetch('{{ url_for("student.get_student_notifications") }}')
+                        .then(response => response.json())
+                        .then(data => {
+                            const notificationList = document.getElementById('notification-list');
+                            const notificationCount = document.getElementById('notification-count');
+                            const newNotificationsCount = document.getElementById('new-notifications-count');
+                            const totalNotificationsCount = document.getElementById('total-notifications-count');
+
+                            notificationList.innerHTML = '';
+                            const displayedNotifications = data.notifications.slice(0, 3); // Show only the latest 3 unread notifications
+
+                            displayedNotifications.forEach(notification => {
+                                const li = document.createElement('li');
+                                li.className = 'notification-item';
+                                li.innerHTML = `
+                                    <a href="{{ url_for('student.student_notifications') }}">
+                                        <div class="d-flex align-items-center">
+                                            <div class="avatar">
+                                                <i class="icon-bell"></i>
+                                            </div>
+                                            <div class="notification-content">
+                                                <h6 class="notification-heading">${notification.title}</h6>
+                                                <span class="notification-text">${notification.description.substring(0, 30)}...</span>
+                                            </div>
+                                        </div>
+                                    </a>
+                                `;
+                                notificationList.appendChild(li);
+                            });
+
+                            const unreadCount = data.notifications.length;
+                            if (unreadCount > 0) {
+                                notificationCount.textContent = unreadCount;
+                                notificationCount.style.display = 'inline-block';
+                                newNotificationsCount.textContent = `${unreadCount} New Notifications`;
+                            } else {
+                                notificationCount.style.display = 'none';
+                                newNotificationsCount.textContent = 'No New Notifications';
+                            }
+                            if (totalNotificationsCount) {
+                                totalNotificationsCount.textContent = unreadCount;
+                            }
+                        })
+                        .catch(error => console.error('Error fetching notifications:', error));
+                }
+
+                fetchNotifications();
+
+                // Add click event listener to mark notifications as read
+                document.querySelector('.dropdown-notfication').addEventListener('click', function() {
+                    fetch('{{ url_for("student.mark_notifications_as_read") }}', { method: 'POST' })
+                        .then(response => response.json())
+                        .then(data => {
+                            if (data.success) {
+                                fetchNotifications(); // Refresh notifications after marking as read
+                            }
+                        })
+                        .catch(error => console.error('Error marking notifications as read:', error));
+                });
+
+                // WebSocket connection for real-time notifications
+                const socket = io();
+                const studentId = '{{ student._id }}';
+
+                socket.on('connect', function() {
+                    console.log('Connected to WebSocket');
+                    socket.emit('join', {room: studentId});
+                });
+
+                socket.on('new_notification', function(data) {
+                    // Update the notification count and list
+                    updateNotifications(data.notification);
+                });
+
+                function updateNotifications(newNotification) {
+                    const notificationList = document.getElementById('notification-list');
+                    const notificationCount = document.getElementById('notification-count');
+                    const newNotificationsCount = document.getElementById('new-notifications-count');
+                    const totalNotificationsCount = document.getElementById('total-notifications-count');
+
+                    // Add the new notification to the list
+                    const li = document.createElement('li');
+                    li.className = 'notification-item';
+                    li.innerHTML = `
+                        <a href="{{ url_for('student.student_notifications') }}">
+                            <div class="d-flex align-items-center">
+                                <div class="avatar">
+                                    <i class="icon-bell"></i>
+                                </div>
+                                <div class="notification-content">
+                                    <h6 class="notification-heading">${newNotification.title}</h6>
+                                    <span class="notification-text">${newNotification.description.substring(0, 30)}...</span>
+                                </div>
+                            </div>
+                        </a>
+                    `;
+                    notificationList.insertBefore(li, notificationList.firstChild);
+
+                    // Update the notification count
+                    let unreadCount = parseInt(notificationCount.textContent || '0') + 1;
+                    notificationCount.textContent = unreadCount;
+                    notificationCount.style.display = 'inline-block';
+                    newNotificationsCount.textContent = `${unreadCount} New Notifications`;
+
+                    if (totalNotificationsCount) {
+                        let totalCount = parseInt(totalNotificationsCount.textContent || '0') + 1;
+                        totalNotificationsCount.textContent = totalCount;
+                    }
+                }
+            });
+        </script>
+        <!--**********************************
+            Content body end
+        ***********************************-->
+        
+        
+        <!--**********************************
+            Footer start
+        ***********************************-->
+        <div class="footer">
+            <div class="copyright">
+                <p></p>
+            </div>
+        </div>
+        <!--**********************************
+            Footer end
+        ***********************************-->
+        </div>
+        <!--**********************************
+            Main wrapper end
+        ***********************************-->
+        
+        <!--**********************************
+            Scripts
+        ***********************************-->
+        <script src="{{ url_for('static', filename='admin/plugins/common/common.min.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/js/custom.min.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/js/settings.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/js/gleek.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/js/styleSwitcher.js') }}"></script>
+        
+        <!-- Chartjs -->
+        <script src="{{ url_for('static', filename='admin/plugins/chart.js/Chart.bundle.min.js') }}"></script>
+        <!-- Circle progress -->
+        <script src="{{ url_for('static', filename='admin/plugins/circle-progress/circle-progress.min.js') }}"></script>
+        <!-- Datamap -->
+        <script src="{{ url_for('static', filename='admin/plugins/d3v3/index.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/plugins/topojson/topojson.min.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/plugins/datamaps/datamaps.world.min.js') }}"></script>
+        <!-- Morrisjs -->
+        <script src="{{ url_for('static', filename='admin/plugins/raphael/raphael.min.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/plugins/morris/morris.min.js') }}"></script>
+        <!-- Pignose Calendar -->
+        <script src="{{ url_for('static', filename='admin/plugins/moment/moment.min.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/plugins/pg-calendar/js/pignose.calendar.min.js') }}"></script>
+        <!-- ChartistJS -->
+        <script src="{{ url_for('static', filename='admin/plugins/chartist/js/chartist.min.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/plugins/chartist-plugin-tooltips/js/chartist-plugin-tooltip.min.js') }}"></script>
+        
+        <script src="{{ url_for('static', filename='admin/js/dashboard/dashboard-1.js') }}"></script>
+        
+        <!-- Add this right before the closing </body> tag -->
+        <script>
+        // Store quiz data globally
+        let currentQuiz = {
+            id: null,
+            questions: [],
+            answers: {},
+            totalQuestions: 0
+        };
+
+        // Function to load quiz
+        function loadQuiz(quizId) {
+            console.log('Loading quiz:', quizId);
+            currentQuiz.id = quizId;
+            currentQuiz.answers = {};
+            
+            $('#quizModal').modal('show');
+            const questionsContainer = document.getElementById('quizQuestions');
+            questionsContainer.innerHTML = '<div class="text-center"><i class="fa fa-spinner fa-spin"></i> Loading questions...</div>';
+            
+            fetch(`/quiz/${quizId}/take`)
+                .then(response => response.json())
+                .then(data => {
+                    console.log('Quiz data received:', data);
+                    if (data.error) {
+                        throw new Error(data.error);
+                    }
+                    
+                    currentQuiz.questions = data.questions;
+                    currentQuiz.totalQuestions = data.questions.length;
+                    
+                    if (data.questions && data.questions.length > 0) {
+                        updateProgressDisplay(0, data.questions.length);
+                        renderQuestions(data.questions);
+                    } else {
+                        questionsContainer.innerHTML = '<div class="alert alert-warning">No questions available for this quiz.</div>';
+                    }
+                })
+                .catch(error => {
+                    console.error('Error loading quiz:', error);
+                    questionsContainer.innerHTML = `<div class="alert alert-danger">${error.message || 'Error loading quiz questions. Please try again.'}</div>`;
+                });
+        }
+
+        // Function to render questions
+        function renderQuestions(questions) {
+            const questionsContainer = document.getElementById('quizQuestions');
+            const questionsHtml = questions.map((question, index) => `
+                <div class="card mb-3 question-card" data-question-id="${question._id || `q${index + 1}`}">
+                    <div class="card-body">
+                        <h5 class="card-title">
+                            <span class="badge badge-primary mr-2">Q${index + 1}</span>
+                            ${question.text}
+                        </h5>
+                        <div class="options">
+                            ${question.options.map((option, optIndex) => `
+                                <div class="form-check">
+                                    <input class="form-check-input question-option" 
+                                           type="radio" 
+                                           name="question_${index + 1}" 
+                                           id="q${index + 1}_${optIndex}" 
+                                           value="${option}"
+                                           onchange="handleAnswerSelection('${question._id || `q${index + 1}`}', '${option}')">
+                                    <label class="form-check-label" for="q${index + 1}_${optIndex}">
+                                        ${option}
+                                    </label>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+            
+            questionsContainer.innerHTML = questionsHtml;
+        }
+
+        // Function to handle answer selection
+        function handleAnswerSelection(questionId, selectedAnswer) {
+            console.log(`Answer selected for question ${questionId}:`, selectedAnswer);
+            
+            // Store the answer
+            currentQuiz.answers[questionId] = selectedAnswer;
+            
+            // Update UI to show selection
+            const questionCard = document.querySelector(`[data-question-id="${questionId}"]`);
+            questionCard.querySelectorAll('.form-check').forEach(check => {
+                check.classList.remove('selected');
+                if (check.querySelector('input').value === selectedAnswer) {
+                    check.classList.add('selected');
+                }
+            });
+            
+            // Update progress
+            updateProgress();
+        }
+
+        // Function to update progress
+        function updateProgress() {
+            const answeredCount = Object.keys(currentQuiz.answers).length;
+            updateProgressDisplay(answeredCount, currentQuiz.totalQuestions);
+            
+            // Enable/disable submit button
+            const submitButton = document.getElementById('submitQuizBtn');
+            if (answeredCount === currentQuiz.totalQuestions) {
+                submitButton.removeAttribute('disabled');
+                submitButton.classList.add('pulse-animation');
+            } else {
+                submitButton.setAttribute('disabled', 'disabled');
+                submitButton.classList.remove('pulse-animation');
+            }
+        }
+
+        // Function to update progress display
+        function updateProgressDisplay(answered, total) {
+            document.getElementById('questionProgress').textContent = `${answered}/${total} Questions Answered`;
+            document.getElementById('progressBar').style.width = `${(answered / total) * 100}%`;
+        }
+
+        // Add event listeners when document is ready
+        document.addEventListener('DOMContentLoaded', function() {
+            // Add click event listener to all "Take Quiz" buttons
+            document.querySelectorAll('.take-quiz-btn').forEach(button => {
+                button.addEventListener('click', function() {
+                    const quizId = this.dataset.quizId;
+                    loadQuiz(quizId);
+                });
+            });
+
+            // Add submit event listener
+            document.getElementById('submitQuizBtn').addEventListener('click', function() {
+                if (Object.keys(currentQuiz.answers).length !== currentQuiz.totalQuestions) {
+                    Swal.fire({
+                        title: 'Warning!',
+                        text: 'Please answer all questions before submitting.',
+                        icon: 'warning',
+                        confirmButtonText: 'OK'
+                    });
+                    return;
+                }
+
+                this.disabled = true;
+                this.innerHTML = '<i class="fa fa-spinner fa-spin"></i> Submitting...';
+
+                const submissionData = {
+                    answers: currentQuiz.answers,
+                    quizId: currentQuiz.id
+                };
+
+                console.log('Submitting quiz data:', submissionData);
+
+                fetch(`/quiz/${currentQuiz.id}/submit`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(submissionData)
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        Swal.fire({
+                            title: 'Success!',
+                            text: data.message,
+                            icon: 'success',
+                            confirmButtonText: 'OK'
+                        }).then(() => {
+                            window.location.reload();
+                        });
+                    } else {
+                        throw new Error(data.message || 'Failed to submit quiz');
+                    }
+                })
+                .catch(error => {
+                    console.error('Error submitting quiz:', error);
+                    Swal.fire({
+                        title: 'Error!',
+                        text: error.message || 'Failed to submit quiz. Please try again.',
+                        icon: 'error',
+                        confirmButtonText: 'OK'
+                    });
+                })
+                .finally(() => {
+                    this.disabled = false;
+                    this.innerHTML = '<i class="fa fa-paper-plane mr-2"></i>Submit Quiz';
+                });
+            });
+        });
+        </script>
+
+        <!-- Quiz Modal -->
+        <div class="modal fade" id="quizModal" tabindex="-1" role="dialog" aria-labelledby="quizModalLabel" aria-hidden="true">
+            <div class="modal-dialog modal-lg" role="document">
+                <div class="modal-content">
+                    <div class="modal-header" style="background: linear-gradient(45deg, #4776E6, #8E54E9); color: white;">
+                        <h5 class="modal-title" id="quizModalLabel">Take Quiz</h5>
+                        <button type="button" class="close text-white" data-dismiss="modal" aria-label="Close">
+                            <span aria-hidden="true">&times;</span>
+                        </button>
+                    </div>
+                    <div class="modal-body">
+                        <form id="quizForm">
+                            <!-- Progress Bar -->
+                            <div class="quiz-progress mb-4">
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <span class="font-weight-bold">Progress</span>
+                                    <span id="questionProgress" class="badge badge-primary">0/0 Questions</span>
+                                </div>
+                                <div class="progress" style="height: 10px;">
+                                    <div class="progress-bar" id="progressBar" role="progressbar" style="width: 0%"></div>
+                                </div>
+                            </div>
+
+                            <!-- Questions Container -->
+                            <div id="quizQuestions"></div>
+                        </form>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+                        <button type="button" class="btn btn-primary" id="submitQuizBtn" disabled>
+                            <i class="fa fa-paper-plane mr-2"></i>Submit Quiz
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Add this modal for viewing quiz scores -->
+        <div class="modal fade" id="quizScoreModal" tabindex="-1" role="dialog" aria-labelledby="quizScoreModalLabel" aria-hidden="true">
+            <div class="modal-dialog modal-lg" role="document">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="quizScoreModalLabel">Quiz Results</h5>
+                        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                            <span aria-hidden="true">&times;</span>
+                        </button>
+                    </div>
+                    <div class="modal-body" id="quizScoreContent">
+                        <!-- Content will be loaded here -->
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Add this JavaScript after your existing scripts -->
+        <script>
+        $(document).ready(function() {
+            $('.view-score-btn').click(function() {
+                const quizId = $(this).data('quiz-id');
+                
+                $('#quizScoreContent').html('<div class="text-center"><div class="spinner-border" role="status"><span class="sr-only">Loading...</span></div></div>');
+                $('#quizScoreModal').modal('show');
+
+                $.ajax({
+                    url: '/student/view_quiz_score',
+                    type: 'GET',
+                    data: { quiz_id: quizId },
+                    success: function(response) {
+                        if (response.status === 'success') {
+                            let modalContent = `
+                                <div class="modal-header">
+                                    <h5 class="modal-title">${response.quiz_name} - Quiz Results</h5>
+                                    <button type="button" class="close" data-dismiss="modal">&times;</button>
+                                </div>
+                                <div class="modal-body">
+                                    <!-- Score summary section -->
+                                    <div class="quiz-summary mb-4">
+                                        <div class="row text-center">
+                                            <div class="col-md-4">
+                                                <div class="score-box">
+                                                    <i class="fa fa-check-circle text-success mb-2"></i>
+                                                    <h6>Score</h6>
+                                                    <h4>${response.mark}/${response.total_questions}</h4>
+                                                </div>
+                                            </div>
+                                            <div class="col-md-4">
+                                                <div class="score-box">
+                                                    <i class="fa fa-bullseye text-primary mb-2"></i>
+                                                    <h6>Correct Answers</h6>
+                                                    <h4>${response.correct_answers}</h4>
+                                                </div>
+                                            </div>
+                                            <div class="col-md-4">
+                                                <div class="score-box">
+                                                    <i class="fas fa-clock text-info mb-2"></i>
+                                                    <h6>Submitted On</h6>
+                                                    <h4 class="submitted-date">${new Date(response.submitted_at).toLocaleString()}</h4>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Questions section -->
+                                    <div class="questions-container">
+                                        ${response.questions.map((question, index) => `
+                                            <div class="question-card mb-4">
+                                                <div class="card-body">
+                                                    <div class="question-header mb-3">
+                                                        <span class="badge badge-primary mr-2">Question ${question.number}</span>
+                                                        <span class="question-text">${question.text}</span>
+                                                    </div>
+                                                    
+                                                    <div class="options-container">
+                                                        ${question.options.map(option => `
+                                                            <div class="option-item ${option.is_student_answer ? 'student-selected' : ''} 
+                                                                   ${option.is_correct_answer ? 'correct-answer' : ''}">
+                                                                <div class="d-flex align-items-center">
+                                                                    <div class="option-letter-circle mr-3">
+                                                                        ${option.letter}
+                                                                    </div>
+                                                                    <div class="option-text flex-grow-1">
+                                                                        ${option.text.substring(4)}
+                                                                    </div>
+                                                                    <div class="option-indicators">
+                                                                        ${option.is_student_answer ? '<i class="fa fa-user-check ml-2" title="Your Answer"></i>' : ''}
+                                                                        ${option.is_correct_answer ? '<i class="fa fa-check-circle ml-2 text-success" title="Correct Answer"></i>' : ''}
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                        `).join('')}
+                                                    </div>
+                                                    
+                                                    <div class="explanation-box mt-3">
+                                                        <div class="d-flex align-items-center">
+                                                            <i class="fa fa-info-circle text-info mr-2"></i>
+                                                            <strong>Explanation:</strong>
+                                                        </div>
+                                                        <div class="ml-4 mt-2">
+                                                            ${question.explanation}
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        `).join('')}
+                                    </div>
+                                </div>
+                            `;
+
+                            $('#quizScoreContent').html(modalContent);
+                            $('#quizScoreModal').modal('show');
+                        } else {
+                            $('#quizScoreContent').html(`
+                                <div class="alert alert-danger">
+                                    <i class="fa fa-exclamation-circle"></i> ${response.message}
+                                </div>`);
+                        }
+                    },
+                    error: function(xhr, status, errorThrown) {
+                        $('#quizScoreContent').html(`
+                            <div class="alert alert-danger">
+                                <i class="fa fa-exclamation-circle"></i> Failed to load quiz results
+                            </div>`);
+                    }
+                });
+            });
+        });
+        </script>
+
+        <!-- Add these right before the closing body tag -->
+        <script src="https://code.jquery.com/jquery-3.5.1.min.js"></script>
+        <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.5.4/dist/umd/popper.min.js"></script>
+        <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
+        <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+</body>
+
+</html>

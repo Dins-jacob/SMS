@@ -1,0 +1,828 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    
+    <!-- theme meta -->
+    <meta name="theme-name" content="quixlab" />
+  
+    <title>Scholarch</title>
+ <!-- Favicon icon -->
+<link rel="icon" type="image/png" sizes="16x16" href="{{ url_for('static', filename='static/admin/images/favicon.png') }}">
+<!-- Pignose Calendar -->
+<link href="{{ url_for('static', filename='static/admin/plugins/pg-calendar/css/pignose.calendar.min.css') }}" rel="stylesheet">
+<!-- Chartist -->
+<link rel="stylesheet" href="{{ url_for('static', filename='admin/plugins/chartist/css/chartist.min.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='admin/plugins/chartist-plugin-tooltips/css/chartist-plugin-tooltip.css') }}">
+<!-- Custom Stylesheet -->
+<link href="{{ url_for('static', filename='admin/css/style.css') }}" rel="stylesheet">
+<!-- Add this line in the <head> section -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-datepicker/1.9.0/css/bootstrap-datepicker.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    
+</head>
+
+<style>
+    .error {
+        color: red;
+        font-size: 0.875em;
+    }
+    /* Container for profile picture and edit icon */
+.profile-pic-container {
+    position: relative; /* Relative positioning for absolute positioning of the icon */
+    display: inline-block; /* Ensures the container fits around the profile picture */
+}
+
+/* Profile picture styling */
+.profile-pic {
+    display: block; /* Ensures the image takes up space in its container */
+    width: 80px; /* Fixed width */
+    height: 80px; /* Fixed height */
+    object-fit: cover; /* Ensures the image covers the container without stretching */
+    border-radius: 50%; /* Makes the image circular */
+}
+
+/* Edit icon styling */
+.edit-icon {
+    position: absolute; /* Position the icon absolutely within the container */
+    top: 50%; /* Center vertically */
+    left: 50%; /* Center horizontally */
+    transform: translate(-50%, -50%); /* Center the icon */
+    opacity: 0; /* Hide the icon by default */
+    transition: opacity 0.3s ease; /* Smooth transition for visibility */
+    width: 30px; /* Fixed width for the icon container */
+    height: 30px; /* Fixed height for the icon container */
+    display: flex; /* Flexbox to center the icon inside the container */
+    align-items: center; /* Center the icon vertically */
+    justify-content: center; /* Center the icon horizontally */
+}
+
+/* Show the edit icon when hovering over the profile picture container */
+.profile-pic-container:hover .edit-icon {
+    opacity: 1; /* Show the icon on hover */
+}
+
+.edit-icon button {
+    background-color: rgba(255, 255, 255, 0.8); /* Semi-transparent background */
+    border: none; /* Remove border */
+    border-radius: 50%; /* Round button */
+    padding: 0; /* Remove padding */
+    width: 100%; /* Fill container width */
+    height: 100%; /* Fill container height */
+}
+
+.edit-icon i {
+    font-size: 16px; /* Adjust icon size */
+    color: #000; /* Set icon color */
+}
+
+.invalid-feedback {
+    display: block;
+    color: #dc3545;
+    font-size: 80%;
+    margin-top: 0.25rem;
+}
+
+.is-invalid {
+    border-color: #dc3545;
+}
+
+.form-group {
+    position: relative;
+    margin-bottom: 1rem;
+}
+
+.invalid-feedback {
+    display: none;
+    width: 100%;
+    margin-top: 0.25rem;
+    font-size: 80%;
+    color: #dc3545;
+}
+
+.is-invalid ~ .invalid-feedback {
+    display: block;
+}
+
+.is-invalid {
+    border-color: #dc3545;
+    padding-right: calc(1.5em + 0.75rem);
+    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='none' stroke='%23dc3545' viewBox='0 0 12 12'%3e%3ccircle cx='6' cy='6' r='4.5'/%3e%3cpath stroke-linejoin='round' d='M5.8 3.6h.4L6 6.5z'/%3e%3ccircle cx='6' cy='8.2' r='.6' fill='%23dc3545' stroke='none'/%3e%3c/svg%3e");
+    background-repeat: no-repeat;
+    background-position: right calc(0.375em + 0.1875rem) center;
+    background-size: calc(0.75em + 0.375rem) calc(0.75em + 0.375rem);
+}
+
+.is-valid {
+    border-color: #28a745;
+    padding-right: calc(1.5em + 0.75rem);
+    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8' viewBox='0 0 8 8'%3e%3cpath fill='%2328a745' d='M2.3 6.73L.6 4.53c-.4-1.04.46-1.4 1.1-.8l1.1 1.4 3.4-3.8c.6-.63 1.6-.27 1.2.7l-4 4.6c-.43.5-.8.4-1.1.1z'/%3e%3c/svg%3e");
+    background-repeat: no-repeat;
+    background-position: right calc(0.375em + 0.1875rem) center;
+    background-size: calc(0.75em + 0.375rem) calc(0.75em + 0.375rem);
+}
+
+.marks-input-container {
+    position: relative;
+    margin-bottom: 5px;
+}
+
+.marks-error {
+    font-size: 0.8rem;
+    position: absolute;
+    bottom: -20px;
+    left: 0;
+    width: 100%;
+}
+
+.marks-input.is-invalid {
+    border-color: #dc3545;
+}
+
+.save-marks-btn:disabled {
+    cursor: not-allowed;
+}
+
+.status-badge {
+    min-width: 80px;
+}
+.btn-success {
+    background-color: #28a745;
+    color: white;
+}
+.btn-danger {
+    background-color: #dc3545;
+    color: white;
+}
+
+</style>
+
+<body>
+
+    <!--*******************
+        Preloader start
+    ********************-->
+    <div id="preloader">
+        <div class="loader">
+            <svg class="circular" viewBox="25 25 50 50">
+                <circle class="path" cx="50" cy="50" r="20" fill="none" stroke-width="3" stroke-miterlimit="10" />
+            </svg>
+        </div>
+    </div>
+    <!--*******************
+        Preloader end
+    ********************-->
+
+    
+    <!--**********************************
+        Main wrapper start
+    ***********************************-->
+    <div id="main-wrapper">
+
+        {% include 'teacher/teacher_header.html' %}
+        <!--**********************************
+            Content body start
+        ***********************************-->
+        <div class="content-body">
+            
+        <div class="container-fluid">
+            {% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+    {% for category, message in messages %}
+      <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+        {{ message }}
+        <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+    {% endfor %}
+  {% endif %}
+{% endwith %}
+            <div class="row">
+                <div class="col-12">
+                    <div class="card">
+                        <div class="card-body">
+                            <h2>View Assignments</h2>
+
+                            <!-- Subject Selection Form -->
+                            <form method="GET" action="{{ url_for('teacher.view_assignments') }}" id="subjectForm">
+                                <div class="form-group">
+                                    <label for="subject_id">Select Subject:<span class="text-danger">*</span></label>
+                                    <select class="form-control" id="subject_id" name="subject_id" required>
+                                        <option value="">Select a subject</option>
+                                        {% for subject in teacher_subjects %}
+                                            <option value="{{ subject.subject_id }}" {% if subject.subject_id|string == selected_subject_id %}selected{% endif %}>
+                                                {{ subject.subject_name }} ({{ subject.class_name }} - {{ subject.section }})
+                                            </option>
+                                        {% endfor %}
+                                    </select>
+                                    <div class="invalid-feedback">Please select a subject</div>
+                                </div>
+                            </form>
+
+                            <!-- Assignment Selection Form (shown only if subject is selected) -->
+                            {% if assignments %}
+                                <form method="GET" action="{{ url_for('teacher.view_assignments') }}">
+                                    <input type="hidden" name="subject_id" value="{{ selected_subject_id }}">
+                                    <div class="form-group">
+                                        <label for="assignment_id">Select Assignment:</label>
+                                        <select class="form-control" id="assignment_id" name="assignment_id" onchange="this.form.submit()">
+                                            <option value="">Select an assignment</option>
+                                            {% for assignment in assignments %}
+                                                <option value="{{ assignment._id }}" {% if assignment._id|string == selected_assignment_id %}selected{% endif %}>
+                                                    {{ assignment.title }} (Due: {{ assignment.due_date.strftime('%Y-%m-%d') }})
+                                                </option>
+                                            {% endfor %}
+                                        </select>
+                                    </div>
+                                </form>
+                            {% endif %}
+
+                            <!-- Students List and Submissions (shown only if assignment is selected) -->
+                            {% if students %}
+                                <div class="table-responsive">
+                                    <table class="table table-striped">
+                                        <thead>
+                                            <tr>
+                                                <th>Student Name</th>
+                                                <th>Admission Number</th>
+                                                <th>Submission Status</th>
+                                                <th>Mark</th>
+                                                <th>Action</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            {% for student in students %}
+                                                <tr>
+                                                    <td>{{ student.name }}</td>
+                                                    <td>{{ student.adm_no }}</td>
+                                                    <td>
+                                                        {% if student.submitted %}
+                                                            <span class="badge badge-success">Submitted</span>
+                                                        {% else %}
+                                                            <span class="badge badge-warning">Not Submitted</span>
+                                                        {% endif %}
+                                                    </td>
+                                                    <td>
+                                                        {% if student.submitted %}
+                                                            <span class="marks-display">{{ student.mark|default('Not graded', true) }}</span>
+                                                            <div class="marks-input-container" style="display: none;">
+                                                                <input type="number" 
+                                                                       class="form-control marks-input" 
+                                                                       value="{{ student.mark }}"
+                                                                       data-student-id="{{ student._id }}"
+                                                                       data-submission-id="{{ student.submission_id }}"
+                                                                       min="0"
+                                                                       max="6"
+                                                                       step="0.5">
+                                                                <small class="text-danger marks-error" style="display: none;"></small>
+                                                            </div>
+                                                        {% else %}
+                                                            N/A
+                                                        {% endif %}
+                                                    </td>
+                                                    <td>
+                                                        {% if student.submitted %}
+                                                            <a href="{{ url_for('teacher.download_submission', submission_id=student.submission_id) }}" 
+                                                               class="btn btn-primary btn-sm"
+                                                               download="{{ student.name }}_submission.pdf">
+                                                                Download Submission
+                                                            </a>
+                                                            <button class="btn btn-warning btn-sm edit-marks-btn">Edit</button>
+                                                            <button class="btn btn-success btn-sm save-marks-btn" style="display: none;">Save</button>
+                                                            <button class="btn btn-danger btn-sm cancel-marks-btn" style="display: none;">Cancel</button>
+                                                        {% else %}
+                                                            <span class="text-muted">N/A</span>
+                                                        {% endif %}
+                                                    </td>
+                                                </tr>
+                                            {% endfor %}
+                                        </tbody>
+                                    </table>
+                                </div>
+                            {% elif selected_assignment_id %}
+                                <p>No students found for this class and division.</p>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+            <!-- #/ container -->
+        </div>
+        <!-- Content body end -->
+        
+        <!-- Footer start -->
+        <div class="footer">
+            <div class="copyright">
+                <p>&copy; Scholarch</p>
+            </div>
+        </div>
+        <!-- Footer end -->
+    </div>
+    <!-- Main wrapper end -->
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="{{ url_for('static', filename='admin/plugins/common/common.min.js') }}"></script>
+    <script src="{{ url_for('static', filename='admin/js/custom.min.js') }}"></script>
+    <script src="{{ url_for('static', filename='admin/js/settings.js') }}"></script>
+    <script src="{{ url_for('static', filename='admin/js/gleek.js') }}"></script>
+    <script src="{{ url_for('static', filename='admin/js/styleSwitcher.js') }}"></script>
+    <!-- Add this line before the closing </body> tag -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-datepicker/1.9.0/js/bootstrap-datepicker.min.js"></script>
+    <!-- DataTables -->
+    <script src="https://cdn.datatables.net/1.10.24/js/jquery.dataTables.min.js"></script>
+    <!-- DatePicker -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-datepicker/1.9.0/js/bootstrap-datepicker.min.js"></script>
+    <script>
+        $(document).ready(function() {
+            // Initialize form validation
+            const form = document.getElementById('markForm');
+            if (form) {
+                // Prevent default HTML5 validation
+                form.noValidate = true;
+
+                // Mark input validation function
+                function validateMarkInput(input) {
+                    const value = parseFloat(input.value);
+                    const feedbackElement = input.nextElementSibling;
+                    
+                    // Reset validation state
+                    input.classList.remove('is-invalid');
+                    input.classList.remove('is-valid');
+                    
+                    // Skip validation if input is disabled
+                    if (input.disabled) {
+                        return true;
+                    }
+
+                    // Required check
+                    if (!input.value.trim()) {
+                        input.classList.add('is-invalid');
+                        feedbackElement.textContent = 'Mark is required';
+                        return false;
+                    }
+
+                    // Number format check
+                    if (isNaN(value)) {
+                        input.classList.add('is-invalid');
+                        feedbackElement.textContent = 'Please enter a valid number';
+                        return false;
+                    }
+
+                    // Range check
+                    if (value < 0 || value > 6) {
+                        input.classList.add('is-invalid');
+                        feedbackElement.textContent = 'Mark must be between 0 and 6';
+                        return false;
+                    }
+
+                    // Step check (0.5 increments)
+                    if (Math.round(value * 2) / 2 !== value) {
+                        input.classList.add('is-invalid');
+                        feedbackElement.textContent = 'Mark must be in increments of 0.5';
+                        return false;
+                    }
+
+                    input.classList.add('is-valid');
+                    feedbackElement.textContent = '';
+                    return true;
+                }
+
+                // Add real-time validation to mark inputs
+                const markInputs = form.querySelectorAll('.mark-input');
+                markInputs.forEach(input => {
+                    input.addEventListener('input', function() {
+                        validateMarkInput(this);
+                    });
+
+                    input.addEventListener('blur', function() {
+                        validateMarkInput(this);
+                    });
+                });
+
+                // Form submission handler
+                form.addEventListener('submit', function(e) {
+                    e.preventDefault();
+                    
+                    // Validate all mark inputs
+                    let isValid = true;
+                    markInputs.forEach(input => {
+                        if (!validateMarkInput(input)) {
+                            isValid = false;
+                        }
+                    });
+
+                    if (!isValid) {
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'Validation Error',
+                            text: 'Please check the mark values and try again.',
+                        });
+                        return;
+                    }
+
+                    // If validation passes, submit the form
+                    const formData = new FormData(form);
+                    
+                    // Convert FormData to URL-encoded string
+                    const urlEncodedData = new URLSearchParams(formData).toString();
+
+                    // Show loading state
+                    Swal.fire({
+                        title: 'Saving marks...',
+                        allowOutsideClick: false,
+                        didOpen: () => {
+                            Swal.showLoading();
+                        }
+                    });
+
+                    // Send the request
+                    fetch(form.action, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/x-www-form-urlencoded',
+                            'X-Requested-With': 'XMLHttpRequest'
+                        },
+                        body: urlEncodedData
+                    })
+                    .then(response => {
+                        if (!response.ok) {
+                            throw new Error('Network response was not ok');
+                        }
+                        return response.text().then(text => {
+                            try {
+                                return JSON.parse(text);
+                            } catch (e) {
+                                throw new Error('Invalid JSON response from server');
+                            }
+                        });
+                    })
+                    .then(data => {
+                        if (data.status === 'success') {
+                            Swal.fire({
+                                icon: 'success',
+                                title: 'Success!',
+                                text: data.message || 'Marks saved successfully.',
+                                confirmButtonText: 'OK'
+                            }).then((result) => {
+                                if (result.isConfirmed) {
+                                    window.location.reload();
+                                }
+                            });
+                        } else {
+                            throw new Error(data.message || 'Failed to save marks');
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Error:', error);
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'Error',
+                            text: error.message || 'An error occurred while saving marks.',
+                        });
+                    });
+                });
+            }
+
+            // Subject selection handling
+            $('#subject_id').change(function() {
+                const selectedSubject = $(this).val();
+                if (selectedSubject) {
+                    $('#subjectForm').submit();
+                }
+            });
+
+            // Initialize the assignments dropdown if a subject is selected
+            if ($('#subject_id').val()) {
+                const assignmentSelect = $('#assignment_id');
+                if (assignmentSelect.length > 0) {
+                    assignmentSelect.prop('disabled', false);
+                }
+            }
+
+            // Handle edit mark button click
+            $('.edit-mark-btn').click(function() {
+                const studentId = $(this).data('student-id');
+                const submissionId = $(this).data('submission-id');
+                const currentMark = $(this).data('current-mark');
+                
+                $('#editStudentId').val(studentId);
+                $('#editSubmissionId').val(submissionId);
+                $('#editMark').val(currentMark);
+                
+                $('#editMarkModal').modal('show');
+            });
+
+            // Form validation and submission
+            $('#editMarkForm').submit(function(e) {
+                e.preventDefault();
+                
+                const mark = parseFloat($('#editMark').val());
+                const markInput = $('#editMark');
+                
+                // Validate mark
+                if (isNaN(mark) || mark < 0 || mark > 6) {
+                    markInput.addClass('is-invalid');
+                    return;
+                }
+                
+                // Validate increment of 0.5
+                if (Math.round(mark * 2) / 2 !== mark) {
+                    markInput.addClass('is-invalid');
+                    return;
+                }
+                
+                // Show loading state
+                Swal.fire({
+                    title: 'Saving mark...',
+                    allowOutsideClick: false,
+                    didOpen: () => {
+                        Swal.showLoading();
+                    }
+                });
+
+                // Send AJAX request
+                $.ajax({
+                    url: "{{ url_for('teacher.update_assignment_mark') }}",
+                    method: 'POST',
+                    data: {
+                        student_id: $('#editStudentId').val(),
+                        submission_id: $('#editSubmissionId').val(),
+                        mark: mark
+                    },
+                    success: function(response) {
+                        if (response.success) {
+                            Swal.fire({
+                                icon: 'success',
+                                title: 'Success!',
+                                text: 'Mark updated successfully',
+                                confirmButtonText: 'OK'
+                            }).then(() => {
+                                location.reload();
+                            });
+                        } else {
+                            Swal.fire({
+                                icon: 'error',
+                                title: 'Error',
+                                text: response.message || 'Failed to update mark'
+                            });
+                        }
+                    },
+                    error: function() {
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'Error',
+                            text: 'An error occurred while updating the mark'
+                        });
+                    }
+                });
+            });
+
+            // Real-time validation on mark input
+            $('#editMark').on('input', function() {
+                const mark = parseFloat($(this).val());
+                if (!isNaN(mark) && mark >= 0 && mark <= 6 && Math.round(mark * 2) / 2 === mark) {
+                    $(this).removeClass('is-invalid').addClass('is-valid');
+                } else {
+                    $(this).removeClass('is-valid').addClass('is-invalid');
+                }
+            });
+
+            // Edit marks button click
+            $('.edit-marks-btn').click(function() {
+                const row = $(this).closest('tr');
+                row.find('.marks-display').hide();
+                row.find('.marks-input-container').show();
+                row.find('.edit-marks-btn').hide();
+                row.find('.save-marks-btn, .cancel-marks-btn').show();
+            });
+
+            // Cancel edit button click
+            $('.cancel-marks-btn').click(function() {
+                const row = $(this).closest('tr');
+                row.find('.marks-input-container').hide();
+                row.find('.marks-display').show();
+                row.find('.save-marks-btn, .cancel-marks-btn').hide();
+                row.find('.edit-marks-btn').show();
+                // Clear any error messages
+                row.find('.marks-error').hide().text('');
+            });
+
+            // Real-time marks validation
+            $('.marks-input').on('input', function() {
+                const input = $(this);
+                const row = input.closest('tr');
+                const errorElement = row.find('.marks-error');
+                const saveButton = row.find('.save-marks-btn');
+                const marksValue = parseFloat(input.val());
+
+                // Validate the input
+                let errorMessage = '';
+                if (isNaN(marksValue)) {
+                    errorMessage = 'Please enter a valid number';
+                } else if (marksValue < 0) {
+                    errorMessage = 'Marks cannot be negative';
+                } else if (marksValue > 6) {
+                    errorMessage = 'Marks cannot exceed 6';
+                } else if (Math.round(marksValue * 2) / 2 !== marksValue) {
+                    errorMessage = 'Marks must be in increments of 0.5';
+                }
+
+                // Show/hide error message and enable/disable save button
+                if (errorMessage) {
+                    errorElement.text(errorMessage).show();
+                    saveButton.prop('disabled', true);
+                    input.addClass('is-invalid');
+                } else {
+                    errorElement.hide().text('');
+                    saveButton.prop('disabled', false);
+                    input.removeClass('is-invalid');
+                }
+            });
+
+            // Save marks button click
+            $('.save-marks-btn').click(function() {
+                const row = $(this).closest('tr');
+                const input = row.find('.marks-input');
+                const marksValue = parseFloat(input.val());
+                const submissionId = input.data('submission-id');
+
+                // Final validation before saving
+                if (isNaN(marksValue) || marksValue < 0 || marksValue > 6 || Math.round(marksValue * 2) / 2 !== marksValue) {
+                    Swal.fire('Error', 'Invalid marks value', 'error');
+                    return;
+                }
+
+                // Show loading state
+                Swal.fire({
+                    title: 'Saving...',
+                    allowOutsideClick: false,
+                    didOpen: () => {
+                        Swal.showLoading();
+                    }
+                });
+
+                // Send AJAX request to update marks
+                $.ajax({
+                    url: "{{ url_for('teacher.update_assignment_mark') }}",
+                    method: 'POST',
+                    data: {
+                        submission_id: submissionId,
+                        mark: marksValue
+                    },
+                    success: function(response) {
+                        if (response.success) {
+                            // Update the displayed value
+                            row.find('.marks-display').text(marksValue);
+                            
+                            // Hide inputs, show displays
+                            row.find('.marks-input-container').hide();
+                            row.find('.marks-display').show();
+                            row.find('.save-marks-btn, .cancel-marks-btn').hide();
+                            row.find('.edit-marks-btn').show();
+                            
+                            // Clear any error messages
+                            row.find('.marks-error').hide().text('');
+                            
+                            Swal.fire('Success', 'Mark updated successfully', 'success');
+                        } else {
+                            Swal.fire('Error', response.message || 'Failed to update mark', 'error');
+                        }
+                    },
+                    error: function(xhr) {
+                        console.error('Error:', xhr);
+                        Swal.fire('Error', 'Failed to update mark', 'error');
+                    }
+                });
+            });
+
+            function toggleStatus(button) {
+                const assignmentId = button.getAttribute('data-assignment-id');
+                const currentStatus = button.getAttribute('data-current-status');
+                
+                console.log('Assignment ID:', assignmentId); // Debug log
+                console.log('Current Status:', currentStatus); // Debug log
+                
+                if (!assignmentId) {
+                    Swal.fire('Error', 'Assignment ID not found', 'error');
+                    return;
+                }
+
+                if (currentStatus === 'Closed') {
+                    Swal.fire({
+                        title: 'Open Assignment',
+                        html: '<input type="date" id="openDate" class="swal2-input" min="' + new Date().toISOString().split('T')[0] + '">',
+                        showCancelButton: true,
+                        confirmButtonText: 'Open',
+                        focusConfirm: false,
+                        preConfirm: () => {
+                            const date = document.getElementById('openDate').value;
+                            if (!date) {
+                                Swal.showValidationMessage('Please select a date');
+                                return false;
+                            }
+                            return date;
+                        }
+                    }).then((result) => {
+                        if (result.isConfirmed) {
+                            updateStatus(assignmentId, 'Open', result.value);
+                        }
+                    });
+                } else {
+                    Swal.fire({
+                        title: 'Close Assignment',
+                        text: 'Are you sure you want to close this assignment?',
+                        icon: 'warning',
+                        showCancelButton: true,
+                        confirmButtonText: 'Yes, close it',
+                        cancelButtonText: 'No, keep it open'
+                    }).then((result) => {
+                        if (result.isConfirmed) {
+                            updateStatus(assignmentId, 'Closed');
+                        }
+                    });
+                }
+            }
+
+            function updateStatus(assignmentId, newStatus, openDate = null) {
+                console.log('Updating status:', { assignmentId, newStatus, openDate }); // Debug log
+                
+                if (!assignmentId) {
+                    Swal.fire('Error', 'Assignment ID is required', 'error');
+                    return;
+                }
+
+                const formData = new FormData();
+                formData.append('new_status', newStatus);
+                if (openDate) {
+                    formData.append('open_date', openDate);
+                }
+
+                // Add debug information
+                console.log('Request URL:', `/teacher/toggle_assignment_status/${assignmentId}`);
+                console.log('Form Data:', {
+                    new_status: newStatus,
+                    open_date: openDate
+                });
+
+                fetch(`/teacher/toggle_assignment_status/${assignmentId}`, {
+                    method: 'POST',
+                    body: formData,
+                    headers: {
+                        'X-Requested-With': 'XMLHttpRequest'
+                    },
+                    credentials: 'same-origin'
+                })
+                .then(response => {
+                    console.log('Response status:', response.status); // Debug log
+                    if (!response.ok) {
+                        throw new Error(`HTTP error! status: ${response.status}`);
+                    }
+                    return response.json();
+                })
+                .then(data => {
+                    console.log('Response data:', data); // Debug log
+                    if (data.success) {
+                        Swal.fire({
+                            title: 'Success',
+                            text: data.message,
+                            icon: 'success'
+                        }).then(() => {
+                            location.reload();
+                        });
+                    } else {
+                        Swal.fire('Error', data.message || 'Failed to update status', 'error');
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    Swal.fire('Error', 'An error occurred while updating the status. Please try again.', 'error');
+                });
+            }
+        });
+    
+        </script>
+
+    <!-- Add this modal HTML before the closing body tag -->
+    <div class="modal fade" id="submissionModal" tabindex="-1" role="dialog" aria-labelledby="submissionModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="submissionModalLabel">Assignment Submission</h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <div id="submissionContent">
+                        <!-- Content will be loaded here dynamically -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>

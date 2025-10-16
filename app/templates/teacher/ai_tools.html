@@ -1,0 +1,1609 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    
+    <!-- theme meta -->
+    <meta name="theme-name" content="quixlab" />
+  
+    <title>Scholarch</title>
+ <!-- Favicon icon -->
+<link rel="icon" type="image/png" sizes="16x16" href="{{ url_for('static', filename='static/admin/images/favicon.png') }}">
+<!-- Pignose Calendar -->
+<link href="{{ url_for('static', filename='static/admin/plugins/pg-calendar/css/pignose.calendar.min.css') }}" rel="stylesheet">
+<!-- Chartist -->
+<link rel="stylesheet" href="{{ url_for('static', filename='admin/plugins/chartist/css/chartist.min.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='admin/plugins/chartist-plugin-tooltips/css/chartist-plugin-tooltip.css') }}">
+<!-- Custom Stylesheet -->
+<link href="{{ url_for('static', filename='admin/css/style.css') }}" rel="stylesheet">
+<!-- Add this line in the <head> section -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-datepicker/1.9.0/css/bootstrap-datepicker.min.css">
+
+    <!-- SweetAlert2 -->
+    <link href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <!-- Toastr -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/css/toastr.min.css" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/js/toastr.min.js"></script>
+
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+<!-- jQuery UI -->
+<link rel="stylesheet" href="https://code.jquery.com/ui/1.13.2/themes/base/jquery-ui.css">
+<script src="https://code.jquery.com/ui/1.13.2/jquery-ui.min.js"></script>
+
+<!-- Bootstrap JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/js/bootstrap.bundle.min.js"></script>
+
+
+<!-- SweetAlert2 -->
+<link href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+<!-- Toastr -->
+<link href="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/css/toastr.min.css" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/js/toastr.min.js"></script>
+
+<!-- AJAX -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-ajaxy/1.6.1/scripts/jquery.ajaxy.min.js"></script>
+
+<!-- Initialize Toastr -->
+<script>
+    toastr.options = {
+        "closeButton": true,
+        "debug": false,
+        "newestOnTop": true,
+        "progressBar": true,
+        "positionClass": "toast-top-right",
+        "preventDuplicates": false,
+        "onclick": null,
+        "showDuration": "300",
+        "hideDuration": "1000",
+        "timeOut": "5000",
+        "extendedTimeOut": "1000",
+        "showEasing": "swing",
+        "hideEasing": "linear",
+        "showMethod": "fadeIn",
+        "hideMethod": "fadeOut"
+    }
+</script>
+
+</head>
+
+<style>
+    .status-badge {
+        display: inline-block;
+        padding: 6px 12px;
+        font-size: 11px;
+        font-weight: bold;
+        text-align: center;
+        white-space: nowrap;
+        vertical-align: baseline;
+        border-radius: 20px;
+        text-transform: uppercase;
+    }
+
+    .status-open {
+        color: #155724;
+        background-color: #d4edda;
+        border: 1px solid #c3e6cb;
+    }
+
+    .status-closed {
+        color: #b30012;
+        background-color: #f8d7da;
+        border: 1px solid #f5c6cb;
+    }
+    .error {
+        color: red;
+        font-size: 0.875em;
+    }
+    /* Container for profile picture and edit icon */
+.profile-pic-container {
+    position: relative; /* Relative positioning for absolute positioning of the icon */
+    display: inline-block; /* Ensures the container fits around the profile picture */
+}
+
+/* Profile picture styling */
+.profile-pic {
+    display: block; /* Ensures the image takes up space in its container */
+    width: 80px; /* Fixed width */
+    height: 80px; /* Fixed height */
+    object-fit: cover; /* Ensures the image covers the container without stretching */
+    border-radius: 50%; /* Makes the image circular */
+}
+
+/* Edit icon styling */
+.edit-icon {
+    position: absolute; /* Position the icon absolutely within the container */
+    top: 50%; /* Center vertically */
+    left: 50%; /* Center horizontally */
+    transform: translate(-50%, -50%); /* Center the icon */
+    opacity: 0; /* Hide the icon by default */
+    transition: opacity 0.3s ease; /* Smooth transition for visibility */
+    width: 30px; /* Fixed width for the icon container */
+    height: 30px; /* Fixed height for the icon container */
+    display: flex; /* Flexbox to center the icon inside the container */
+    align-items: center; /* Center the icon vertically */
+    justify-content: center; /* Center the icon horizontally */
+}
+
+/* Show the edit icon when hovering over the profile picture container */
+.profile-pic-container:hover .edit-icon {
+    opacity: 1; /* Show the icon on hover */
+}
+
+.edit-icon button {
+    background-color: rgba(255, 255, 255, 0.8); /* Semi-transparent background */
+    border: none; /* Remove border */
+    border-radius: 50%; /* Round button */
+    padding: 0; /* Remove padding */
+    width: 100%; /* Fill container width */
+    height: 100%; /* Fill container height */
+}
+
+.edit-icon i {
+    font-size: 16px; /* Adjust icon size */
+    color: #000; /* Set icon color */
+}
+
+.error-message {
+    color: #dc3545;
+    font-size: 0.875em;
+    margin-top: 0.25rem;
+    display: none;
+}
+
+.form-group.has-error input,
+.form-group.has-error select,
+.form-group.has-error textarea {
+    border-color: #dc3545;
+}
+
+.quiz-container {
+    background-color: #fff;
+    border-radius: 8px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+}
+
+.question-block {
+    padding: 20px 0;
+}
+
+.question-text {
+    font-size: 1.1rem;
+    color: #2c3e50;
+    line-height: 1.6;
+    padding: 0.5rem;
+    background-color: #f8f9fa;
+    border-radius: 6px;
+    border-left: 3px solid #3498db;
+}
+
+.badge.badge-primary {
+    background-color: #3498db;
+    padding: 8px 16px;
+    font-size: 0.9rem;
+    font-weight: 500;
+}
+
+.option-letter-circle {
+    width: 32px;
+    height: 32px;
+    background-color: #f8f9fa;
+    border: 2px solid #3498db;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 600;
+    color: #3498db;
+}
+
+.option {
+    background-color: #fff;
+    border: 1px solid #e9ecef;
+    border-radius: 8px;
+    padding: 12px;
+    transition: all 0.2s ease;
+    margin-bottom: 10px;
+}
+
+.option:hover {
+    background-color: #f8f9fa;
+    transform: translateX(5px);
+    border-color: #3498db;
+}
+
+.loading-spinner {
+    text-align: center;
+    padding: 40px;
+    font-size: 1.2rem;
+    color: #6c757d;
+}
+
+hr {
+    border-top: 1px solid #e9ecef;
+}
+
+.summary-container {
+    background-color: #f8f9fa;
+    padding: 20px;
+    border-radius: 8px;
+}
+
+.stat-card {
+    background-color: white;
+    padding: 15px;
+    border-radius: 6px;
+    text-align: center;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+    margin-bottom: 15px;
+}
+
+.stat-card i {
+    font-size: 24px;
+    margin-bottom: 10px;
+}
+
+.stat-label {
+    display: block;
+    font-size: 14px;
+    color: #6c757d;
+    margin-bottom: 5px;
+}
+
+.stat-value {
+    display: block;
+    font-size: 18px;
+    font-weight: bold;
+    color: #2c3e50;
+}
+
+.stat-unit {
+    display: block;
+    font-size: 12px;
+    color: #95a5a6;
+}
+
+.summary-content {
+    margin-top: 20px;
+}
+
+.summary-content .card {
+    border: none;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+}
+
+.summary-content .card-title {
+    color: #2c3e50;
+    font-size: 18px;
+    font-weight: 600;
+    margin-bottom: 15px;
+}
+
+.summary-content .card-text {
+    color: #34495e;
+    line-height: 1.6;
+    font-size: 16px;
+}
+
+.summary-section {
+    background-color: white;
+    border: none !important;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+}
+
+.section-title {
+    color: #2c3e50;
+    font-size: 1.1rem;
+    font-weight: 600;
+    margin-bottom: 1rem;
+    display: flex;
+    align-items: center;
+    padding: 0.5rem 0;
+    border-bottom: 2px solid #f8f9fa;
+}
+
+.section-content {
+    padding-left: 0.5rem;
+}
+
+.summary-point {
+    position: relative;
+    padding: 0.5rem 0;
+    color: #34495e;
+    line-height: 1.6;
+    display: flex;
+    align-items: flex-start;
+}
+
+.summary-point i {
+    margin-top: 4px;
+    min-width: 20px;
+}
+
+.section-title i {
+    margin-right: 0.75rem;
+    font-size: 1.2rem;
+}
+
+/* Remove the previous bullet point pseudo-element */
+.summary-point:before {
+    content: none;
+}
+
+.question-text {
+    font-size: 1.1rem;
+}
+
+.quiz-container .question-block {
+    background-color: white;
+    padding: 20px;
+    border-radius: 8px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+    margin-bottom: 20px;
+}
+
+.quiz-container .options-list {
+    padding-left: 1rem;
+}
+
+.quiz-container .option {
+    padding: 10px 15px;
+    margin-bottom: 10px;
+    background-color: #f8f9fa;
+    border-radius: 6px;
+    transition: background-color 0.2s;
+}
+
+.quiz-container .option:hover {
+    background-color: #e9ecef;
+}
+
+.quiz-container .correct-answer,
+.quiz-container .explanation {
+    margin-top: 15px;
+    padding: 10px 15px;
+    border-radius: 6px;
+}
+
+.quiz-container .correct-answer {
+    background-color: #d4edda;
+    color: #155724;
+}
+
+.quiz-container .explanation {
+    background-color: #cce5ff;
+    color: #004085;
+}
+
+.badge {
+    margin-right: 8px;
+    padding: 5px 10px;
+}
+
+.section-block {
+    background-color: white;
+    border-radius: 8px;
+    padding: 20px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+}
+
+.section-title {
+    color: #2c3e50;
+    font-size: 1.2rem;
+    font-weight: 600;
+    margin-bottom: 1.5rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 2px solid #f8f9fa;
+}
+
+.point-item, .takeaway-item {
+    padding: 10px 0;
+    margin-bottom: 8px;
+    display: flex;
+    align-items: flex-start;
+}
+
+.point-item i, .takeaway-item i {
+    margin-top: 4px;
+    min-width: 20px;
+}
+
+.stat-card {
+    background-color: white;
+    border-radius: 8px;
+    padding: 15px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+}
+
+.stat-value {
+    font-size: 24px;
+    font-weight: bold;
+    color: #2c3e50;
+}
+
+.stat-label {
+    font-size: 14px;
+    color: #6c757d;
+    margin-top: 5px;
+}
+
+.main-points-list, .takeaways-content {
+    padding-left: 10px;
+}
+
+.quiz-container {
+    background-color: #fff;
+    border-radius: 8px;
+    padding: 20px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+}
+
+.question-block {
+    background-color: #f8f9fa;
+    border-radius: 8px;
+    padding: 20px;
+    margin-bottom: 20px;
+}
+
+.question-text {
+    font-size: 1.1rem;
+    color: #2c3e50;
+    border-left: 3px solid #3498db;
+    padding-left: 15px;
+}
+
+.option {
+    background-color: white;
+    border-radius: 6px;
+    padding: 10px 15px;
+    margin-bottom: 8px;
+    transition: background-color 0.2s;
+}
+
+.option:hover {
+    background-color: #e9ecef;
+}
+
+.correct-answer {
+    background-color: #d4edda;
+    color: #155724;
+    border-radius: 6px;
+    padding: 10px 15px;
+}
+
+.explanation {
+    background-color: #cce5ff;
+    color: #004085;
+    border-radius: 6px;
+    padding: 10px 15px;
+}
+
+.badge {
+    margin-right: 8px;
+    padding: 5px 10px;
+}
+
+.quiz-container {
+    margin-top: 20px;
+}
+
+.question-block {
+    margin-bottom: 20px;
+}
+
+.question-text {
+    font-size: 1.1rem;
+    color: #2c3e50;
+    border-left: 3px solid #3498db;
+    padding: 10px 15px;
+    margin: 15px 0;
+    background-color: #f8f9fa;
+    border-radius: 4px;
+}
+
+.options-list {
+    padding-left: 15px;
+}
+
+.option {
+    padding: 10px 15px;
+    margin-bottom: 10px;
+    background-color: #f8f9fa;
+    border-radius: 6px;
+    transition: background-color 0.2s;
+}
+
+.option:hover {
+    background-color: #e9ecef;
+}
+
+.correct-answer {
+    background-color: #d4edda;
+    color: #155724;
+    padding: 10px 15px;
+    border-radius: 6px;
+    margin-top: 15px;
+}
+
+.explanation {
+    background-color: #cce5ff;
+    color: #004085;
+    padding: 10px 15px;
+    border-radius: 6px;
+    margin-top: 10px;
+}
+
+.badge {
+    margin-right: 8px;
+    padding: 5px 10px;
+}
+
+#quizSpinner {
+    text-align: center;
+    padding: 20px;
+}
+
+.question-block {
+    margin-bottom: 2rem;
+}
+
+.question-block .card {
+    border: none;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.question-block .card-header {
+    border-bottom: none;
+    border-radius: 8px 8px 0 0;
+}
+
+.question-text {
+    font-size: 1.1rem;
+    color: #2c3e50;
+    padding: 0.5rem;
+    background-color: #f8f9fa;
+    border-radius: 6px;
+}
+
+.option {
+    padding: 0.8rem;
+    background-color: #fff;
+    border: 1px solid #e9ecef;
+    border-radius: 6px;
+    transition: all 0.3s ease;
+}
+
+.option:hover {
+    background-color: #f8f9fa;
+    transform: translateX(5px);
+}
+
+.option-letter {
+    font-weight: bold;
+    color: #3498db;
+    font-size: 1.1rem;
+    min-width: 30px;
+}
+
+.correct-answer, .explanation {
+    background-color: #fff;
+    padding: 1rem;
+    border-radius: 6px;
+    border-left: 4px solid;
+}
+
+.correct-answer {
+    border-left-color: #28a745;
+}
+
+.explanation {
+    border-left-color: #17a2b8;
+}
+
+/* Updated Quiz Styles */
+.quiz-container {
+    background-color: #f8f9fa;
+    padding: 20px;
+    border-radius: 8px;
+}
+
+.question-block {
+    margin-bottom: 1.5rem;
+}
+
+.question-block .card {
+    border: none;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+}
+
+.question-text {
+    font-size: 1.1rem;
+    color: #2c3e50;
+    margin: 0;
+    padding: 0.5rem;
+    background-color: #f8f9fa;
+    border-radius: 6px;
+    border-left: 3px solid #3498db;
+}
+
+.option-letter-circle {
+    width: 30px;
+    height: 30px;
+    background-color: #e9ecef;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    color: #3498db;
+    font-size: 0.9rem;
+}
+
+.option {
+    padding: 0.8rem;
+    background-color: #fff;
+    border: 1px solid #e9ecef;
+    border-radius: 6px;
+    transition: all 0.3s ease;
+    margin-bottom: 0.5rem;
+}
+
+.option:hover {
+    background-color: #f8f9fa;
+    transform: translateX(5px);
+    border-color: #3498db;
+}
+
+.correct-answer, .explanation {
+    background-color: #fff;
+    padding: 1rem;
+    border-radius: 6px;
+    margin-top: 1rem;
+    border-left: 4px solid;
+}
+
+.correct-answer {
+    border-left-color: #28a745;
+    background-color: #f8fff9;
+}
+
+.explanation {
+    border-left-color: #17a2b8;
+    background-color: #f8fbff;
+}
+
+.badge {
+    padding: 0.5rem 1rem;
+    font-size: 0.9rem;
+}
+
+/* Tab Styling */
+.nav-tabs {
+    border-bottom: 2px solid #f8f9fa;
+}
+
+.nav-tabs .nav-item {
+    margin-bottom: -2px;
+}
+
+.nav-tabs .nav-link {
+    border: none;
+    border-bottom: 2px solid transparent;
+    color: #6c757d;
+    font-weight: 500;
+    padding: 1rem 1.5rem;
+    transition: all 0.3s ease;
+}
+
+.nav-tabs .nav-link:hover {
+    border-color: transparent;
+    color: #3498db;
+}
+
+.nav-tabs .nav-link.active {
+    color: #3498db;
+    border-bottom: 2px solid #3498db;
+    background-color: transparent;
+}
+
+.tab-content {
+    padding-top: 2rem;
+}
+
+.result-box {
+    margin-top: 2rem;
+    padding-top: 2rem;
+    border-top: 1px solid #f8f9fa;
+}
+</style>
+
+<body>
+
+    <!--*******************
+        Preloader start
+    ********************-->
+    <div id="preloader">
+        <div class="loader">
+            <svg class="circular" viewBox="25 25 50 50">
+                <circle class="path" cx="50" cy="50" r="20" fill="none" stroke-width="3" stroke-miterlimit="10" />
+            </svg>
+        </div>
+    </div>
+    <!--*******************
+        Preloader end
+    ********************-->
+
+    
+    <!--**********************************
+        Main wrapper start
+    ***********************************-->
+    <div id="main-wrapper">
+
+        {% include 'teacher/teacher_header.html' %}
+
+        <!--**********************************
+            Content body start
+        ***********************************-->
+        <div class="content-body">
+            <div class="container-fluid">
+                <!-- Page Header -->
+                <div class="row page-titles mx-0">
+                    <div class="col p-md-0">
+                        <ol class="breadcrumb">
+                            <li class="breadcrumb-item"><a href="{{ url_for('teacher.teacher_index') }}">Dashboard</a></li>
+                            <li class="breadcrumb-item active">AI Teaching Tools</li>
+                        </ol>
+                    </div>
+                </div>
+    
+                <div class="row">
+                    <div class="col-12">
+                        <div class="card">
+                            <div class="card-body">
+                                <!-- Nav tabs -->
+                                <ul class="nav nav-tabs mb-4" role="tablist">
+                                    <li class="nav-item">
+                                        <a class="nav-link active" data-toggle="tab" href="#summarization">
+                                            <i class="fa fa-file-text-o mr-2"></i> Text Summarization
+                                        </a>
+                                    </li>
+                                    <li class="nav-item">
+                                        <a class="nav-link" data-toggle="tab" href="#quiz">
+                                            <i class="fa fa-question-circle mr-2"></i> Quiz Generator
+                                        </a>
+                                    </li>
+                                </ul>
+
+                                <!-- Tab panes -->
+                                <div class="tab-content">
+                                    <!-- Text Summarization Tab -->
+                                    <div class="tab-pane fade show active" id="summarization">
+                                        <h4 class="card-title">Text Summarization</h4>
+                                        <p class="text-muted">Generate concise summaries of educational content</p>
+                                        
+                                        <form id="summaryForm">
+                                            <div class="form-group">
+                                                <label>Input Text</label>
+                                                <textarea class="form-control" id="summaryText" rows="6" required></textarea>
+                                            </div>
+                                            <div class="form-group">
+                                                <label>Maximum Summary Length (characters)</label>
+                                                <input type="range" class="form-control-range" id="maxLength" 
+                                                       min="10" max="1000" step="20" value="200">
+                                                <small class="text-muted">Selected length: <span id="lengthValue">200</span> characters</small>
+                                            </div>
+                                            <button type="submit" class="btn btn-primary">Generate Summary</button>
+                                        </form>
+    
+                                        <div class="loading-spinner" id="summarySpinner" style="display: none;">
+                                            <i class="fa fa-spinner fa-spin"></i> Generating summary...
+                                        </div>
+    
+                                        <div class="result-box" id="summaryResult" style="display: none;">
+                                            <h5>Summary</h5>
+                                            <div class="summary-stats mb-3">
+                                                <small class="text-muted">
+                                                    Original length: <span id="originalLength">0</span> characters |
+                                                    Summary length: <span id="summaryLength">0</span> characters |
+                                                    Reduced by: <span id="reductionPercentage">0</span>%
+                                                </small>
+                                            </div>
+                                            <div id="summaryContent"></div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Quiz Generator Tab -->
+                                    <div class="tab-pane fade" id="quiz">
+                                        <h4 class="card-title">Quiz Generator</h4>
+                                        <p class="text-muted">Create quizzes from your content</p>
+                                        
+                                        <form id="quizForm">
+                                            <div class="form-group">
+                                                <label>Input Text</label>
+                                                <textarea class="form-control" id="quizText" rows="6" required></textarea>
+                                            </div>
+                                            <!-- <div class="form-group">
+                                                <label>Quiz Type</label>
+                                                <select class="form-control" id="quizType">
+                                                    <option value="multiple_choice">Multiple Choice</option>
+                                                    <option value="true_false">True/False</option>
+                                                </select>
+                                            </div> -->
+                                            <div class="form-group">
+                                                <label>Number of Questions</label>
+                                                <input type="number" class="form-control" id="numQuestions" min="1" max="10" value="5">
+                                            </div>
+                                            <button type="submit" class="btn btn-primary">Generate Quiz</button>
+                                        </form>
+    
+                                        <div class="loading-spinner" id="quizSpinner" style="display: none;">
+                                            <i class="fa fa-spinner fa-spin"></i> Generating quiz...
+                                        </div>
+    
+                                        <div class="result-box" id="quizResult" style="display: none;">
+                                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                                <h5>Generated Quiz</h5>
+                                                <button type="button" class="btn btn-success" id="createQuizBtn">
+                                                    <i class="fa fa-plus-circle mr-2"></i>Create Quiz
+                                                </button>
+                                            </div>
+                                            <div id="quizContent"></div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+          <!-- Footer start -->
+          <div class="footer">
+            <div class="copyright">
+                <p>&copy; Scholarch</p>
+            </div>
+        </div>
+        <!-- Footer end -->
+
+      
+
+        <!-- Consolidated Scripts Section -->
+        <script>
+            $(document).ready(function() {
+                // Update length value display
+                $('#maxLength').on('input', function() {
+                    $('#lengthValue').text($(this).val());
+                });
+
+                // Summary Generation
+                $('#summaryForm').on('submit', function(e) {
+                    e.preventDefault();
+                    $('#summarySpinner').show();
+                    $('#summaryResult').hide();
+                    
+                    const text = $('#summaryText').val();
+                    const maxLength = $('#maxLength').val();
+                    
+                    $.ajax({
+                        url: "{{ url_for('teacher.generate_summary') }}",
+                        method: 'POST',
+                        contentType: 'application/json',
+                        data: JSON.stringify({ 
+                            text: text,
+                            max_length: parseInt(maxLength)
+                        }),
+                        success: function(response) {
+                            if (response && response.summary) {
+                                // Clear previous content
+                                $('#summaryContent').empty();
+                                
+                                // Format and display the summary
+                                formatSummary(response);
+                                
+                                // Show results container with a fade effect
+                                $('#summaryResult').fadeIn();
+                                
+                                // Scroll to results
+                                $('html, body').animate({
+                                    scrollTop: $('#summaryResult').offset().top - 100
+                                }, 500);
+                                
+                                toastr.success('Summary generated successfully!');
+                            } else {
+                                toastr.error('Invalid summary data received from server');
+                            }
+                        },
+                        error: function(xhr) {
+                            toastr.error(xhr.responseJSON?.error || 'Failed to generate summary');
+                        },
+                        complete: function() {
+                            $('#summarySpinner').hide();
+                        }
+                    });
+                });
+    
+                // Store generated quiz content
+                let generatedQuizContent = null;
+
+                // Quiz Generation
+                $('#quizForm').on('submit', function(e) {
+                    e.preventDefault();
+                    
+                    // Clear previous content and hide result container
+                    $('#quizContent').empty();
+                    $('#quizResult').hide();
+                    
+                    // Show spinner
+                    $('#quizSpinner').show();
+                    
+                    const text = $('#quizText').val();
+                    const quizType = $('#quizType').val();
+                    const numQuestions = $('#numQuestions').val();
+                    
+                    $.ajax({
+                        url: "{{ url_for('teacher.generate_quiz') }}",
+                        method: 'POST',
+                        contentType: 'application/json',
+                        data: JSON.stringify({ 
+                            text: text,
+                            quiz_type: quizType,
+                            num_questions: parseInt(numQuestions)
+                        }),
+                        success: function(response) {
+                            if (response && response.quiz) {
+                                // Store the quiz content globally
+                                generatedQuizContent = response.quiz;
+                                
+                                // Format and display new quiz after a short delay
+                                setTimeout(() => {
+                                    const formattedQuiz = formatQuiz(response.quiz);
+                                    $('#quizContent').html(formattedQuiz).hide().fadeIn(300);
+                                    $('#quizResult').fadeIn(300);
+                                    
+                                    // Enable create quiz button
+                                    $('#createQuizBtn').prop('disabled', false);
+                                    
+                                    // Scroll to results
+                                    $('html, body').animate({
+                                        scrollTop: $('#quizResult').offset().top - 100
+                                    }, 500);
+                                    
+                                    toastr.success('Quiz generated successfully!');
+                                }, 100);
+                            } else {
+                                toastr.error('Invalid quiz data received from server');
+                            }
+                        },
+                        error: function(xhr) {
+                            console.error('Quiz generation error:', xhr);
+                            toastr.error(xhr.responseJSON?.error || 'Failed to generate quiz');
+                        },
+                        complete: function() {
+                            $('#quizSpinner').hide();
+                        }
+                    });
+                });
+
+                // Create Quiz button handler
+                $('#createQuizBtn').click(function() {
+                    if (!generatedQuizContent) {
+                        toastr.error('No quiz content available. Please generate a quiz first.');
+                        return;
+                    }
+                    
+                    // Set minimum datetime for start and end date inputs
+                    const now = new Date();
+                    const nowStr = now.toISOString().slice(0, 16);
+                    $('#quiz_start_date').attr('min', nowStr);
+                    $('#quiz_end_date').attr('min', nowStr);
+                    
+                    // Set the hidden quiz content
+                    $('#quiz_content').val(generatedQuizContent);
+                    
+                    // Show the modal
+                    $('#createQuizModal').modal('show');
+                });
+
+                // Single form submission handler
+                $('#createQuizForm').off('submit').on('submit', function(e) {
+                    e.preventDefault();
+                    
+                    // Prevent double submission
+                    const submitButton = $(this).find('button[type="submit"]');
+                    if (submitButton.prop('disabled')) {
+                        return false;
+                    }
+                    
+                    // Trigger all validations
+                    $('#quiz_name').trigger('input');
+                    $('#subject_id').trigger('change');
+                    $('#quiz_description').trigger('input');
+                    $('#quiz_start_date').trigger('input');
+                    $('#quiz_end_date').trigger('input');
+                    
+                    // Check if there are any errors
+                    if ($('.error-message:visible').length > 0) {
+                        return false;
+                    }
+
+                    // Disable submit button
+                    submitButton.prop('disabled', true);
+
+                    const formData = new FormData(this);
+
+                    $.ajax({
+                        url: "{{ url_for('teacher.create_quiz') }}",
+                        method: 'POST',
+                        data: formData,
+                        processData: false,
+                        contentType: false,
+                        success: function(response) {
+                            if (response.success) {
+                                Swal.fire({
+                                    icon: 'success',
+                                    title: 'Success!',
+                                    text: 'Quiz created successfully',
+                                    showConfirmButton: false,
+                                    timer: 1500
+                                }).then(() => {
+                                    $('#createQuizModal').modal('hide');
+                                    $('#createQuizForm')[0].reset();
+                                    clearAllErrors();
+                                    // Optional: Refresh the page or update quiz list
+                                    // location.reload();
+                                });
+                            } else {
+                                Swal.fire({
+                                    icon: 'error',
+                                    title: 'Error',
+                                    text: response.message || 'Failed to create quiz'
+                                });
+                            }
+                        },
+                        error: function(xhr) {
+                            Swal.fire({
+                                icon: 'error',
+                                title: 'Error',
+                                text: xhr.responseJSON?.message || 'An error occurred while creating the quiz'
+                            });
+                        },
+                        complete: function() {
+                            // Re-enable submit button
+                            submitButton.prop('disabled', false);
+                        }
+                    });
+                });
+            });
+
+            function parseQuestion(questionText) {
+                const questionData = {
+                    text: '',
+                    options: [],
+                    correctAnswer: '',
+                    explanation: ''
+                };
+
+                // Split into lines and remove empty lines and asterisks
+                let lines = questionText.split('\n')
+                    .map(line => line.trim())
+                    .filter(line => line)
+                    .filter(line => !line.toLowerCase().includes('generated quiz'))
+                    .map(line => line.replace(/\*+/g, '').trim()); // Remove all asterisks
+
+                // Get question text
+                const questionMatch = lines[0].match(/Question \d+:(.*)/);
+                if (questionMatch) {
+                    questionData.text = questionMatch[1].trim();
+                }
+
+                let currentSection = null;
+                
+                // Process remaining lines
+                for (let i = 1; i < lines.length; i++) {
+                    const line = lines[i];
+                    
+                    // Check for options
+                    if (line.match(/^[A-D]\)|^\([A-D]\)/i)) {
+                        currentSection = 'options';
+                        questionData.options.push(line);
+                    }
+                    // Check for correct answer
+                    else if (line.toLowerCase().includes('correct answer:')) {
+                        currentSection = 'answer';
+                        // Clean up the correct answer format
+                        let answer = line.replace(/correct answer:/i, '').trim();
+                        // Remove parentheses and clean up
+                        answer = answer.replace(/[\(\)]/g, '').trim();
+                        questionData.correctAnswer = answer;
+                    }
+                    // Check for explanation
+                    else if (line.toLowerCase().includes('explanation:')) {
+                        currentSection = 'explanation';
+                        questionData.explanation = line.replace(/explanation:/i, '').trim();
+                    }
+                    // Add to current section
+                    else if (currentSection === 'explanation') {
+                        questionData.explanation += ' ' + line;
+                    }
+                    // If no section is set and it's not an option, it might be part of the question
+                    else if (!currentSection && !line.match(/^[A-D]\)|^\([A-D]\)/i)) {
+                        questionData.text += ' ' + line;
+                    }
+                }
+
+                // Clean up the correct answer to show the full option text
+                if (questionData.correctAnswer) {
+                    const answerLetter = questionData.correctAnswer.toUpperCase();
+                    const answerIndex = answerLetter.charCodeAt(0) - 65; // Convert A=0, B=1, etc.
+                    if (questionData.options[answerIndex]) {
+                        questionData.correctAnswer = questionData.options[answerIndex].replace(/^[A-D]\)|^\([A-D]\)/i, '').trim();
+                    }
+                }
+
+                return questionData;
+            }
+
+            function formatQuiz(quizText) {
+                if (!quizText) {
+                    return '<div class="alert alert-warning">No quiz content available</div>';
+                }
+
+                // Store the quiz content globally
+                generatedQuizContent = quizText;
+
+                // Split by "Question X:" and filter out empty strings and the header
+                const questions = quizText.split(/(?=Question \d+:)/g)
+                    .filter(q => q.trim())
+                    .filter(q => q.match(/Question \d+:/));
+
+                let quizHtml = `
+                    <div class="quiz-container">
+                        <div class="card">
+                            <div class="card-header bg-primary text-white">
+                                <h4 class="mb-0">Generated Quiz</h4>
+                            </div>
+                            <div class="card-body">
+                `;
+
+                questions.forEach((question, index) => {
+                    const questionData = parseQuestion(question);
+                    if (!questionData.text) return;
+                    
+                    quizHtml += `
+                        <div class="question-block ${index > 0 ? 'mt-4' : ''}">
+                            <div class="d-flex align-items-center mb-3">
+                                <span class="badge badge-primary mr-3">Question ${index + 1}</span>
+                                <div class="question-text flex-grow-1">
+                                    ${questionData.text}
+                                </div>
+                            </div>
+                            
+                            <div class="options-list mt-3">
+                                ${questionData.options.map((option, optIndex) => `
+                                    <div class="option d-flex align-items-center mb-2">
+                                        <div class="option-letter-circle mr-3">
+                                            ${String.fromCharCode(65 + optIndex)}
+                                        </div>
+                                        <div class="option-text flex-grow-1">
+                                            ${option.replace(/^\([A-D]\)\s*|^[A-D]\)\s*/i, '')}
+                                        </div>
+                                    </div>
+                                `).join('')}
+                            </div>
+                            
+                            ${questionData.correctAnswer ? `
+                                <div class="correct-answer mt-4">
+                                    <div class="d-flex align-items-center">
+                                        <i class="fa fa-check-circle text-success mr-2"></i>
+                                        <strong>Correct Answer:</strong>
+                                    </div>
+                                    <div class="ml-4 mt-2">
+                                        ${questionData.correctAnswer}
+                                    </div>
+                                </div>
+                            ` : ''}
+                            
+                            ${questionData.explanation ? `
+                                <div class="explanation mt-3">
+                                    <div class="d-flex align-items-center">
+                                        <i class="fa fa-info-circle text-info mr-2"></i>
+                                        <strong>Explanation:</strong>
+                                    </div>
+                                    <div class="ml-4 mt-2">
+                                        ${questionData.explanation}
+                                    </div>
+                                </div>
+                            ` : ''}
+                        </div>
+                        ${index < questions.length - 1 ? '<hr class="my-4">' : ''}
+                    `;
+                });
+
+                quizHtml += `
+                            </div>
+                        </div>
+                    </div>
+                `;
+                return quizHtml;
+            }
+
+            function formatSummary(response) {
+                // First, parse the summary text to extract main points and key takeaways
+                const summaryText = response.summary;
+                const mainPoints = extractMainPoints(summaryText);
+                const keyTakeaways = extractKeyTakeaways(summaryText);
+
+                const summaryHtml = `
+                    <div class="summary-container">
+                        <!-- Stats Cards Row -->
+                        <div class="row mb-4">
+                            <div class="col-md-4">
+                                <div class="stat-card">
+                                    <div class="text-center">
+                                        <span class="stat-value">${response.originalLength || 0}</span>
+                                        <span class="stat-label d-block">Original Length</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="stat-card">
+                                    <div class="text-center">
+                                        <span class="stat-value">${response.summaryLength || 0}</span>
+                                        <span class="stat-label d-block">Summary Length</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="stat-card">
+                                    <div class="text-center">
+                                        <span class="stat-value">${response.reductionPercentage || 0}%</span>
+                                        <span class="stat-label d-block">Reduction</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Main Summary Content -->
+                        <div class="summary-content">
+                            <!-- Main Points Section -->
+                            <div class="section-block mb-4">
+                                <h5 class="section-title">
+                                    <i class="fa fa-bookmark text-primary mr-2"></i>
+                                    Main Points
+                                </h5>
+                                <div class="main-points-list">
+                                    ${mainPoints}
+                                </div>
+                            </div>
+
+                            <!-- Key Takeaways Section -->
+                            <div class="section-block">
+                                <h5 class="section-title">
+                                    <i class="fa fa-lightbulb-o text-primary mr-2"></i>
+                                    Key Takeaways
+                                </h5>
+                                <div class="takeaways-content">
+                                    ${keyTakeaways}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+
+                $('#summaryContent').html(summaryHtml);
+                $('#summaryResult').show();
+            }
+
+            function extractMainPoints(text) {
+                let mainPointsSection = text.split('Main Points:')[1];
+                if (mainPointsSection) {
+                    mainPointsSection = mainPointsSection.split('Key Takeaways:')[0];
+                    const points = mainPointsSection.split('\n')
+                        .map(point => point.trim())
+                        .filter(point => point && point.length > 0)
+                        .filter(point => point !== '*' && point !== '**') // Filter out asterisk-only lines
+                        .map(point => point.replace(/^\*+|\*+$/g, '')) // Remove asterisks at start and end
+                        .filter(point => point.length > 0); // Filter out any empty strings after removing asterisks
+
+                    return points.map(point => `
+                        <div class="point-item">
+                            <i class="fa fa-check-circle text-success mr-2"></i>
+                            <div>${point}</div>
+                        </div>
+                    `).join('');
+                }
+                return '<div class="point-item">No main points available</div>';
+            }
+
+            function extractKeyTakeaways(text) {
+                const takeawaysSection = text.split('Key Takeaways:')[1];
+                if (takeawaysSection) {
+                    const takeaways = takeawaysSection.split('\n')
+                        .map(takeaway => takeaway.trim())
+                        .filter(takeaway => takeaway && takeaway.length > 0)
+                        .filter(takeaway => takeaway !== '*' && takeaway !== '**') // Filter out asterisk-only lines
+                        .map(takeaway => takeaway.replace(/^\*+|\*+$/g, '')) // Remove asterisks at start and end
+                        .filter(takeaway => takeaway.length > 0); // Filter out any empty strings after removing asterisks
+
+                    return takeaways.map(takeaway => `
+                        <div class="takeaway-item">
+                            <i class="fa fa-arrow-right text-primary mr-2"></i>
+                            <div>${takeaway}</div>
+                        </div>
+                    `).join('');
+                }
+                return '<div class="takeaway-item">No key takeaways available</div>';
+            }
+        </script>
+
+        <!-- Consolidated Script Imports -->
+        <script src="{{ url_for('static', filename='admin/plugins/common/common.min.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/js/custom.min.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/js/settings.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/js/gleek.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/js/styleSwitcher.js') }}"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-datepicker/1.9.0/js/bootstrap-datepicker.min.js"></script>
+        <script src="https://cdn.datatables.net/1.10.24/js/jquery.dataTables.min.js"></script>
+
+    
+    </div>
+    <!-- Main wrapper end -->
+
+    <!-- Add this modal after the existing modals -->
+    <div class="modal fade" id="createQuizModal" tabindex="-1" role="dialog" aria-labelledby="createQuizModalLabel" aria-hidden="true">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="createQuizModalLabel">Create Quiz</h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <form id="createQuizForm" novalidate>
+                    <div class="modal-body">
+                        <div class="form-group">
+                            <label for="quiz_name">Quiz Name*</label>
+                            <input type="text" class="form-control" id="quiz_name" name="quiz_name" required 
+                                   minlength="3" maxlength="100">
+                            <div class="invalid-feedback">
+                                Quiz name must be between 3 and 100 characters.
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="subject_id">Subject*</label>
+                            <select class="form-control" id="subject_id" name="subject_id" required>
+                                <option value="">Select Subject</option>
+                                {% for subject in teacher_subjects %}
+                                    <option value="{{ subject['_id'] }}">
+                                        {{ subject['subject_name'] }} - {{ subject['class_name'] }} {{ subject['section'] }}
+                                    </option>
+                                {% endfor %}
+                            </select>
+                            <div class="invalid-feedback">
+                                Please select a subject.
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="quiz_description">Description*</label>
+                            <textarea class="form-control" id="quiz_description" name="description" 
+                                      rows="3" required minlength="10" maxlength="500"></textarea>
+                            <div class="invalid-feedback">
+                                Description must be between 10 and 500 characters.
+                            </div>
+                            <small class="text-muted">
+                                Characters remaining: <span id="descriptionChars">500</span>
+                            </small>
+                        </div>
+                        <div class="form-group">
+                            <label for="quiz_start_date">Opening Date & Time*</label>
+                            <input type="datetime-local" class="form-control" id="quiz_start_date" 
+                                   name="start_date" required>
+                            <div class="invalid-feedback">
+                                Please select a valid future date and time.
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="quiz_end_date">Closing Date & Time*</label>
+                            <input type="datetime-local" class="form-control" id="quiz_end_date" 
+                                   name="end_date" required>
+                            <div class="invalid-feedback">
+                                Closing date must be after opening date.
+                            </div>
+                        </div>
+                        <input type="hidden" id="quiz_content" name="quiz_content">
+                        <small class="text-muted">* Required fields</small>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+                        <button type="submit" class="btn btn-primary">Create Quiz</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add this JavaScript code -->
+    <script>
+    $(document).ready(function() {
+        // Set minimum date-time for the date inputs
+        function setMinDateTime() {
+            const now = new Date();
+            const year = now.getFullYear();
+            const month = String(now.getMonth() + 1).padStart(2, '0');
+            const day = String(now.getDate()).padStart(2, '0');
+            const hours = String(now.getHours()).padStart(2, '0');
+            const minutes = String(now.getMinutes()).padStart(2, '0');
+            
+            const nowString = `${year}-${month}-${day}T${hours}:${minutes}`;
+            
+            $('#quiz_start_date').attr('min', nowString);
+            $('#quiz_end_date').attr('min', nowString);
+        }
+
+        // Initialize date-time restrictions
+        setMinDateTime();
+
+        // Update end date min value when start date changes
+        $('#quiz_start_date').change(function() {
+            const startDate = new Date($(this).val());
+            if (startDate) {
+                startDate.setMinutes(startDate.getMinutes() + 5); // Minimum 5 minutes duration
+                const year = startDate.getFullYear();
+                const month = String(startDate.getMonth() + 1).padStart(2, '0');
+                const day = String(startDate.getDate()).padStart(2, '0');
+                const hours = String(startDate.getHours()).padStart(2, '0');
+                const minutes = String(startDate.getMinutes()).padStart(2, '0');
+                
+                const minEndDate = `${year}-${month}-${day}T${hours}:${minutes}`;
+                $('#quiz_end_date').attr('min', minEndDate);
+                
+                // If end date is before new start date, clear it
+                const endDate = new Date($('#quiz_end_date').val());
+                if (endDate <= startDate) {
+                    $('#quiz_end_date').val('');
+                }
+            }
+        });
+
+        // Character counter for description
+        $('#quiz_description').on('input', function() {
+            const maxLength = 500;
+            const currentLength = $(this).val().length;
+            const remaining = maxLength - currentLength;
+            $('#descriptionChars').text(remaining);
+            
+            if (remaining < 0) {
+                $('#descriptionChars').addClass('text-danger');
+            } else {
+                $('#descriptionChars').removeClass('text-danger');
+            }
+        });
+
+        // Real-time validation for quiz name
+        $('#quiz_name').on('input', function() {
+            const value = $(this).val();
+            if (!value) {
+                showError('quiz_name', 'Quiz name is required');
+            } else if (value.length < 3) {
+                showError('quiz_name', 'Quiz name must be at least 3 characters');
+            } else if (value.length > 100) {
+                showError('quiz_name', 'Quiz name must not exceed 100 characters');
+            } else {
+                clearError('quiz_name');
+            }
+        });
+
+        // Real-time validation for subject selection
+        $('#subject_id').on('change', function() {
+            if (!$(this).val()) {
+                showError('subject_id', 'Please select a subject');
+            } else {
+                clearError('subject_id');
+            }
+        });
+
+        // Real-time validation for description
+        $('#quiz_description').on('input', function() {
+            const value = $(this).val();
+            if (!value) {
+                showError('quiz_description', 'Description is required');
+            } else if (value.length < 10) {
+                showError('quiz_description', 'Description must be at least 10 characters');
+            } else if (value.length > 500) {
+                showError('quiz_description', 'Description must not exceed 500 characters');
+            } else {
+                clearError('quiz_description');
+            }
+        });
+
+        // Real-time validation for start date
+        $('#quiz_start_date').on('input change', function() {
+            const startDate = new Date($(this).val());
+            const now = new Date();
+            
+            if (!$(this).val()) {
+                showError('quiz_start_date', 'Start date is required');
+            } else if (startDate <= now) {
+                showError('quiz_start_date', 'Start date must be in the future');
+            } else {
+                clearError('quiz_start_date');
+                
+                // Update end date minimum
+                startDate.setMinutes(startDate.getMinutes() + 5);
+                const minEndDate = startDate.toISOString().slice(0, 16);
+                $('#quiz_end_date').attr('min', minEndDate);
+                
+                // Validate end date if it exists
+                const endDate = new Date($('#quiz_end_date').val());
+                if ($('#quiz_end_date').val() && endDate <= startDate) {
+                    showError('quiz_end_date', 'End date must be after start date');
+                }
+            }
+        });
+
+        // Real-time validation for end date
+        $('#quiz_end_date').on('input change', function() {
+            const endDate = new Date($(this).val());
+            const startDate = new Date($('#quiz_start_date').val());
+            
+            if (!$(this).val()) {
+                showError('quiz_end_date', 'End date is required');
+            } else if (!$('#quiz_start_date').val()) {
+                showError('quiz_end_date', 'Please set start date first');
+            } else if (endDate <= startDate) {
+                showError('quiz_end_date', 'End date must be after start date');
+            } else {
+                clearError('quiz_end_date');
+            }
+        });
+
+        // Real-time validation for quiz content
+        $('#quiz_content').on('input', function() {
+            const value = $(this).val();
+            if (!value) {
+                showError('quiz_content', 'Quiz content is required');
+            } else if (value.length < 50) {
+                showError('quiz_content', 'Quiz content must be at least 50 characters');
+            } else {
+                clearError('quiz_content');
+            }
+        });
+
+        // Helper function to show validation errors
+        function showError(fieldId, message) {
+            const field = $(`#${fieldId}`);
+            field.closest('.form-group').addClass('has-error');
+            let errorDiv = field.siblings('.error-message');
+            if (errorDiv.length === 0) {
+                errorDiv = $('<div class="error-message text-danger"></div>');
+                field.after(errorDiv);
+            }
+            errorDiv.text(message).show();
+        }
+
+        // Helper function to clear validation errors
+        function clearError(fieldId) {
+            const field = $(`#${fieldId}`);
+            field.closest('.form-group').removeClass('has-error');
+            field.siblings('.error-message').hide();
+        }
+
+        // Helper function to clear all errors
+        function clearAllErrors() {
+            $('.form-group').removeClass('has-error');
+            $('.error-message').hide();
+        }
+    });
+    </script>
+
+</body>
+
+</html>
+

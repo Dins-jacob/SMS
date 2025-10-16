@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <link rel="icon" type="image/png" href="{{ url_for('static', filename='images/icon.png') }}">
+    <!-- theme meta -->
+    <meta name="theme-name" content="quixlab" />
+  
+    <title>Scholarch</title>
+ <!-- Favicon icon -->
+<link rel="icon" type="image/png" sizes="16x16" href="{{ url_for('static', filename='static/admin/images/favicon.png') }}">
+<!-- Pignose Calendar -->
+<link href="{{ url_for('static', filename='static/admin/plugins/pg-calendar/css/pignose.calendar.min.css') }}" rel="stylesheet">
+<!-- Chartist -->
+<link rel="stylesheet" href="{{ url_for('static', filename='admin/plugins/chartist/css/chartist.min.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='admin/plugins/chartist-plugin-tooltips/css/chartist-plugin-tooltip.css') }}">
+<!-- Custom Stylesheet -->
+<link href="{{ url_for('static', filename='admin/css/style.css') }}" rel="stylesheet">
+<link href="{{ url_for('static', filename='admin/plugins/tables/css/datatable/dataTables.bootstrap4.min.css') }}" rel="stylesheet">
+
+<script src="https://code.jquery.com/jquery-3.6.3.js" integrity="sha256-nQLuAZGRRcILA+6dMBOvcRh5Pe310sBpanc6+QBmyVM="crossorigin="anonymous"></script>
+
+<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+</head>
+<style>
+       .card {
+        border: none;
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        border-radius: 10px;
+        overflow: hidden;
+        margin-bottom: 20px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        height: auto; /* Changed from fixed height to auto */
+        min-height: 400px; /* Added minimum height */
+    }
+    .card-body {
+        padding: 20px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center; /* Center content vertically */
+        width: 100%;
+    }
+    .rounded-img {
+        width: 120px; /* Increased width of image */
+        height: 120px; /* Increased height of image */
+        border-radius: 15px;
+        object-fit: cover; /* Maintain aspect ratio and cover the area */
+        margin-bottom: 15px;
+    }
+    h4 {
+        margin: 10px 0 5px;
+        font-size: 1.25rem;
+        color: #333;
+    }
+    p {
+        margin: 0;
+        font-size: 1rem;
+        color: #777;
+    }
+    .contact-info {
+        width: 100%;
+        padding: 10px;
+    }
+    .contact-info p {
+        font-size: 0.9rem;
+        color: #666;
+        margin-bottom: 5px;
+    }
+    .contact-info i {
+        margin-right: 8px;
+        color: #007bff;
+    }
+    /* Make email addresses wrap properly */
+    .contact-info p {
+        word-break: break-word;
+    }
+</style>
+
+<body>
+
+    <!--*******************
+        Preloader start
+    ********************-->
+    <div id="preloader">
+        <div class="loader">
+            <svg class="circular" viewBox="25 25 50 50">
+                <circle class="path" cx="50" cy="50" r="20" fill="none" stroke-width="3" stroke-miterlimit="10" />
+            </svg>
+        </div>
+    </div>
+    <!--*******************
+        Preloader end
+    ********************-->
+
+    
+    <!--**********************************
+        Main wrapper start
+    ***********************************-->
+    <div id="main-wrapper">
+
+       
+        {% include 'admin/admin_header.html' %}
+
+     <!--**********************************
+    Content body start
+***********************************-->
+<div class="content-body">
+    <div class="container">
+        <div class="row mt-2">
+            <!-- Insert Manager Card -->
+            <div class="col-lg-3">
+                <div class="card">
+                    <div class="card-body">
+                        <h4 class="card-title">Manager Details</h4>
+                        <button class="btn btn-primary" id="managerButton" onclick="openModal('manager')">
+                            {{ 'Edit Manager' if manager else 'Add Manager' }}
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Insert Headmaster Card -->
+            <div class="col-lg-3">
+                <div class="card">
+                    <div class="card-body">
+                        <h4 class="card-title">Headmaster Details</h4>
+                        <button class="btn btn-primary" id="headmasterButton" onclick="openModal('headmaster')">
+                            {{ 'Edit Headmaster' if headmaster else 'Add Headmaster' }}
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Insert PTA President Card -->
+            <div class="col-lg-3">
+                <div class="card">
+                    <div class="card-body">
+                        <h4 class="card-title">PTA President Details</h4>
+                        <button class="btn btn-primary" id="ptaPresidentButton" onclick="openModal('pta_president')">
+                            {{ 'Edit PTA President' if pta_president else 'Add PTA President' }}
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Insert Senior Assistant Card -->
+            <div class="col-lg-3">
+                <div class="card">
+                    <div class="card-body">
+                        <h4 class="card-title">Senior Assistant Details</h4>
+                        <button class="btn btn-primary" id="seniorAssistantButton" onclick="openModal('senior_assistant')">
+                            {{ 'Edit Senior Assistant' if senior_assistant else 'Add Senior Assistant' }}
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Manager Modal -->
+    <div id="managerModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('manager')">&times;</span>
+            <h4>Manager Details</h4>
+            <form method="post" action="{{ url_for('admin.insert_home_data') }}" enctype="multipart/form-data">
+                <div class="form-group">
+                    <label for="manager_name">Name:</label>
+                    <input type="text" id="manager_name" name="manager_name" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label for="manager_email">Email:</label>
+                    <input type="email" id="manager_email" name="manager_email" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label for="manager_phone">Phone Number:</label>
+                    <input type="text" id="manager_phone" name="manager_phone" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label for="manager_photo">Photo:</label>
+                    <input type="file" id="manager_photo" name="manager_photo" class="form-control-file" accept="image/*">
+                    <small class="form-text text-muted">Leave empty to keep existing photo</small>
+                    <div id="manager_current_photo" class="mt-2" style="display: none;">
+                        <img src="" alt="Current Photo" style="max-width: 100px;">
+                    </div>
+                </div>
+                <input type="hidden" name="role" value="manager">
+                <button type="submit" class="btn btn-primary">Save</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Headmaster Modal -->
+    <div id="headmasterModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('headmaster')">&times;</span>
+            <h4>Headmaster Details</h4>
+            <form method="post" action="{{ url_for('admin.insert_home_data') }}" enctype="multipart/form-data">
+                <div class="form-group">
+                    <label for="headmaster_name">Name:</label>
+                    <input type="text" id="headmaster_name" name="headmaster_name" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label for="headmaster_email">Email:</label>
+                    <input type="email" id="headmaster_email" name="headmaster_email" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label for="headmaster_phone">Phone Number:</label>
+                    <input type="text" id="headmaster_phone" name="headmaster_phone" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label for="headmaster_photo">Photo:</label>
+                    <input type="file" id="headmaster_photo" name="headmaster_photo" class="form-control-file" accept="image/*">
+                    <small class="form-text text-muted">Leave empty to keep existing photo</small>
+                    <div id="headmaster_current_photo" class="mt-2" style="display: none;">
+                        <img src="" alt="Current Photo" style="max-width: 100px;">
+                    </div>
+                </div>
+                <input type="hidden" name="role" value="headmaster">
+                <button type="submit" class="btn btn-primary">Save</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- PTA President Modal -->
+    <div id="pta_presidentModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('pta_president')">&times;</span>
+            <h4>PTA President Details</h4>
+            <form method="post" action="{{ url_for('admin.insert_home_data') }}" enctype="multipart/form-data">
+                <div class="form-group">
+                    <label for="pta_president_name">Name:</label>
+                    <input type="text" id="pta_president_name" name="pta_president_name" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label for="pta_president_email">Email:</label>
+                    <input type="email" id="pta_president_email" name="pta_president_email" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label for="pta_president_phone">Phone Number:</label>
+                    <input type="text" id="pta_president_phone" name="pta_president_phone" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label for="pta_president_photo">Photo:</label>
+                    <input type="file" id="pta_president_photo" name="pta_president_photo" class="form-control-file" accept="image/*">
+                    <small class="form-text text-muted">Leave empty to keep existing photo</small>
+                    <div id="pta_president_current_photo" class="mt-2" style="display: none;">
+                        <img src="" alt="Current Photo" style="max-width: 100px;">
+                    </div>
+                </div>
+                <input type="hidden" name="role" value="pta_president">
+                <button type="submit" class="btn btn-primary">Save</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Senior Assistant Modal -->
+    <div id="senior_assistantModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('senior_assistant')">&times;</span>
+            <h4>Senior Assistant Details</h4>
+            <form method="post" action="{{ url_for('admin.insert_home_data') }}" enctype="multipart/form-data">
+                <div class="form-group">
+                    <label for="senior_assistant_name">Name:</label>
+                    <input type="text" id="senior_assistant_name" name="senior_assistant_name" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label for="senior_assistant_email">Email:</label>
+                    <input type="email" id="senior_assistant_email" name="senior_assistant_email" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label for="senior_assistant_phone">Phone Number:</label>
+                    <input type="text" id="senior_assistant_phone" name="senior_assistant_phone" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label for="senior_assistant_photo">Photo:</label>
+                    <input type="file" id="senior_assistant_photo" name="senior_assistant_photo" class="form-control-file" accept="image/*">
+                    <small class="form-text text-muted">Leave empty to keep existing photo</small>
+                    <div id="senior_assistant_current_photo" class="mt-2" style="display: none;">
+                        <img src="" alt="Current Photo" style="max-width: 100px;">
+                    </div>
+                </div>
+                <input type="hidden" name="role" value="senior_assistant">
+                <button type="submit" class="btn btn-primary">Save</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="container mt-4">
+        <div class="row">
+            <!-- Manager Card -->
+            <div class="col-lg-3">
+                <div class="card card-custom">
+                    <div class="card-body text-center">
+                        <img src="{{ url_for('static', filename='uploads/' ~ (manager['photo'] if manager else 'default.jpg')) }}" alt="Manager Photo" class="rounded-img">
+                        <h4 class="mt-2">{{ manager['name'] if manager else 'Manager Name' }}</h4>
+                        <p class="mb-1">Manager</p>
+                        {% if manager %}
+                            <div class="contact-info mt-2">
+                                <p class="mb-1"><i class="fa fa-envelope"></i> {{ manager['email'] }}</p>
+                                <p class="mb-1"><i class="fa fa-phone"></i> {{ manager['phone'] }}</p>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+    
+            <!-- Headmaster Card -->
+            <div class="col-lg-3">
+                <div class="card card-custom">
+                    <div class="card-body text-center">
+                        <img src="{{ url_for('static', filename='uploads/' ~ (headmaster['photo'] if headmaster else 'default.jpg')) }}" alt="Headmaster Photo" class="rounded-img">
+                        <h4 class="mt-2">{{ headmaster['name'] if headmaster else 'Headmaster Name' }}</h4>
+                        <p class="mb-1">Headmaster</p>
+                        {% if headmaster %}
+                            <div class="contact-info mt-2">
+                                <p class="mb-1"><i class="fa fa-envelope"></i> {{ headmaster['email'] }}</p>
+                                <p class="mb-1"><i class="fa fa-phone"></i> {{ headmaster['phone'] }}</p>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+    
+            <!-- PTA President Card -->
+            <div class="col-lg-3">
+                <div class="card card-custom">
+                    <div class="card-body text-center">
+                        <img src="{{ url_for('static', filename='uploads/' ~ (pta_president['photo'] if pta_president else 'default.jpg')) }}" alt="PTA President Photo" class="rounded-img">
+                        <h4 class="mt-2">{{ pta_president['name'] if pta_president else 'PTA President Name' }}</h4>
+                        <p class="mb-1">PTA President</p>
+                        {% if pta_president %}
+                            <div class="contact-info mt-2">
+                                <p class="mb-1"><i class="fa fa-envelope"></i> {{ pta_president['email'] }}</p>
+                                <p class="mb-1"><i class="fa fa-phone"></i> {{ pta_president['phone'] }}</p>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Senior Assistant Card -->
+            <div class="col-lg-3">
+                <div class="card card-custom">
+                    <div class="card-body text-center">
+                        <img src="{{ url_for('static', filename='uploads/' ~ (senior_assistant['photo'] if senior_assistant else 'default.jpg')) }}" alt="Senior Assistant Photo" class="rounded-img">
+                        <h4 class="mt-2">{{ senior_assistant['name'] if senior_assistant else 'Senior Assistant Name' }}</h4>
+                        <p class="mb-1">Senior Assistant</p>
+                        {% if senior_assistant %}
+                            <div class="contact-info mt-2">
+                                <p class="mb-1"><i class="fa fa-envelope"></i> {{ senior_assistant['email'] }}</p>
+                                <p class="mb-1"><i class="fa fa-phone"></i> {{ senior_assistant['phone'] }}</p>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+    
+
+<!-- Modal CSS -->
+<style>
+    .error {
+        color: red;
+        font-size: 12px;
+    }
+    .modal {
+        display: none;
+        position: fixed;
+        z-index: 1;
+        left: 0;
+        top: 0;
+        width: 100%;
+        height: 100%;
+        overflow: auto;
+        background-color: rgba(0, 0, 0, 0.4);
+        padding-top: 60px;
+    }
+    .modal-content {
+        background-color: #fefefe;
+        margin: 1% auto; /* Adjusted to center vertically */
+        padding: 20px;
+        border: 1px solid #888;
+        width: 50%; /* Adjusted width for a smaller modal */
+        max-width: 500px; /* Added max-width to constrain the size */
+        box-shadow: 0px 0px 10px rgba(0,0,0,0.2); /* Added shadow for better visibility */
+        border-radius: 8px; /* Optional: Rounded corners */
+    }
+    .close {
+        color: #aaa;
+        float: right;
+        font-size: 28px;
+        font-weight: bold;
+    }
+    .close:hover,
+    .close:focus {
+        color: black;
+        text-decoration: none;
+        cursor: pointer;
+    }
+</style>
+<script>
+function formatRoleDisplay(role) {
+    // Convert pta_president to PTA President, senior_assistant to Senior Assistant
+    return role.split('_')
+        .map(word => word === 'pta' ? 'PTA' : word.charAt(0).toUpperCase() + word.slice(1))
+        .join(' ');
+}
+
+function openModal(role) {
+    const modal = document.getElementById(`${role}Modal`);
+    if (!modal) {
+        console.error(`Modal not found for role: ${role}`);
+        return;
+    }
+    modal.style.display = 'block';
+    
+    // Fetch existing data
+    fetch(`{{ url_for('admin.get_home_data', role='') }}${role}`)
+        .then(response => response.json())
+        .then(data => {
+            // Get form elements
+            const nameInput = document.getElementById(`${role}_name`);
+            const emailInput = document.getElementById(`${role}_email`);
+            const phoneInput = document.getElementById(`${role}_phone`);
+            const currentPhotoDiv = document.getElementById(`${role}_current_photo`);
+            
+            if (!nameInput || !emailInput || !phoneInput || !currentPhotoDiv) {
+                console.error(`Form elements not found for role: ${role}`);
+                return;
+            }
+
+            if (data.success && data.data) {
+                // Populate form with existing data
+                nameInput.value = data.data.name || '';
+                emailInput.value = data.data.email || '';
+                phoneInput.value = data.data.phone || '';
+                
+                // Handle photo display
+                if (data.data.photo) {
+                    currentPhotoDiv.style.display = 'block';
+                    const img = currentPhotoDiv.querySelector('img');
+                    if (img) {
+                        img.src = `{{ url_for('static', filename='uploads/') }}${data.data.photo}`;
+                        img.alt = `Current ${formatRoleDisplay(role)} Photo`;
+                    }
+                } else {
+                    currentPhotoDiv.style.display = 'none';
+                }
+                
+                // Update modal title and button
+                const modalTitle = modal.querySelector('h4');
+                const submitButton = modal.querySelector('button[type="submit"]');
+                if (modalTitle) modalTitle.textContent = `Edit ${formatRoleDisplay(role)}`;
+                if (submitButton) submitButton.textContent = 'Update';
+            } else {
+                // Clear form for new entry
+                nameInput.value = '';
+                emailInput.value = '';
+                phoneInput.value = '';
+                currentPhotoDiv.style.display = 'none';
+                
+                // Update modal title and button
+                const modalTitle = modal.querySelector('h4');
+                const submitButton = modal.querySelector('button[type="submit"]');
+                if (modalTitle) modalTitle.textContent = `Add New ${formatRoleDisplay(role)}`;
+                if (submitButton) submitButton.textContent = 'Save';
+            }
+        })
+        .catch(error => {
+            console.error('Error fetching data:', error);
+            alert('Error loading data. Please try again.');
+        });
+}
+
+function closeModal(role) {
+    const modal = document.getElementById(`${role}Modal`);
+    if (modal) {
+        modal.style.display = 'none';
+    }
+}
+
+// Add preview functionality for new photo upload
+function addPhotoPreview(role) {
+    const photoInput = document.getElementById(`${role}_photo`);
+    if (!photoInput) {
+        console.error(`Photo input not found for role: ${role}`);
+        return;
+    }
+
+    photoInput.addEventListener('change', function(e) {
+        const file = e.target.files[0];
+        if (file) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const currentPhotoDiv = document.getElementById(`${role}_current_photo`);
+                if (currentPhotoDiv) {
+                    currentPhotoDiv.style.display = 'block';
+                    const img = currentPhotoDiv.querySelector('img');
+                    if (img) {
+                        img.src = e.target.result;
+                        img.alt = `New ${formatRoleDisplay(role)} Photo`;
+                    }
+                }
+            };
+            reader.readAsDataURL(file);
+        }
+    });
+}
+
+// Initialize everything when the page loads
+document.addEventListener('DOMContentLoaded', function() {
+    const roles = ['manager', 'headmaster', 'pta_president', 'senior_assistant'];
+    
+    // Initialize photo preview for all roles
+    roles.forEach(role => {
+        addPhotoPreview(role);
+    });
+
+    // Add click handlers for modal close buttons
+    document.querySelectorAll('.close').forEach(closeBtn => {
+        closeBtn.onclick = function() {
+            const modal = this.closest('.modal');
+            if (modal) {
+                modal.style.display = 'none';
+            }
+        };
+    });
+
+    // Close modals when clicking outside
+    window.onclick = function(event) {
+        if (event.target.classList.contains('modal')) {
+            event.target.style.display = 'none';
+        }
+    };
+});
+</script>
+<!--**********************************
+    Content body end
+***********************************-->
+
+        
+        
+        <!--**********************************
+            Footer start
+        ***********************************-->
+        <div class="footer">
+            <div class="copyright">
+                <p></p>
+            </div>
+        </div>
+        <!--**********************************
+            Footer end
+        ***********************************-->
+        </div>
+        <!--**********************************
+            Main wrapper end
+        ***********************************-->
+        
+        <!--**********************************
+            Scripts
+        ***********************************-->
+        <script src="{{ url_for('static', filename='admin/plugins/common/common.min.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/js/custom.min.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/js/settings.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/js/gleek.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/js/styleSwitcher.js') }}"></script>
+        
+        <!-- Chartjs -->
+        <script src="{{ url_for('static', filename='admin/plugins/chart.js/Chart.bundle.min.js') }}"></script>
+        <!-- Circle progress -->
+        <script src="{{ url_for('static', filename='admin/plugins/circle-progress/circle-progress.min.js') }}"></script>
+        <!-- Datamap -->
+        <script src="{{ url_for('static', filename='admin/plugins/d3v3/index.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/plugins/topojson/topojson.min.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/plugins/datamaps/datamaps.world.min.js') }}"></script>
+        <!-- Morrisjs -->
+        <script src="{{ url_for('static', filename='admin/plugins/raphael/raphael.min.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/plugins/morris/morris.min.js') }}"></script>
+        <!-- Pignose Calendar -->
+        <script src="{{ url_for('static', filename='admin/plugins/moment/moment.min.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/plugins/pg-calendar/js/pignose.calendar.min.js') }}"></script>
+        <!-- ChartistJS -->
+        <script src="{{ url_for('static', filename='admin/plugins/chartist/js/chartist.min.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/plugins/chartist-plugin-tooltips/js/chartist-plugin-tooltip.min.js') }}"></script>
+        
+        <script src="{{ url_for('static', filename='admin/js/dashboard/dashboard-1.js') }}"></script>
+        
+        <script src="{{ url_for('static', filename='admin/plugins/tables/js/jquery.dataTables.min.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/plugins/tables/js/datatable/dataTables.bootstrap4.min.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/plugins/tables/js/datatable-init/datatable-basic.min.js') }}"></script>
+
+</body>
+
+</html>

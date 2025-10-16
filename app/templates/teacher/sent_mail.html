@@ -1,0 +1,926 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    
+    <!-- theme meta -->
+    <meta name="theme-name" content="quixlab" />
+  
+    <title>Scholarch</title>
+ <!-- Favicon icon -->
+<link rel="icon" type="image/png" sizes="16x16" href="{{ url_for('static', filename='static/admin/images/favicon.png') }}">
+<!-- Pignose Calendar -->
+<link href="{{ url_for('static', filename='static/admin/plugins/pg-calendar/css/pignose.calendar.min.css') }}" rel="stylesheet">
+<!-- Chartist -->
+<link rel="stylesheet" href="{{ url_for('static', filename='admin/plugins/chartist/css/chartist.min.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='admin/plugins/chartist-plugin-tooltips/css/chartist-plugin-tooltip.css') }}">
+<!-- Custom Stylesheet -->
+<link href="{{ url_for('static', filename='admin/css/style.css') }}" rel="stylesheet">
+
+<!-- Add this in the <head> section -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.0.1/socket.io.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.0/dist/js/bootstrap.bundle.min.js"></script>
+
+
+</head>
+
+<style>
+    .error {
+        color: red;
+        font-size: 0.875em;
+    }
+    /* Container for profile picture and edit icon */
+.profile-pic-container {
+    position: relative; /* Relative positioning for absolute positioning of the icon */
+    display: inline-block; /* Ensures the container fits around the profile picture */
+}
+
+/* Profile picture styling */
+.profile-pic {
+    display: block; /* Ensures the image takes up space in its container */
+    width: 80px; /* Fixed width */
+    height: 80px; /* Fixed height */
+    object-fit: cover; /* Ensures the image covers the container without stretching */
+    border-radius: 50%; /* Makes the image circular */
+}
+
+/* Edit icon styling */
+.edit-icon {
+    position: absolute; /* Position the icon absolutely within the container */
+    top: 50%; /* Center vertically */
+    left: 50%; /* Center horizontally */
+    transform: translate(-50%, -50%); /* Center the icon */
+    opacity: 0; /* Hide the icon by default */
+    transition: opacity 0.3s ease; /* Smooth transition for visibility */
+    width: 30px; /* Fixed width for the icon container */
+    height: 30px; /* Fixed height for the icon container */
+    display: flex; /* Flexbox to center the icon inside the container */
+    align-items: center; /* Center the icon vertically */
+    justify-content: center; /* Center the icon horizontally */
+}
+
+/* Show the edit icon when hovering over the profile picture container */
+.profile-pic-container:hover .edit-icon {
+    opacity: 1; /* Show the icon on hover */
+}
+
+.edit-icon button {
+    background-color: rgba(255, 255, 255, 0.8); /* Semi-transparent background */
+    border: none; /* Remove border */
+    border-radius: 50%; /* Round button */
+    padding: 0; /* Remove padding */
+    width: 100%; /* Fill container width */
+    height: 100%; /* Fill container height */
+}
+
+.edit-icon i {
+    font-size: 16px; /* Adjust icon size */
+    color: #000; /* Set icon color */
+}
+
+.notification-list {
+    max-height: 300px;
+    overflow-y: auto;
+}
+.notification-item {
+    padding: 10px;
+    border-bottom: 1px solid #e9ecef;
+}
+.notification-item:last-child {
+    border-bottom: none;
+}
+.notification-item:hover {
+    background-color: #f8f9fa;
+}
+.avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: #e9ecef;
+    margin-right: 15px;
+}
+.avatar i {
+    font-size: 20px;
+    color: #6c757d;
+}
+.dropdown-content-footer {
+    padding: 10px;
+    text-align: center;
+}
+.view-all-link {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+    color: #333;
+    font-weight: bold;
+}
+.view-all-text {
+    margin-right: 10px;
+}
+.view-all-arrow {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background-color: #007bff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.view-all-arrow i {
+    color: white;
+    font-size: 14px;
+}
+.view-all-link:hover .view-all-arrow {
+    background-color: #0056b3;
+}
+
+.email-left-box {
+    width: 200px;
+    float: left;
+    padding: 0 20px 0 0;
+}
+
+.email-right-box {
+    margin-left: 220px;
+}
+
+.email-list-item {
+    padding: 15px;
+    border-bottom: 1px solid #e9ecef;
+    cursor: pointer;
+    transition: background-color 0.3s;
+}
+
+.email-list-item:hover {
+    background-color: #f8f9fa;
+}
+
+.email-content {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.sender-info, .date {
+    font-size: 0.85rem;
+    color: #6c757d;
+}
+
+.attachments {
+    font-size: 0.85rem;
+    color: #6c757d;
+}
+
+.message-preview {
+    color: #6c757d;
+    font-size: 0.9rem;
+}
+
+@media (max-width: 768px) {
+    .email-left-box {
+        width: 100%;
+        float: none;
+        margin-bottom: 20px;
+    }
+    
+    .email-right-box {
+        margin-left: 0;
+    }
+}
+
+/* Email Container Layout */
+.email-container {
+    display: flex;
+    height: calc(100vh - 200px);
+    background: #fff;
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+/* Sidebar Styles */
+.email-sidebar {
+    width: 260px;
+    background: #f8f9fa;
+    border-right: 1px solid #e9ecef;
+    flex-shrink: 0;
+}
+
+.email-nav .nav-link {
+    padding: 12px 24px;
+    color: #6c757d;
+    transition: all 0.3s ease;
+}
+
+.email-nav .nav-link:hover,
+.email-nav .nav-link.active {
+    background: #e9ecef;
+    color: #007bff;
+}
+
+/* Main Content Area */
+.email-content {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+/* Search Box */
+.search-box {
+    position: relative;
+}
+
+.search-box input {
+    padding-left: 40px;
+    border-radius: 20px;
+}
+
+.search-box i {
+    position: absolute;
+    left: 15px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #6c757d;
+}
+
+/* Email List */
+.email-list {
+    flex: 1;
+    overflow-y: auto;
+    padding: 0;
+}
+
+.email-item {
+    padding: 20px;
+    border-bottom: 1px solid #e9ecef;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.email-item:hover {
+    background: #f8f9fa;
+    transform: translateY(-1px);
+    box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+}
+
+.email-item-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+}
+
+.recipient-info {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.avatar-group {
+    display: flex;
+    margin-right: 10px;
+}
+
+.avatar {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: #007bff;
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    margin-right: -10px;
+}
+
+.avatar.more {
+    background: #6c757d;
+    font-size: 0.8rem;
+}
+
+.email-date {
+    font-size: 0.85rem;
+    color: #6c757d;
+}
+
+.email-subject {
+    margin: 0 0 5px 0;
+    font-weight: 600;
+}
+
+.email-preview {
+    color: #6c757d;
+    margin: 0;
+    font-size: 0.9rem;
+}
+
+.email-item-footer {
+    margin-top: 10px;
+    font-size: 0.85rem;
+    color: #6c757d;
+}
+
+/* Modal Styles */
+.modal-content {
+    border-radius: 15px;
+    border: none;
+}
+
+.modal-header {
+    padding: 20px;
+}
+
+.modal-body {
+    padding: 30px;
+}
+
+.email-detail-header {
+    margin-bottom: 30px;
+}
+
+.email-detail-subject {
+    font-size: 1.5rem;
+    margin-bottom: 15px;
+}
+
+.email-meta {
+    color: #6c757d;
+    font-size: 0.9rem;
+    margin-bottom: 20px;
+}
+
+.email-recipients {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin-bottom: 15px;
+}
+
+.recipient-chip {
+    background: #e9ecef;
+    padding: 5px 10px;
+    border-radius: 15px;
+    font-size: 0.85rem;
+}
+
+.email-attachments {
+    margin-top: 30px;
+    padding-top: 20px;
+    border-top: 1px solid #e9ecef;
+}
+
+.attachment-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-top: 15px;
+}
+
+.attachment-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px;
+    background: #f8f9fa;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.attachment-item:hover {
+    background: #e9ecef;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    .email-container {
+        flex-direction: column;
+    }
+    
+    .email-sidebar {
+        width: 100%;
+        border-right: none;
+        border-bottom: 1px solid #e9ecef;
+    }
+    
+    .email-toolbar .row {
+        flex-direction: column;
+    }
+    
+    .email-toolbar .col-lg-6 {
+        margin-bottom: 10px;
+    }
+}
+
+
+/* Add these to your existing styles */
+.email-detail-header {
+    border-bottom: 1px solid #e9ecef;
+    padding-bottom: 20px;
+}
+
+.email-detail-subject {
+    color: #2c3e50;
+    margin-bottom: 15px;
+}
+
+.email-meta {
+    color: #6c757d;
+}
+
+.recipient-chip {
+    background: #e9ecef;
+    padding: 4px 12px;
+    border-radius: 15px;
+    margin: 2px;
+    display: inline-block;
+    font-size: 0.9rem;
+}
+
+.email-body {
+    line-height: 1.6;
+    color: #2c3e50;
+    white-space: pre-wrap;
+}
+
+.attachment-item {
+    display: flex;
+    align-items: center;
+    padding: 10px;
+    background: #f8f9fa;
+    border-radius: 8px;
+    margin-bottom: 8px;
+}
+
+.attachment-item i {
+    color: #6c757d;
+    margin-right: 10px;
+}
+
+.attachment-item .btn {
+    margin-left: auto;
+}
+
+/* Modal specific styles */
+.modal-content {
+    border: none;
+    border-radius: 12px;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+}
+
+.modal-header {
+    background: #f8f9fa;
+    border-bottom: 1px solid #e9ecef;
+    border-radius: 12px 12px 0 0;
+}
+
+.modal-footer {
+    background: #f8f9fa;
+    border-top: 1px solid #e9ecef;
+    border-radius: 0 0 12px 12px;
+}
+
+.no-results-message {
+    background-color: #f8f9fa;
+    border-radius: 8px;
+    margin: 20px;
+}
+
+#searchInput {
+    padding-right: 30px;
+}
+
+.search-box {
+    position: relative;
+}
+
+.search-box i {
+    position: absolute;
+    right: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #6c757d;
+    pointer-events: none;
+}
+</style>
+
+<body>
+
+    <!--*******************
+        Preloader start
+    ********************-->
+    <div id="preloader">
+        <div class="loader">
+            <svg class="circular" viewBox="25 25 50 50">
+                <circle class="path" cx="50" cy="50" r="20" fill="none" stroke-width="3" stroke-miterlimit="10" />
+            </svg>
+        </div>
+    </div>
+    <!--*******************
+        Preloader end
+    ********************-->
+
+    
+    <!--**********************************
+        Main wrapper start
+    ***********************************-->
+    <div id="main-wrapper">
+
+        {% include 'teacher/teacher_header.html' %}
+
+        <!--**********************************
+            Content body start
+        ***********************************-->
+        <div class="content-body">
+            <div class="container-fluid">
+                <div class="row">
+                    <div class="col-12">
+                        <div class="card">
+                            <div class="card-body p-0">
+                                <!-- Email Container -->
+                                <div class="email-container">
+                                    <!-- Left Sidebar -->
+                                    <div class="email-sidebar">
+                                        <div class="p-4">
+                                            <a href="{{ url_for('teacher.compose_mail') }}" class="btn btn-primary btn-block">
+                                                <i class="fa fa-plus mr-2"></i> Compose New
+                                            </a>
+                                        </div>
+                                        <div class="email-nav">
+                                            <ul class="nav flex-column">
+                                                <li class="nav-item">
+                                                    <a href="{{ url_for('teacher.compose_mail') }}" class="nav-link">
+                                                        <i class="fa fa-inbox mr-2"></i> Compose
+                                                    </a>
+                                                </li>
+                                                <li class="nav-item active">
+                                                    <a href="{{ url_for('teacher.sent_mail') }}" class="nav-link">
+                                                        <i class="fa fa-paper-plane mr-2"></i> 
+                                                        Sent Mail
+                                                        <span class="badge badge-primary float-right">{{ sent_mails|length }}</span>
+                                                    </a>
+                                                </li>
+                                            </ul>
+                                        </div>
+                                    </div>
+
+                                    <!-- Main Content -->
+                                    <div class="email-content">
+                                        <!-- Toolbar -->
+                                        <div class="email-toolbar p-4">
+                                            <div class="row align-items-center">
+                                                <div class="col-lg-6">
+                                                    <div class="search-box">
+                                                        <input type="text" class="form-control" id="searchInput" placeholder="Search emails...">
+                                                        <i class="fa fa-search"></i>
+                                                    </div>
+                                                </div>
+                                                <div class="col-lg-6">
+                                                    <select class="form-control" id="filterDate">
+                                                        <option value="all">All Time</option>
+                                                        <option value="today">Today</option>
+                                                        <option value="week">This Week</option>
+                                                        <option value="month">This Month</option>
+                                                    </select>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <!-- Email List -->
+                                        <div class="email-list">
+                                            {% for mail in sent_mails %}
+                                            <div class="email-item" onclick="showEmailDetails('{{ mail._id }}')" data-mail-id="{{ mail._id }}" data-sent-date="{{ mail.sent_date }}">
+                                                <div class="email-item-header">
+                                                    <div class="recipient-info">
+                                                        <div class="avatar-group">
+                                                            {% for recipient in mail.recipients[:3] %}
+                                                            <div class="avatar">
+                                                                {{ recipient[0]|upper }}
+                                                            </div>
+                                                            {% endfor %}
+                                                            {% if mail.recipients|length > 3 %}
+                                                            <div class="avatar more">
+                                                                +{{ mail.recipients|length - 3 }}
+                                                            </div>
+                                                            {% endif %}
+                                                        </div>
+                                                        <span class="recipient-count">{{ mail.recipients|length }} recipient(s)</span>
+                                                    </div>
+                                                    <div class="email-date">
+                                                        <i class="fa fa-clock-o mr-1"></i>
+                                                        {{ mail.sent_date }}
+                                                    </div>
+                                                </div>
+                                                <div class="email-item-body">
+                                                    <h6 class="email-subject">{{ mail.subject }}</h6>
+                                                    <p class="email-preview">{{ mail.message[:100] }}...</p>
+                                                </div>
+                                                <div class="email-item-footer">
+                                                    {% if mail.attachments %}
+                                                    <div class="attachment-info">
+                                                        <i class="fa fa-paperclip mr-1"></i>
+                                                        {{ mail.attachments|length }} attachment(s)
+                                                    </div>
+                                                    {% endif %}
+                                                </div>
+                                            </div>
+                                            {% endfor %}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Email Detail Modal -->
+        <div class="modal fade" id="emailViewModal" tabindex="-1" role="dialog" aria-labelledby="emailViewModalLabel" aria-hidden="true">
+            <div class="modal-dialog modal-lg" role="document">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="emailViewModalLabel">Email Details</h5>
+                        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                            <span aria-hidden="true">&times;</span>
+                        </button>
+                    </div>
+                    <div class="modal-body">
+                        <div id="emailDetails">
+                            <!-- Content will be dynamically inserted here -->
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <script>
+            document.addEventListener('DOMContentLoaded', function() {
+                // Add click handlers to all email items
+                const emailItems = document.querySelectorAll('.email-item');
+                emailItems.forEach(item => {
+                    item.addEventListener('click', function() {
+                        const mailId = this.dataset.mailId;
+                        showEmailDetails(mailId);
+                    });
+                });
+
+                // Add search functionality
+                const searchInput = document.getElementById('searchInput');
+                const emailList = document.querySelector('.email-list');
+                const allEmails = Array.from(document.querySelectorAll('.email-item'));
+
+                searchInput.addEventListener('input', function() {
+                    const searchTerm = this.value.toLowerCase().trim();
+                    
+                    // Show/hide emails based on search term
+                    allEmails.forEach(email => {
+                        const subject = email.querySelector('.email-subject').textContent.toLowerCase();
+                        const message = email.querySelector('.email-preview').textContent.toLowerCase();
+                        const recipients = email.querySelector('.recipient-count').textContent.toLowerCase();
+                        
+                        if (subject.includes(searchTerm) || 
+                            message.includes(searchTerm) || 
+                            recipients.includes(searchTerm)) {
+                            email.style.display = 'block';
+                        } else {
+                            email.style.display = 'none';
+                        }
+                    });
+
+                    // Show "no results" message if no emails match
+                    const visibleEmails = allEmails.filter(email => email.style.display !== 'none');
+                    const noResultsMessage = emailList.querySelector('.no-results-message');
+                    
+                    if (visibleEmails.length === 0) {
+                        if (!noResultsMessage) {
+                            const message = document.createElement('div');
+                            message.className = 'no-results-message p-4 text-center';
+                            message.innerHTML = `
+                                <i class="fa fa-search mb-3 d-block" style="font-size: 2em; color: #6c757d;"></i>
+                                <p class="mb-0">No emails found matching "${searchTerm}"</p>
+                            `;
+                            emailList.appendChild(message);
+                        }
+                    } else if (noResultsMessage) {
+                        noResultsMessage.remove();
+                    }
+                });
+
+                // Add date filter functionality
+                const filterDate = document.getElementById('filterDate');
+                filterDate.addEventListener('change', function() {
+                    const selectedFilter = this.value;
+                    const currentDate = new Date();
+                    
+                    allEmails.forEach(email => {
+                        const emailDate = new Date(email.dataset.sentDate);
+                        let showEmail = true;
+
+                        switch(selectedFilter) {
+                            case 'today':
+                                showEmail = isSameDay(emailDate, currentDate);
+                                break;
+                            case 'week':
+                                showEmail = isThisWeek(emailDate, currentDate);
+                                break;
+                            case 'month':
+                                showEmail = isSameMonth(emailDate, currentDate);
+                                break;
+                            default: // 'all'
+                                showEmail = true;
+                        }
+
+                        email.style.display = showEmail ? 'block' : 'none';
+                    });
+                });
+            });
+
+            // Helper functions for date filtering
+            function isSameDay(date1, date2) {
+                return date1.getDate() === date2.getDate() &&
+                       date1.getMonth() === date2.getMonth() &&
+                       date1.getFullYear() === date2.getFullYear();
+            }
+
+            function isThisWeek(date1, date2) {
+                const oneDay = 24 * 60 * 60 * 1000;
+                const diffDays = Math.round(Math.abs((date2 - date1) / oneDay));
+                return diffDays <= 7;
+            }
+
+            function isSameMonth(date1, date2) {
+                return date1.getMonth() === date2.getMonth() &&
+                       date1.getFullYear() === date2.getFullYear();
+            }
+
+            // Existing showEmailDetails function
+            function showEmailDetails(mailId) {
+                console.log('Showing email details for:', mailId); // Debug log
+                
+                // First, show the modal
+                $('#emailViewModal').modal('show');
+                
+                // Then fetch and populate the data
+                fetch(`/get_mail_details/${mailId}`)
+                    .then(response => response.json())
+                    .then(data => {
+                        console.log('Data received:', data); // Debug log
+                        
+                        if (data.success) {
+                            const mail = data.mail;
+                            const emailDetails = document.getElementById('emailDetails');
+                            
+                            // Format the recipients list with error handling
+                            let recipientsList = '';
+                            if (Array.isArray(mail.recipients)) {
+                                recipientsList = mail.recipients.map(recipient => 
+                                    `<span class="recipient-chip">${recipient}</span>`
+                                ).join('');
+                            }
+
+                            // Format attachments list with error handling
+                            let attachmentsList = '';
+                            if (mail.attachments && Array.isArray(mail.attachments)) {
+                                attachmentsList = mail.attachments.map(att => `
+                                    <div class="attachment-item">
+                                        <i class="fa fa-file mr-2"></i>
+                                        <span>${att.filename}</span>
+                                        <a href="/download_attachment/${mail._id}/${att.filename}" 
+                                           class="btn btn-sm btn-outline-primary ml-2">
+                                            <i class="fa fa-download"></i>
+                                        </a>
+                                    </div>
+                                `).join('');
+                            }
+
+                            // Update modal content with sanitized data
+                            emailDetails.innerHTML = `
+                                <div class="email-detail-header">
+                                    <h3 class="email-detail-subject">${mail.subject || 'No Subject'}</h3>
+                                    <div class="email-meta">
+                                        <div class="email-recipients mb-2">
+                                            <strong>To:</strong>
+                                            ${recipientsList || 'No recipients'}
+                                        </div>
+                                        <div class="sent-date">
+                                            <strong>Sent:</strong> ${mail.sent_date || 'Date not available'}
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="email-body mt-4">
+                                    ${mail.message || 'No message content'}
+                                </div>
+                                ${attachmentsList ? `
+                                    <div class="email-attachments mt-4">
+                                        <h6><i class="fa fa-paperclip mr-2"></i>Attachments (${mail.attachments.length})</h6>
+                                        <div class="attachment-list">
+                                            ${attachmentsList}
+                                        </div>
+                                    </div>
+                                ` : ''}
+                            `;
+                        } else {
+                            document.getElementById('emailDetails').innerHTML = `
+                                <div class="alert alert-danger">
+                                    Failed to load email details: ${data.message || 'Unknown error'}
+                                </div>
+                            `;
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Error fetching email details:', error);
+                        document.getElementById('emailDetails').innerHTML = `
+                            <div class="alert alert-danger">
+                                An error occurred while loading the email details. Please try again.
+                            </div>
+                        `;
+                    });
+            }
+        </script>
+        <!--**********************************
+            Content body end
+        ***********************************-->
+        
+        
+       <!-- Footer start -->
+       <div class="footer">
+        <div class="copyright">
+            <p>&copy; Scholarch</p>
+        </div>
+    </div>
+    <!-- Footer end -->
+        </div>
+        <!--**********************************
+            Main wrapper end
+        ***********************************-->
+        
+        <!--**********************************
+            Scripts
+        ***********************************-->
+        <script src="{{ url_for('static', filename='admin/plugins/common/common.min.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/js/custom.min.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/js/settings.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/js/gleek.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/js/styleSwitcher.js') }}"></script>
+        
+        <!-- Chartjs -->
+        <script src="{{ url_for('static', filename='admin/plugins/chart.js/Chart.bundle.min.js') }}"></script>
+        <!-- Circle progress -->
+        <script src="{{ url_for('static', filename='admin/plugins/circle-progress/circle-progress.min.js') }}"></script>
+        <!-- Datamap -->
+        <script src="{{ url_for('static', filename='admin/plugins/d3v3/index.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/plugins/topojson/topojson.min.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/plugins/datamaps/datamaps.world.min.js') }}"></script>
+        <!-- Morrisjs -->
+        <script src="{{ url_for('static', filename='admin/plugins/raphael/raphael.min.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/plugins/morris/morris.min.js') }}"></script>
+        <!-- Pignose Calendar -->
+        <script src="{{ url_for('static', filename='admin/plugins/moment/moment.min.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/plugins/pg-calendar/js/pignose.calendar.min.js') }}"></script>
+        <!-- ChartistJS -->
+        <script src="{{ url_for('static', filename='admin/plugins/chartist/js/chartist.min.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/plugins/chartist-plugin-tooltips/js/chartist-plugin-tooltip.min.js') }}"></script>
+        
+        <script src="{{ url_for('static', filename='admin/js/dashboard/dashboard-1.js') }}"></script>
+
+        
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

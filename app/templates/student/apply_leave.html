@@ -1,0 +1,823 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    
+    <!-- theme meta -->
+    <meta name="theme-name" content="quixlab" />
+  
+    <title>Scholarch</title>
+ <!-- Favicon icon -->
+<link rel="icon" type="image/png" sizes="16x16" href="{{ url_for('static', filename='static/admin/images/favicon.png') }}">
+<!-- Pignose Calendar -->
+<link href="{{ url_for('static', filename='static/admin/plugins/pg-calendar/css/pignose.calendar.min.css') }}" rel="stylesheet">
+<!-- Chartist -->
+<link rel="stylesheet" href="{{ url_for('static', filename='admin/plugins/chartist/css/chartist.min.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='admin/plugins/chartist-plugin-tooltips/css/chartist-plugin-tooltip.css') }}">
+<!-- Custom Stylesheet -->
+<link href="{{ url_for('static', filename='admin/css/style.css') }}" rel="stylesheet">
+
+<!-- Add this in the <head> section -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.0.1/socket.io.js"></script>
+
+<!-- Add Bootstrap Datepicker CSS -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-datepicker/1.9.0/css/bootstrap-datepicker.min.css">
+
+<!-- Add SweetAlert2 CSS in the head section -->
+<link href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css" rel="stylesheet">
+
+<!-- Add these validation styles -->
+<style>
+    .error-message {
+        color: #dc3545;
+        font-size: 0.875em;
+        margin-top: 0.25rem;
+        display: none;
+    }
+
+    .is-invalid {
+        border-color: #dc3545;
+    }
+
+    .is-valid {
+        border-color: #28a745;
+    }
+</style>
+</head>
+
+<style>
+    .animated-button {
+        background-image: linear-gradient(to left, #4776E6 0%, #8E54E9 51%, #4776E6 100%);
+        padding: 10px 20px; /* Reduced padding for a smaller size */
+        text-align: center;
+        transition: 0.0s; /* Changed from 0.2s to 0.15s for faster animation */
+        background-size: 200% auto;
+        color: white;
+        box-shadow: 0 0 20px #eee;
+        border-radius: 10px;
+        display: inline-block;
+        font-weight: bold;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        margin-left: 0; /* Align to the left side */
+    }
+
+    .animated-button:hover {
+        background-position: left center; /* Changed to align with the left side */
+        color: #fff;
+        text-decoration: none;
+        transform: scale(1.05); /* Changed from .05 to 1.05 for a slight scale effect */
+    }
+
+    .animated-button i {
+        margin-right: 10px;
+    }
+    .error {
+        color: red;
+        font-size: 0.875em;
+    }
+    /* Container for profile picture and edit icon */
+.profile-pic-container {
+    position: relative; /* Relative positioning for absolute positioning of the icon */
+    display: inline-block; /* Ensures the container fits around the profile picture */
+}
+
+/* Profile picture styling */
+.profile-pic {
+    display: block; /* Ensures the image takes up space in its container */
+    width: 80px; /* Fixed width */
+    height: 80px; /* Fixed height */
+    object-fit: cover; /* Ensures the image covers the container without stretching */
+    border-radius: 50%; /* Makes the image circular */
+}
+
+/* Edit icon styling */
+.edit-icon {
+    position: absolute; /* Position the icon absolutely within the container */
+    top: 50%; /* Center vertically */
+    left: 50%; /* Center horizontically */
+    transform: translate(-50%, -50%); /* Center the icon */
+    opacity: 0; /* Hide the icon by default */
+    transition: opacity 0.3s ease; /* Smooth transition for visibility */
+    width: 30px; /* Fixed width for the icon container */
+    height: 30px; /* Fixed height for the icon container */
+    display: flex; /* Flexbox to center the icon inside the container */
+    align-items: center; /* Center the icon vertically */
+    justify-content: center; /* Center the icon horizontically */
+}
+
+/* Show the edit icon when hovering over the profile picture container */
+.profile-pic-container:hover .edit-icon {
+    opacity: 1; /* Show the icon on hover */
+}
+
+.edit-icon button {
+    background-color: rgba(255, 255, 255, 0.8); /* Semi-transparent background */
+    border: none; /* Remove border */
+    border-radius: 50%; /* Round button */
+    padding: 0; /* Remove padding */
+    width: 100%; /* Fill container width */
+    height: 100%; /* Fill container height */
+}
+
+.edit-icon i {
+    font-size: 16px; /* Adjust icon size */
+    color: #000; /* Set icon color */
+}
+
+.notification-list {
+        max-height: 300px;
+        overflow-y: auto;
+    }
+    .notification-item {
+        padding: 10px;
+        border-bottom: 1px solid #e9ecef;
+    }
+    .notification-item:last-child {
+        border-bottom: none;
+    }
+    .notification-item:hover {
+        background-color: #f8f9fa;
+    }
+    .avatar {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background-color: #e9ecef;
+        margin-right: 15px;
+    }
+    .avatar i {
+        font-size: 20px;
+        color: #6c757d;
+    }
+    .dropdown-content-footer {
+        padding: 10px;
+        text-align: center;
+    }
+    .view-all-link {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        text-decoration: none;
+        color: #333;
+        font-weight: bold;
+    }
+    .view-all-text {
+        margin-right: 10px;
+    }
+    .view-all-arrow {
+        width: 30px;
+        height: 30px;
+        border-radius: 50%;
+        background-color: #007bff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    .view-all-arrow i {
+        color: white;
+        font-size: 14px;
+    }
+    .view-all-link:hover .view-all-arrow {
+        background-color: #0056b3;
+    }
+    .modal .close {
+        opacity: 1;
+    }
+
+    .modal .close:hover {
+        color: #f8f9fa !important;
+    }
+
+    .question-tile {
+        box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15) !important;
+        transition: all 0.3s ease-in-out;
+    }
+
+    .question-tile:hover {
+        box-shadow: 0 1rem 3rem rgba(0, 0, 0, 0.175) !important;
+    }
+    .bg-danger-light {
+        background-color: rgba(255, 0, 0, 0.1);
+    }
+
+    .disabled-date {
+        cursor: not-allowed;
+    }
+
+    .alert ul {
+        margin-bottom: 0;
+        padding-left: 20px;
+    }
+
+   
+</style>
+
+<body>
+
+    <!--*******************
+        Preloader start
+    ********************-->
+    <div id="preloader">
+        <div class="loader">
+            <svg class="circular" viewBox="25 25 50 50">
+                <circle class="path" cx="50" cy="50" r="20" fill="none" stroke-width="3" stroke-miterlimit="10" />
+            </svg>
+        </div>
+    </div>
+    <!--*******************
+        Preloader end
+    ********************-->
+
+    
+    <!--**********************************
+        Main wrapper start
+    ***********************************-->
+    <div id="main-wrapper">
+
+     
+        {% include 'student/student_header.html' %}
+
+        <!--**********************************
+            Content body start
+        ***********************************-->
+        <div class="content-body">
+            <div class="container-fluid mt-3">
+                <!-- Add the note section here, before the form card -->
+                <div class="row">
+                    <div class="col-lg-12">
+                        <div class="alert alert-info">
+                            <strong>Important Note:</strong>
+                            <br>
+                            <ul>
+                                <li>Leave can only be applied within 7 days before or after today</li>
+                                
+                                <li>You cannot apply for leave on dates where you already have an approved or pending application</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Existing form card -->
+                <div class="row">
+                    <div class="col-lg-12">
+                        <div class="card">
+                            <div class="card-body">
+                                <h4 class="card-title">Apply for Leave</h4>
+                                <form action="{{ url_for('student.apply_leave') }}" method="POST" id="leaveForm">
+                                    <div class="form-group">
+                                        <label for="leave_date">Leave Date <span class="text-danger">*</span></label>
+                                        <input type="text" class="form-control datepicker" id="leave_date" name="leave_date" required>
+                                        <span class="error-message" id="leave_date_error"></span>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="leave_type">Leave Type <span class="text-danger">*</span></label>
+                                        <select class="form-control" name="leave_type" id="leave_type" required>
+                                            <option value="">Select Leave Type</option>
+                                            <option value="full_day">Full Day</option>
+                                            <option value="half_day_fn">Half Day (FN)</option>
+                                            <option value="half_day_an">Half Day (AN)</option>
+                                        </select>
+                                        <span class="error-message" id="leave_type_error"></span>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="reason">Reason for Leave <span class="text-danger">*</span></label>
+                                        <textarea class="form-control" id="reason" name="reason" rows="3" required minlength="10" maxlength="500"></textarea>
+                                        <span class="error-message" id="reason_error"></span>
+                                        <small class="text-muted" id="reason_counter">0/500 characters</small>
+                                    </div>
+                                    <button type="submit" class="btn btn-primary" id="submit-btn" disabled>Submit Leave Application</button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row mt-5">
+                    <div class="col-lg-12">
+                        <div class="card">
+                            <div class="card-body">
+                                <h4 class="card-title">Leave Applications</h4>
+                                <ul class="nav nav-tabs" id="leaveTab" role="tablist">
+                                    <li class="nav-item">
+                                        <a class="nav-link active" id="pending-tab" data-toggle="tab" href="#pending" role="tab">Pending</a>
+                                    </li>
+                                    <li class="nav-item">
+                                        <a class="nav-link" id="approved-tab" data-toggle="tab" href="#approved" role="tab">Approved</a>
+                                    </li>
+                                    <li class="nav-item">
+                                        <a class="nav-link" id="rejected-tab" data-toggle="tab" href="#rejected" role="tab">Rejected</a>
+                                    </li>
+                                </ul>
+                                <div class="tab-content" id="leaveTabContent">
+                                    <div class="tab-pane fade show active" id="pending" role="tabpanel">
+                                        <div class="table-responsive">
+                                            <table class="table table-striped">
+                                                <thead>
+                                                    <tr>
+                                                        <th>Date</th>
+                                                        <th>Type</th>
+                                                        <th>Reason</th>
+                                                        <th>Status</th>
+                                                        <th>Actions</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    {% for leave in pending_leaves %}
+                                                    <tr>
+                                                        <td>{{ leave.leave_date.strftime('%Y-%m-%d') }}</td>
+                                                        <td>
+                                                            {% if leave.leave_type == 'full_day' %}
+                                                                Full Day
+                                                            {% elif leave.leave_type == 'half_day_fn' %}
+                                                                Half Day (FN)
+                                                            {% elif leave.leave_type == 'half_day_an' %}
+                                                                Half Day (AN)
+                                                            {% endif %}
+                                                        </td>
+                                                        <td>{{ leave.reason }}</td>
+                                                        <td><span class="badge badge-warning">{{ leave.status }}</span></td>
+                                                        <td>
+                                                            {% if leave.status == 'Pending' %}
+                                                            <button class="btn btn-sm btn-danger cancel-leave-btn" 
+                                                                    data-leave-id="{{ leave._id }}">
+                                                                Cancel
+                                                            </button>
+                                                            {% endif %}
+                                                        </td>
+                                                    </tr>
+                                                    {% endfor %}
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    </div>
+                                    <div class="tab-pane fade" id="approved" role="tabpanel">
+                                        <div class="table-responsive">
+                                            <table class="table table-striped">
+                                                <thead>
+                                                    <tr>
+                                                        <th>Date</th>
+                                                        <th>Type</th>
+                                                        <th>Reason</th>
+                                                        <th>Status</th>
+                                                        <th>Remarks</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    {% for leave in approved_leaves %}
+                                                    <tr>
+                                                        <td>{{ leave.leave_date.strftime('%Y-%m-%d') }}</td>
+                                                        <td>
+                                                            {% if leave.leave_type == 'full_day' %}
+                                                                Full Day
+                                                            {% elif leave.leave_type == 'half_day_fn' %}
+                                                                Half Day (FN)
+                                                            {% elif leave.leave_type == 'half_day_an' %}
+                                                                Half Day (AN)
+                                                            {% endif %}
+                                                        </td>
+                                                        <td>{{ leave.reason }}</td>
+                                                        <td><span class="badge badge-success">{{ leave.status }}</span></td>
+                                                        <td>{{ leave.remarks if leave.remarks else '-' }}</td>
+                                                    </tr>
+                                                    {% endfor %}
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    </div>
+                                    <div class="tab-pane fade" id="rejected" role="tabpanel">
+                                        <div class="table-responsive">
+                                            <table class="table table-striped">
+                                                <thead>
+                                                    <tr>
+                                                        <th>Date</th>
+                                                        <th>Type</th>
+                                                        <th>Reason</th>
+                                                        <th>Status</th>
+                                                        <th>Rejection Remarks</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    {% for leave in rejected_leaves %}
+                                                    <tr class="bg-danger-light">
+                                                        <td>{{ leave.leave_date.strftime('%Y-%m-%d') }}</td>
+                                                        <td>
+                                                            {% if leave.leave_type == 'full_day' %}
+                                                                Full Day
+                                                            {% elif leave.leave_type == 'half_day_fn' %}
+                                                                Half Day (FN)
+                                                            {% elif leave.leave_type == 'half_day_an' %}
+                                                                Half Day (AN)
+                                                            {% endif %}
+                                                        </td>
+                                                        <td>{{ leave.reason }}</td>
+                                                        <td><span class="badge badge-danger">{{ leave.status }}</span></td>
+                                                        <td>{{ leave.remarks if leave.remarks else 'No remarks provided' }}</td>
+                                                    </tr>
+                                                    {% endfor %}
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!--**********************************
+            Content body end
+        ***********************************-->
+        
+        
+        <!--**********************************
+            Footer start
+        ***********************************-->
+        <div class="footer">
+            <div class="copyright">
+                <p></p>
+            </div>
+        </div>
+        <!--**********************************
+            Footer end
+        ***********************************-->
+        </div>
+        <!--**********************************
+            Main wrapper end
+        ***********************************-->
+        
+        <!--**********************************
+            Scripts
+        ***********************************-->
+        <script src="{{ url_for('static', filename='admin/plugins/common/common.min.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/js/custom.min.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/js/settings.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/js/gleek.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/js/styleSwitcher.js') }}"></script>
+        
+        <!-- Chartjs -->
+        <script src="{{ url_for('static', filename='admin/plugins/chart.js/Chart.bundle.min.js') }}"></script>
+        <!-- Circle progress -->
+        <script src="{{ url_for('static', filename='admin/plugins/circle-progress/circle-progress.min.js') }}"></script>
+        <!-- Datamap -->
+        <script src="{{ url_for('static', filename='admin/plugins/d3v3/index.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/plugins/topojson/topojson.min.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/plugins/datamaps/datamaps.world.min.js') }}"></script>
+        <!-- Morrisjs -->
+        <script src="{{ url_for('static', filename='admin/plugins/raphael/raphael.min.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/plugins/morris/morris.min.js') }}"></script>
+        <!-- Pignose Calendar -->
+        <script src="{{ url_for('static', filename='admin/plugins/moment/moment.min.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/plugins/pg-calendar/js/pignose.calendar.min.js') }}"></script>
+        <!-- ChartistJS -->
+        <script src="{{ url_for('static', filename='admin/plugins/chartist/js/chartist.min.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/plugins/chartist-plugin-tooltips/js/chartist-plugin-tooltip.min.js') }}"></script>
+        
+        <script src="{{ url_for('static', filename='admin/js/dashboard/dashboard-1.js') }}"></script>
+        
+
+<!-- Add this at the end of the <body> section -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            function fetchNotifications() {
+                fetch('{{ url_for("student.get_student_notifications") }}')
+                    .then(response => response.json())
+                    .then(data => {
+                        const notificationList = document.getElementById('notification-list');
+                        const notificationCount = document.getElementById('notification-count');
+                        const newNotificationsCount = document.getElementById('new-notifications-count');
+                        const totalNotificationsCount = document.getElementById('total-notifications-count');
+
+                        notificationList.innerHTML = '';
+                        const displayedNotifications = data.notifications.slice(0, 3); // Show only the latest 3 unread notifications
+
+                        displayedNotifications.forEach(notification => {
+                            const li = document.createElement('li');
+                            li.className = 'notification-item';
+                            li.innerHTML = `
+                                <a href="{{ url_for('student.student_notifications') }}">
+                                    <div class="d-flex align-items-center">
+                                        <div class="avatar">
+                                            <i class="icon-bell"></i>
+                                        </div>
+                                        <div class="notification-content">
+                                            <h6 class="notification-heading">${notification.title}</h6>
+                                            <span class="notification-text">${notification.description.substring(0, 30)}...</span>
+                                        </div>
+                                    </div>
+                                </a>
+                            `;
+                            notificationList.appendChild(li);
+                        });
+
+                        const unreadCount = data.notifications.length;
+                        if (unreadCount > 0) {
+                            notificationCount.textContent = unreadCount;
+                            notificationCount.style.display = 'inline-block';
+                            newNotificationsCount.textContent = `${unreadCount} New Notifications`;
+                        } else {
+                            notificationCount.style.display = 'none';
+                            newNotificationsCount.textContent = 'No New Notifications';
+                        }
+                        if (totalNotificationsCount) {
+                            totalNotificationsCount.textContent = unreadCount;
+                        }
+                    })
+                    .catch(error => console.error('Error fetching notifications:', error));
+            }
+
+            fetchNotifications();
+
+            // Add click event listener to mark notifications as read
+            document.querySelector('.dropdown-notfication').addEventListener('click', function() {
+                fetch('{{ url_for("student.mark_notifications_as_read") }}', { method: 'POST' })
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.success) {
+                            fetchNotifications(); // Refresh notifications after marking as read
+                        }
+                    })
+                    .catch(error => console.error('Error marking notifications as read:', error));
+            });
+
+            // WebSocket connection for real-time notifications
+            const socket = io();
+            const studentId = '{{ student._id }}';
+
+            socket.on('connect', function() {
+                console.log('Connected to WebSocket');
+                socket.emit('join', {room: studentId});
+            });
+
+            socket.on('new_notification', function(data) {
+                updateNotifications(data.notification);
+            });
+
+            function updateNotifications(newNotification) {
+                const notificationList = document.getElementById('notification-list');
+                const notificationCount = document.getElementById('notification-count');
+                const newNotificationsCount = document.getElementById('new-notifications-count');
+                const totalNotificationsCount = document.getElementById('total-notifications-count');
+
+                const li = document.createElement('li');
+                li.className = 'notification-item';
+                li.innerHTML = `
+                    <a href="{{ url_for('student.student_notifications') }}">
+                        <div class="d-flex align-items-center">
+                            <div class="avatar">
+                                <i class="icon-bell"></i>
+                            </div>
+                            <div class="notification-content">
+                                <h6 class="notification-heading">${newNotification.title}</h6>
+                                <span class="notification-text">${newNotification.description.substring(0, 30)}...</span>
+                            </div>
+                        </div>
+                    </a>
+                `;
+                notificationList.insertBefore(li, notificationList.firstChild);
+
+                let unreadCount = parseInt(notificationCount.textContent || '0') + 1;
+                notificationCount.textContent = unreadCount;
+                notificationCount.style.display = 'inline-block';
+                newNotificationsCount.textContent = `${unreadCount} New Notifications`;
+
+                if (totalNotificationsCount) {
+                    let totalCount = parseInt(totalNotificationsCount.textContent || '0') + 1;
+                    totalNotificationsCount.textContent = totalCount;
+                }
+            }
+        });
+    </script>
+
+<!-- Add Bootstrap Datepicker JS -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-datepicker/1.9.0/js/bootstrap-datepicker.min.js"></script>
+<script>
+    $(document).ready(function(){
+        $('.datepicker').datepicker({
+            format: 'yyyy-mm-dd',
+            autoclose: true,
+            todayHighlight: true
+        });
+    });
+</script>
+
+<!-- Add SweetAlert2 JS before your closing body tag -->
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+<!-- Update your JavaScript code -->
+<script>
+$(document).ready(function() {
+    // Show Flask flash messages using SweetAlert2
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+                Swal.fire({
+                    title: '{{ category|title }}',
+                    text: '{{ message }}',
+                    icon: '{{ "success" if category == "success" else "error" if category == "error" else "info" }}',
+                    confirmButtonColor: '#3085d6',
+                    confirmButtonText: 'OK'
+                });
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    let isValid = {
+        leave_date: false,
+        leave_type: false,
+        reason: false
+    };
+
+    // Initialize datepicker with restrictions
+    $('.datepicker').datepicker({
+        format: 'yyyy-mm-dd',
+        autoclose: true,
+        todayHighlight: true,
+        startDate: moment().subtract(7, 'days').toDate(),
+        endDate: moment().add(7, 'days').toDate()
+    }).on('changeDate', function(e) {
+        // Format date as YYYY-MM-DD
+        const selectedDate = e.format('yyyy-mm-dd');
+        validateLeaveDate(selectedDate);
+    });
+
+    // Leave date validation
+    function validateLeaveDate(date) {
+        if (!date) {
+            showError('leave_date', 'Please select a date');
+            isValid.leave_date = false;
+            updateSubmitButton();
+            return;
+        }
+
+        $.ajax({
+            url: "{{ url_for('student.validate_leave_date') }}",
+            method: 'GET',
+            data: { date: date },
+            dataType: 'json',
+            success: function(response) {
+                console.log('Validation response:', response); // Debug log
+                if (response.valid) {
+                    hideError('leave_date');
+                    isValid.leave_date = true;
+                } else {
+                    showError('leave_date', response.message);
+                    isValid.leave_date = false;
+                }
+                updateSubmitButton();
+            },
+            error: function(xhr, status, error) {
+                console.error('Validation error:', error); // Debug log
+                showError('leave_date', 'Error validating date. Please try again.');
+                isValid.leave_date = false;
+                updateSubmitButton();
+            }
+        });
+    }
+
+    // Leave type validation
+    $('#leave_type').on('change', function() {
+        if (!this.value) {
+            showError('leave_type', 'Please select a leave type');
+            isValid.leave_type = false;
+        } else {
+            hideError('leave_type');
+            isValid.leave_type = true;
+        }
+        updateSubmitButton();
+    });
+
+    // Reason validation
+    $('#reason').on('input', function() {
+        const minLength = 10;
+        const maxLength = 500;
+        const currentLength = $(this).val().length;
+        
+        $('#reason_counter').text(`${currentLength}/${maxLength} characters`);
+
+        if (currentLength < minLength) {
+            showError('reason', `Please enter at least ${minLength} characters`);
+            isValid.reason = false;
+        } else if (currentLength > maxLength) {
+            showError('reason', `Maximum ${maxLength} characters allowed`);
+            isValid.reason = false;
+        } else {
+            hideError('reason');
+            isValid.reason = true;
+        }
+        updateSubmitButton();
+    });
+
+    // Helper functions
+    function showError(fieldId, message) {
+        $(`#${fieldId}`).addClass('is-invalid').removeClass('is-valid');
+        $(`#${fieldId}_error`).text(message).show();
+    }
+
+    function hideError(fieldId) {
+        $(`#${fieldId}`).removeClass('is-invalid').addClass('is-valid');
+        $(`#${fieldId}_error`).hide();
+    }
+
+    function updateSubmitButton() {
+        const allValid = Object.values(isValid).every(value => value === true);
+        $('#submit-btn').prop('disabled', !allValid);
+    }
+
+    // Form submission
+    $('#leaveForm').on('submit', function(e) {
+        e.preventDefault();
+        
+        if (Object.values(isValid).every(value => value === true)) {
+            Swal.fire({
+                title: 'Confirm Submission',
+                text: 'Are you sure you want to submit this leave application?',
+                icon: 'question',
+                showCancelButton: true,
+                confirmButtonColor: '#3085d6',
+                cancelButtonColor: '#d33',
+                confirmButtonText: 'Yes, submit it!'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    this.submit();
+                }
+            });
+        } else {
+            Swal.fire({
+                title: 'Validation Error',
+                text: 'Please fill all required fields correctly',
+                icon: 'error',
+                confirmButtonColor: '#3085d6'
+            });
+        }
+    });
+
+    // Cancel leave handling
+    $('.cancel-leave-btn').click(function() {
+        const leaveId = $(this).data('leave-id');
+        
+        Swal.fire({
+            title: 'Cancel Leave Application',
+            text: 'Are you sure you want to cancel this leave application?',
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#3085d6',
+            cancelButtonColor: '#d33',
+            confirmButtonText: 'Yes, cancel it!'
+        }).then((result) => {
+            if (result.isConfirmed) {
+                $.post(`/cancel_leave/${leaveId}`, function(response) {
+                    if (response.success) {
+                        Swal.fire({
+                            title: 'Success',
+                            text: 'Leave application cancelled successfully',
+                            icon: 'success'
+                        }).then(() => {
+                            location.reload();
+                        });
+                    } else {
+                        Swal.fire({
+                            title: 'Error',
+                            text: response.message || 'Failed to cancel leave application',
+                            icon: 'error'
+                        });
+                    }
+                });
+            }
+        });
+    });
+});
+
+// Update the notification handling with SweetAlert2
+function updateNotifications(newNotification) {
+    // ... existing notification list update code ...
+
+    // Show a notification toast
+    const Toast = Swal.mixin({
+        toast: true,
+        position: 'top-end',
+        showConfirmButton: false,
+        timer: 3000,
+        timerProgressBar: true
+    });
+
+    Toast.fire({
+        icon: 'info',
+        title: newNotification.title,
+        text: newNotification.description
+    });
+}
+</script>
+
+
+
+</body>
+
+</html>

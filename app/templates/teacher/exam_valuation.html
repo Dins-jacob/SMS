@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    
+    <!-- theme meta -->
+    <meta name="theme-name" content="quixlab" />
+  
+    <title>St. Jeromes HSS Vellayamkudy</title>
+ <!-- Favicon icon -->
+<link rel="icon" type="image/png" sizes="16x16" href="{{ url_for('static', filename='static/admin/images/favicon.png') }}">
+<!-- Pignose Calendar -->
+<link href="{{ url_for('static', filename='static/admin/plugins/pg-calendar/css/pignose.calendar.min.css') }}" rel="stylesheet">
+<!-- Chartist -->
+<link rel="stylesheet" href="{{ url_for('static', filename='admin/plugins/chartist/css/chartist.min.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='admin/plugins/chartist-plugin-tooltips/css/chartist-plugin-tooltip.css') }}">
+<!-- Custom Stylesheet -->
+<link href="{{ url_for('static', filename='admin/css/style.css') }}" rel="stylesheet">
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.0/dist/js/bootstrap.bundle.min.js"></script>
+
+</head>
+
+<style>
+      .badge-larger {
+        font-size: 0.9em;
+        padding: 0.4em 0.6em;
+    }
+
+   
+    
+    .error {
+        color: red;
+        font-size: 0.875em;
+    }
+    /* Container for profile picture and edit icon */
+.profile-pic-container {
+    position: relative; /* Relative positioning for absolute positioning of the icon */
+    display: inline-block; /* Ensures the container fits around the profile picture */
+}
+
+/* Profile picture styling */
+.profile-pic {
+    display: block; /* Ensures the image takes up space in its container */
+    width: 80px; /* Fixed width */
+    height: 80px; /* Fixed height */
+    object-fit: cover; /* Ensures the image covers the container without stretching */
+    border-radius: 50%; /* Makes the image circular */
+}
+
+/* Edit icon styling */
+.edit-icon {
+    position: absolute; /* Position the icon absolutely within the container */
+    top: 50%; /* Center vertically */
+    left: 50%; /* Center horizontally */
+    transform: translate(-50%, -50%); /* Center the icon */
+    opacity: 0; /* Hide the icon by default */
+    transition: opacity 0.3s ease; /* Smooth transition for visibility */
+    width: 30px; /* Fixed width for the icon container */
+    height: 30px; /* Fixed height for the icon container */
+    display: flex; /* Flexbox to center the icon inside the container */
+    align-items: center; /* Center the icon vertically */
+    justify-content: center; /* Center the icon horizontally */
+}
+
+/* Show the edit icon when hovering over the profile picture container */
+.profile-pic-container:hover .edit-icon {
+    opacity: 1; /* Show the icon on hover */
+}
+
+.edit-icon button {
+    background-color: rgba(255, 255, 255, 0.8); /* Semi-transparent background */
+    border: none; /* Remove border */
+    border-radius: 50%; /* Round button */
+    padding: 0; /* Remove padding */
+    width: 100%; /* Fill container width */
+    height: 100%; /* Fill container height */
+}
+
+.edit-icon i {
+    font-size: 16px; /* Adjust icon size */
+    color: #000; /* Set icon color */
+}
+
+
+
+</style>
+
+<body>
+
+    <!--*******************
+        Preloader start
+    ********************-->
+    <div id="preloader">
+        <div class="loader">
+            <svg class="circular" viewBox="25 25 50 50">
+                <circle class="path" cx="50" cy="50" r="20" fill="none" stroke-width="3" stroke-miterlimit="10" />
+            </svg>
+        </div>
+    </div>
+    <!--*******************
+        Preloader end
+    ********************-->
+
+    
+    <!--**********************************
+        Main wrapper start
+    ***********************************-->
+    <div id="main-wrapper">
+
+        {% include 'teacher/teacher_header.html' %}
+
+        <!--**********************************
+            Content body start
+        ***********************************-->
+        <div class="content-body">
+            <div class="container-fluid mt-3">
+                <h2 class="text-center mb-4">Exam Valuation</h2>
+                
+                {% if applicable_exams %}
+                    <div class="row">
+                        <div class="col-12">
+                            <div class="card">
+                                <div class="card-body">
+                                    <h4 class="card-title">Assigned Exams</h4>
+                                    <div class="table-responsive">
+                                        <table class="table table-striped table-bordered">
+                                            <thead>
+                                                <tr>
+                                                    <th>Exam Category</th>
+                                                    <th>Total Marks</th>
+                                                    <th>Last Date for Marks</th>
+                                                    <th>Status</th>
+                                                    <th>Action</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                {% for exam in applicable_exams %}
+                                                    <tr>
+                                                        <td>{{ exam.category_name }}</td>
+                                                        <td>{{ exam.total_marks }}</td>
+                                                        <td>{{ exam.last_date_for_marks }}</td>
+                                                        <td>
+                                                            {% if exam.status == 'Uploaded' %}
+                                                                <span class="badge badge-success">Uploaded</span>
+                                                            {% else %}
+                                                                <span class="badge badge-warning">Not uploaded yet</span>
+                                                            {% endif %}
+                                                        </td>
+                                                        <td>
+                                                            <button class="btn btn-primary btn-sm" 
+                                                                    onclick="showMarksModal('{{ exam._id }}', '{{ exam.category_name }}', '{{ exam.total_marks }}')">
+                                                                Upload Marks
+                                                            </button>
+                                                        </td>
+                                                    </tr>
+                                                {% endfor %}
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                {% else %}
+                    <p class="text-center">No exams assigned to you at the moment.</p>
+                {% endif %}
+            </div>
+        </div>
+        
+        <!-- Single Modal for Subject Selection, Template Download, and File Upload -->
+        <div class="modal fade" id="marksModal" tabindex="-1" role="dialog" aria-labelledby="marksModalLabel" aria-hidden="true">
+            <div class="modal-dialog" role="document">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="marksModalLabel">Upload Marks</h5>
+                        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                            <span aria-hidden="true">&times;</span>
+                        </button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="form-group">
+                            <label for="subjectSelect">Select Subject:</label>
+                            <select class="form-control" id="subjectSelect" required>
+                                <option value="">Select a subject</option>
+                                {% for subject in teacher_subjects %}
+                                    <option value="{{ subject._id }}">{{ subject.subject_name }} ({{ subject.class_name }})</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div id="templateDownloadSection" style="display: none;">
+                            <button id="downloadTemplateBtn" class="btn btn-secondary mb-3">Download Template</button>
+                        </div>
+                        <form id="uploadMarksForm" data-teacher-id="{{ teacher_id }}" style="margin-top: 20px;">
+                            <input type="file" id="marksFile" name="marksFile" required style="margin-bottom: 10px;">
+                            <button type="submit" class="btn btn-primary">Upload Marks</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Add SweetAlert library -->
+        <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+        <script>
+            let currentExamId, currentExamCategory, currentTotalMarks;
+            
+            function showMarksModal(examId, examCategory, totalMarks) {
+                // Validate inputs
+                if (!examId || !examCategory || !totalMarks) {
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Invalid Data',
+                        text: 'Missing required exam information'
+                    });
+                    return;
+                }
+
+                currentExamId = examId;
+                currentExamCategory = examCategory;
+                currentTotalMarks = totalMarks;
+                $('#marksModal').modal('show');
+                
+                // Reset form and hide sections
+                $('#subjectSelect').empty().append('<option value="">Select a subject</option>');
+                $('#marksFile').val('');
+                $('#templateDownloadSection').hide();
+                $('#uploadMarksForm').hide();
+                
+                // Populate subjects
+                let subjectsFound = false;
+                {% for exam in applicable_exams %}
+                if ('{{ exam._id }}' === examId) {
+                    {% for subject in exam.applicable_subjects %}
+                    subjectsFound = true;
+                    $('#subjectSelect').append($('<option>', {
+                        value: '{{ subject._id }}',
+                        text: '{{ subject.subject_name }} ({{ subject.class_name }})'
+                    }));
+                    {% endfor %}
+                }
+                {% endfor %}
+
+                if (!subjectsFound) {
+                    Swal.fire({
+                        icon: 'warning',
+                        title: 'No Subjects Found',
+                        text: 'No subjects are assigned for this exam.'
+                    });
+                }
+            }
+            
+            $(document).ready(function() {
+                $('#subjectSelect').change(function() {
+                    const selectedSubjectId = $(this).val();
+                    if (selectedSubjectId) {
+                        $('#templateDownloadSection').show();
+                        $('#uploadMarksForm').show();
+                    } else {
+                        $('#templateDownloadSection').hide();
+                        $('#uploadMarksForm').hide();
+                    }
+                });
+            
+                $('#downloadTemplateBtn').click(function(e) {
+                    e.preventDefault();
+                    
+                    // Validate subject selection
+                    const selectedSubjectId = $('#subjectSelect').val();
+                    if (!selectedSubjectId) {
+                        Swal.fire({
+                            icon: 'warning',
+                            title: 'Subject Required',
+                            text: 'Please select a subject before downloading the template.'
+                        });
+                        return;
+                    }
+
+                    const selectedOption = $('#subjectSelect option:selected');
+                    const selectedSubjectText = selectedOption.text();
+                    
+                    // Validate subject text format
+                    if (!selectedSubjectText.includes('(')) {
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'Invalid Subject Format',
+                            text: 'Subject information is not in the correct format.'
+                        });
+                        return;
+                    }
+
+                    const selectedSubjectName = selectedSubjectText.split('(')[0].trim();
+                    const classMatch = selectedSubjectText.match(/\((.*?)\)/);
+                    
+                    if (!classMatch) {
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'Invalid Class Format',
+                            text: 'Class information is not in the correct format.'
+                        });
+                        return;
+                    }
+
+                    const selectedClassName = classMatch[1];
+                    const [classNumber, division] = selectedClassName.split(' ');
+
+                    // Show loading state
+                    Swal.fire({
+                        title: 'Generating Template',
+                        text: 'Please wait...',
+                        allowOutsideClick: false,
+                        didOpen: () => {
+                            Swal.showLoading();
+                        }
+                    });
+
+                    console.log(`Generating template for subject: ${selectedSubjectName}, Class: ${classNumber}, Division: ${division}`);
+                    console.log(`Exam ID: ${currentExamId}, Category: ${currentExamCategory}, Total Marks: ${currentTotalMarks}`);
+            
+                    $.ajax({
+                        url: '/generate_marks_template',
+                        method: 'GET',
+                        data: {
+                            exam_id: currentExamId,
+                            exam_category: currentExamCategory,
+                            total_marks: currentTotalMarks,
+                            subject_name: selectedSubjectName,
+                            class_number: classNumber,
+                            division: division
+                        },
+                        xhrFields: {
+                            responseType: 'blob'
+                        },
+                        success: function(data, status, xhr) {
+                            const contentType = xhr.getResponseHeader('content-type');
+                            if (contentType === 'application/json') {
+                                const reader = new FileReader();
+                                reader.onload = function() {
+                                    const errorResponse = JSON.parse(reader.result);
+                                    console.error('Error from server:', errorResponse);
+                                    Swal.fire({
+                                        icon: 'error',
+                                        title: 'Error',
+                                        text: errorResponse.message
+                                    });
+                                };
+                                reader.readAsText(data);
+                            } else {
+                                console.log('Template generated successfully');
+                                const blob = new Blob([data], {type: contentType});
+                                const link = document.createElement('a');
+                                link.href = window.URL.createObjectURL(blob);
+                                link.download = `marks_template_${currentExamCategory}_${selectedSubjectName}_${classNumber}${division}.xlsx`;
+                                link.click();
+                                Swal.fire({
+                                    icon: 'success',
+                                    title: 'Success',
+                                    text: 'Template downloaded successfully'
+                                });
+                            }
+                        },  
+                        error: function(xhr, status, error) {
+                            console.error('Error generating template:', error);
+                            console.error('Server response:', xhr.responseText);
+                            Swal.fire({
+                                icon: 'error',
+                                title: 'Error',
+                                text: 'Error generating template. Please check the console for details.'
+                            });
+                        }
+                    });
+                });
+                
+                $('#uploadMarksForm').submit(function(e) {
+                    e.preventDefault();
+                    
+                    // Validate file selection
+                    const fileInput = $('#marksFile')[0];
+                    if (fileInput.files.length === 0) {
+                        Swal.fire({
+                            icon: 'warning',
+                            title: 'File Required',
+                            text: 'Please select a file to upload.'
+                        });
+                        return;
+                    }
+
+                    // Validate file type
+                    const fileName = fileInput.files[0].name;
+                    if (!fileName.endsWith('.xlsx')) {
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'Invalid File Type',
+                            text: 'Please upload only Excel (.xlsx) files.'
+                        });
+                        return;
+                    }
+
+                    // Validate file size (max 5MB)
+                    const fileSize = fileInput.files[0].size;
+                    const maxSize = 5 * 1024 * 1024; // 5MB
+                    if (fileSize > maxSize) {
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'File Too Large',
+                            text: 'Please upload a file smaller than 5MB.'
+                        });
+                        return;
+                    }
+
+                    // Validate subject selection
+                    const selectedSubjectId = $('#subjectSelect').val();
+                    if (!selectedSubjectId) {
+                        Swal.fire({
+                            icon: 'warning',
+                            title: 'Subject Required',
+                            text: 'Please select a subject before uploading marks.'
+                        });
+                        return;
+                    }
+
+                    const formData = new FormData();
+                    formData.append('marksFile', fileInput.files[0]);
+                    formData.append('exam_id', currentExamId);
+                    formData.append('subject_id', selectedSubjectId);
+                    formData.append('teacher_id', $(this).data('teacher-id'));
+                    formData.append('total_marks', currentTotalMarks);
+
+                    // Check for existing marks
+                    const status = $(`tr[data-exam-id="${currentExamId}"]`).find('.badge').text().trim();
+                    if (status === 'Uploaded') {
+                        Swal.fire({
+                            title: 'Confirm Replacement',
+                            text: "Marks for this exam are already uploaded. Do you want to replace the existing data?",
+                            icon: 'warning',
+                            showCancelButton: true,
+                            confirmButtonColor: '#3085d6',
+                            cancelButtonColor: '#d33',
+                            confirmButtonText: 'Yes, replace it!'
+                        }).then((result) => {
+                            if (result.isConfirmed) {
+                                uploadMarks(formData);
+                            }
+                        });
+                    } else {
+                        uploadMarks(formData);
+                    }
+                });
+
+                function uploadMarks(formData) {
+                    // Show loading state
+                    Swal.fire({
+                        title: 'Uploading Marks',
+                        text: 'Please wait...',
+                        allowOutsideClick: false,
+                        didOpen: () => {
+                            Swal.showLoading();
+                        }
+                    });
+
+                    console.log('Sending AJAX request to upload marks');
+
+                    $.ajax({
+                        url: '/upload_exam_marks',
+                        type: 'POST',
+                        data: formData,
+                        contentType: false,
+                        processData: false,
+                        success: function(response) {
+                            console.log('Received response:', response);
+                            if (response.success) {
+                                Swal.fire({
+                                    icon: 'success',
+                                    title: 'Success',
+                                    text: 'Marks uploaded successfully: ' + response.message
+                                }).then(() => {
+                                    // Instead of reloading the page, we'll just close the modal
+                                    $('#marksModal').modal('hide');
+                                    
+                                    // Update the status badge without page reload
+                                    const examRow = $(`tr:contains('${currentExamCategory}')`);
+                                    examRow.find('.badge')
+                                        .removeClass('badge-warning')
+                                        .addClass('badge-success')
+                                        .text('Uploaded');
+                                });
+                            } else {
+                                Swal.fire({
+                                    icon: 'error',
+                                    title: 'Error',
+                                    text: 'Error uploading marks: ' + response.message
+                                });
+                            }
+                        },
+                        error: function(xhr, status, error) {
+                            console.error('Error details:', xhr.responseText);
+                            let errorMessage = 'An error occurred while uploading marks.';
+                            try {
+                                const errorResponse = JSON.parse(xhr.responseText);
+                                errorMessage += ' ' + errorResponse.message;
+                            } catch (e) {
+                                console.error('Error parsing error response:', e);
+                            }
+                            Swal.fire({
+                                icon: 'error',
+                                title: 'Error',
+                                text: errorMessage + ' Please check the console for details.'
+                            });
+                        }
+                    });
+                }
+            });
+        </script>
+
+       
+          <!-- Footer start -->
+          <div class="footer">
+            <div class="copyright">
+                <p>&copy; Scholarch</p>
+            </div>
+        </div>
+        <!-- Footer end -->
+        </div>
+        <!--**********************************
+            Main wrapper end
+        ***********************************-->
+        
+        <!--**********************************
+            Scripts
+        ***********************************-->
+        <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
+        <script src="{{ url_for('static', filename='admin/plugins/common/common.min.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/js/custom.min.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/js/settings.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/js/gleek.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/js/styleSwitcher.js') }}"></script>
+        
+        <!-- Chartjs -->
+        <script src="{{ url_for('static', filename='admin/plugins/chart.js/Chart.bundle.min.js') }}"></script>
+        <!-- Circle progress -->
+        <script src="{{ url_for('static', filename='admin/plugins/circle-progress/circle-progress.min.js') }}"></script>
+        <!-- Datamap -->
+        <script src="{{ url_for('static', filename='admin/plugins/d3v3/index.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/plugins/topojson/topojson.min.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/plugins/datamaps/datamaps.world.min.js') }}"></script>
+        <!-- Morrisjs -->
+        <script src="{{ url_for('static', filename='admin/plugins/raphael/raphael.min.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/plugins/morris/morris.min.js') }}"></script>
+        <!-- Pignose Calendar -->
+        <script src="{{ url_for('static', filename='admin/plugins/moment/moment.min.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/plugins/pg-calendar/js/pignose.calendar.min.js') }}"></script>
+        <!-- ChartistJS -->
+        <script src="{{ url_for('static', filename='admin/plugins/chartist/js/chartist.min.js') }}"></script>
+        <script src="{{ url_for('static', filename='admin/plugins/chartist-plugin-tooltips/js/chartist-plugin-tooltip.min.js') }}"></script>
+        
+        <script src="{{ url_for('static', filename='admin/js/dashboard/dashboard-1.js') }}"></script>
+
+
+
+
+
+
